@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import {
   Activity, ArrowRight, BatteryCharging, ChartNoAxesCombined, CirclePlay, Cpu, FlaskConical,
   Radio, ScanLine, ShieldPlus, Thermometer, UsersRound, Wallet,
 } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
+import { ExploreLink } from "@/features/device/demo";
 import { PublicHeader } from "./public-header";
 import { PortalLinks } from "./portal-links";
 import "./landing.css";
@@ -36,9 +36,9 @@ export function LandingPage() {
             <p>SmartCast AI is designed to bring orthopaedic cast sensor readings, health records and communication with your doctor together in one place.</p>
             <div className="intro-actions">
               <a className="btn primary" href="#portals">Get Started <ArrowRight aria-hidden="true" /></a>
-              <Link className="btn outline" href="/patient/dashboard">
+              <ExploreLink className="btn outline">
                 <CirclePlay aria-hidden="true" />Explore Demo
-              </Link>
+              </ExploreLink>
             </div>
           </div>
           <figure className="concept">
@@ -86,7 +86,7 @@ export function LandingPage() {
             <a href="#features">Features</a>
             <a href="#how-it-works">How It Works</a>
             <a href="#portals">Portals</a>
-            <Link href="/patient/dashboard">Patient demo</Link>
+            <ExploreLink className="">Patient demo</ExploreLink>
           </nav>
         </div>
         <p><ShieldPlus aria-hidden="true" />SmartCast AI is a monitoring and early-warning research prototype. It does not provide a medical diagnosis.</p>

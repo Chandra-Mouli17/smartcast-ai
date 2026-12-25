@@ -18,6 +18,7 @@
     "test:browser": "node tests/browser/design-system.mjs",
     "test:landing": "node tests/browser/landing.mjs",
     "test:auth": "node tests/browser/auth.mjs",
+    "test:device": "node tests/browser/device.mjs",
     "verify": "npm run type-check && npm run lint && npm test && npm run build"
   },
   "dependencies": {

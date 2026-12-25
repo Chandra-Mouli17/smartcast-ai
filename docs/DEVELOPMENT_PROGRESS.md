@@ -1,5 +1,26 @@
 # Development progress
 
+## Phase 05 — Patient dashboard and battery monitoring
+
+**Complete.** Home uses the fictional Ari profile, original concept illustration, device status, a four-item sensor summary, quick access and a technical notification. Battery adds a charge meter, optional charging label, last successful update, responsive Recharts trend and data table. Home, Monitoring, Battery and the notification preview use the same deterministic history and scenario selection. Skipped pairing now hides readings until the user explicitly explores a sample. Navigation and dependencies are unchanged.
+
+### Verification on 25 December 2026
+
+| Check | Result |
+| --- | --- |
+| `npm run type-check` and `npm run lint` | Passed with zero warnings |
+| `npm test` | 18/18 passed, including four new device and battery tests |
+| `npm run build` | Next.js 16.5.3 production build passed and generated 18/18 static pages |
+| `npm run test:smoke` | 19/19 in development and 19/19 in production, including the custom 404 |
+| `npm run test:browser` | 112/112 development layouts plus keyboard, navigation, theme and mobile clearance checks passed |
+| `npm run test:landing` | 10/10 layouts in each build, including Explore Demo, theme persistence and keyboard dismissal |
+| `npm run test:auth` | 100/100 layouts in each build and all patient, recovery, doctor and storage checks passed. Skipped pairing stayed unpaired on return login and after leaving the sample preview |
+| `npm run test:device` | Both builds passed 28 layout cases, 10 states on each of three pages, history table, keyboard, mobile clearance, notification, shortcut and retry checks |
+
+Chrome covered 360, 390, 430, 768, 1280, 1366 and 1920 pixels in Light and Dark modes. Sixteen viewport screenshots from the local production preview are stored outside Git in `artifacts/phase-05/` as `{dashboard,battery}-{360,390,768,1366}-{light,dark}.png`. Local production checks used port 3127. The development preview remains at http://127.0.0.1:3000.
+
+The [shared telemetry model](PROJECT_ARCHITECTURE.md) uses fixed UTC samples, with a final charge of 79%. Disconnected and stale views preserve the last sample with a previous-readings notice. Missing charge remains unavailable, distinct from a measured zero. There is no hardware validation, polling, battery health estimate, low-charge threshold or clinical interpretation. Other browser engines, physical devices and assistive technologies remain unverified.
+
 ## Phase 04 — Authentication and onboarding
 
 Implemented simulated patient registration, phone and PIN sign-in, OTP recovery, fictional profile entry and optional device pairing. Doctor registration and phone sign-in lead to a pending review demonstration. The public portal chooser and Explore Demo remain available. The shared theme popover closes on selection or Escape. No dependencies or live services were added. The [walkthrough](AUTHENTICATION_FLOW.md) covers fixtures, resets, data lifetimes and integration requirements.
@@ -95,13 +116,13 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 02 | UI/UX design system | Complete |
 | 03 | Landing page | Complete |
 | 04 | Authentication and onboarding | Complete, simulated only |
-| 05 | Patient dashboard | Placeholder only |
+| 05 | Patient dashboard and battery monitoring | Complete, simulated only |
 | 06 | Real-time sensor monitoring | Fixed simulation only |
 | 07 | Smart Wallet | Placeholder only |
 | 08 | Doctor portal | Placeholder only |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 04 |
+| 11 | Testing and optimisation | Regression checks through Phase 05 |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -112,4 +133,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Await approval before starting Phase 05.
+- Await approval before starting Phase 06.

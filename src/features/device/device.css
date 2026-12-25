@@ -1,0 +1,116 @@
+.patient-home { gap:clamp(1rem,1.5vw,1.5rem) }
+.patient-home .greeting { font-size:1.25rem; font-weight:600; letter-spacing:-.035em }
+.patient-home .hero {
+  min-height:0;
+  padding:clamp(1.5rem,2.4vw,2.5rem) clamp(1.75rem,3.4vw,3rem);
+}
+.patient-home .hero-copy h2 { margin:.65rem 0 .5rem }
+.patient-home .hero-copy .badge:not(.positive) { background:var(--surface); color:var(--ink) }
+.patient-home .hero-copy .btn { margin-top:1.25rem; min-height:3rem }
+.device-update { display:flex; gap:.5rem; align-items:center; color:var(--muted); font-size:.9375rem }
+.device-update svg { width:var(--icon-sm); height:var(--icon-sm) }
+.device-update time { font-weight:540 }
+.hero .device-update { margin-top:.5rem; color:var(--hero-text) }
+.patient-home .cast-art { inset:0 0 1.375rem 47%; display:flex; justify-content:center; align-items:flex-end }
+.cast-art span { color:var(--hero-text); font-size:.75rem; transform:translateY(.875rem) }
+.patient-home .quick { margin-top:0 }
+.patient-home .quick > h2,#sample-title { font-size:1.1875rem; margin-bottom:.75rem }
+.patient-home .shortcut {
+  grid-template-columns:auto 1fr auto; gap:.875rem;
+  padding:clamp(1rem,1.4vw,1.5rem);
+}
+.patient-home .shortcut > div { grid-area:auto }
+.patient-home .shortcut h3 { font-size:1.0625rem; margin-bottom:.125rem }
+.patient-home .shortcut p { font-size:.875rem }
+.sensor-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:1.25rem 0 }
+.sensor-strip > div { padding:0 clamp(1rem,2.1vw,2rem); border-right:1px solid var(--border) }
+.sensor-strip > div:last-child { border-right:none }
+.sensor-strip dt { display:flex; align-items:center; gap:.5rem; color:var(--muted); font-size:.9375rem; font-weight:520 }
+.sensor-strip svg { color:var(--action); width:1.25rem }
+.sensor-strip dd { font-size:1.375rem; font-weight:660; letter-spacing:-.035em; margin-top:.375rem }
+.event-link,.device-event { display:flex; align-items:center; gap:.75rem; min-height:2.75rem }
+.event-link { color:var(--muted); padding:.375rem .5rem; border-radius:var(--radius-control) }
+.event-link:hover { background:var(--soft) }
+.device-event { flex:1; flex-wrap:wrap; gap:.25rem .75rem; font-weight:540; color:var(--ink); font-size:.9375rem }
+.device-event svg { color:var(--action) }
+.device-event .muted { font-size:.875rem; margin-left:auto; font-weight:450 }
+.charge-overview { display:flex; align-items:center; gap:clamp(1.75rem,4vw,4rem); padding-inline:clamp(2rem,4vw,4rem) }
+.charge-gauge { display:grid; place-items:center; width:clamp(10rem,15vw,13rem); flex:none; max-width:100% }
+.charge-gauge svg,.charge-gauge strong { grid-area:1/1 }
+.charge-gauge svg { width:100% }
+.charge-gauge strong { font-size:clamp(2.875rem,4.1vw,3.5rem); letter-spacing:-.06em }
+.charge-gauge strong span { font-size:.58em; margin-left:.1em }
+.charge-details { display:grid; justify-items:start; gap:.75rem }
+.charge-details h2 { font-size:1.5rem }
+.battery-page .chart { height:clamp(13rem,18vw,16rem); margin:1rem 0 }
+.preview-links .field { margin-top:.75rem; font-size:.875rem }
+@container (width < 60rem) {
+  .patient-home .shortcut { grid-template-columns:auto 1fr; padding:1rem; gap:.75rem }
+  .patient-home .shortcut > svg { display:none }
+  .patient-home .shortcut .tile { width:2.75rem; height:2.75rem }
+  .sensor-strip dt { font-size:.875rem; gap:.35rem }
+  .sensor-strip > div { padding-inline:.875rem }
+}
+@container (width < 49rem) {
+  .sensor-strip { grid-template-columns:repeat(2,minmax(0,1fr)); padding:.125rem 1rem }
+  .sensor-strip > div { padding:.875rem 0; border:0 }
+  .sensor-strip > div:nth-child(even) { padding-left:.625rem }
+  .sensor-strip > div:nth-child(n+3) { border-top:1px solid var(--border) }
+  .sensor-strip dd { font-size:1.1875rem; margin-top:.125rem }
+  .patient-home .shortcut { display:flex; flex-direction:column; align-items:start }
+  .charge-overview { padding:1.5rem; gap:1.375rem }
+  .charge-details h2 { font-size:1.25rem }
+  .charge-gauge { width:9rem }
+}
+@container (22rem <= width < 49rem) {
+  .patient-home .three-up { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.625rem }
+  .patient-home .shortcut { text-align:center; align-items:center; gap:.5rem; padding:.875rem .25rem; border-radius:1rem }
+  .patient-home .shortcut h3 { font-size:clamp(.8125rem,3.5cqi,1rem); margin:0 }
+  .patient-home .shortcut p { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+}
+@container (width < 38rem) {
+  .patient-home .greeting { font-size:1.0625rem }
+  .patient-home .hero { padding:1.25rem }
+  .patient-home .cast-art { inset:0 0 7rem 51% }
+  .patient-home .cast-art span { transform:translateY(.25rem); font-size:.6875rem }
+  .hero .device-update { margin-top:1rem; font-size:.8125rem; gap:.375rem }
+  .patient-home .hero-copy .btn { margin-top:.875rem }
+  .device-event { display:grid; grid-template-columns:auto 1fr; gap:.25rem .625rem }
+  .device-event .muted { grid-column:2; margin-left:0 }
+}
+@container (width < 34rem) {
+  .battery-page .chart { height:11rem; margin:.5rem 0 }
+  .battery-page .card > h2 { margin-bottom:.5rem }
+  .battery-page .charge-details { gap:.5rem }
+  .battery-page .charge-overview { padding-block:1rem }
+  .patient-home .event-link { margin-top:.5rem }
+  .patient-home { gap:.75rem }
+  .patient-home .quick > h2,#sample-title { margin-bottom:.5rem }
+  .sensor-strip > div { padding-block:.625rem }
+  .patient-home .shortcut { padding-block:.625rem; gap:.375rem }
+  .charge-overview { flex-direction:column; padding:1.25rem 1rem; gap:.875rem }
+  .charge-gauge { width:9.5rem }
+  .charge-details { gap:.625rem; justify-items:center; text-align:center }
+  .charge-details > div { justify-content:center; gap:.5rem }
+  .charge-details .device-update { font-size:.8125rem }
+  .charge-details .badge { font-size:.8125rem; padding:.25rem .625rem }
+  .battery-page .card > h2 { font-size:1.125rem }
+}
+@container (width < 24rem) {
+  .patient-home .shortcut .tile { width:2.25rem; height:2.25rem }
+  .patient-home .shortcut .tile svg { width:1.25rem; height:1.25rem }
+  .patient-home .hero { padding:1rem }
+  .sensor-strip { padding-inline:.75rem }
+  .sensor-strip dt { font-size:.8125rem; gap:.25rem }
+  .sensor-strip svg { width:1rem }
+  .sensor-strip > div:nth-child(even) { padding-left:.375rem }
+  .hero .device-update { font-size:.7875rem }
+}
+@container (width < 22rem) {
+  .patient-home .cast-art,.patient-home .shortcut > svg { display:none }
+  .patient-home .shortcut { display:flex; flex-wrap:wrap }
+  .sensor-strip { grid-template-columns:minmax(0,1fr) }
+  .sensor-strip > div:nth-child(even) { padding-left:0; border-top:1px solid var(--border) }
+  .charge-gauge { width:7rem }
+  .charge-gauge strong { font-size:2rem }
+}

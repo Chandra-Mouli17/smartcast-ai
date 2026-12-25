@@ -11,6 +11,7 @@ export function ConnectivityIndicator({ status }: SensorReading["connectivity"])
 }
 
 export function BatteryIndicator({chargePercent, charging}: SensorReading["battery"]) {
+  if (chargePercent === null) return <span className="battery">Charge unavailable</span>;
   const Icon = charging ? BatteryCharging : BatteryMedium;
   return <span className="battery"><Icon aria-hidden="true" />{chargePercent}% {charging ? "charging" : "battery"}</span>;
 }

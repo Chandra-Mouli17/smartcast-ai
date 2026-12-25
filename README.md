@@ -33,7 +33,7 @@ npm run test:smoke
 
 For another local port, set `$env:SMOKE_BASE_URL='http://127.0.0.1:3001'`. Smoke tests only allow loopback targets. To preview a production build, stop the dev server and run `npm start` after `npm run build`.
 
-With Chrome installed, run `npm run test:browser` against the development server for the design system, `npm run test:landing` for the public page and `npm run test:auth` for onboarding. The last two also work against a local production build. All use Playwright Core. Screenshots in `artifacts/phase-02/` through `artifacts/phase-04/` stay outside Git.
+With Chrome installed, run `npm run test:browser` against the development server for the design system, `npm run test:landing` for the public page, `npm run test:auth` for onboarding and `npm run test:device` for device states and charts. The last three also work against a local production build. All use Playwright Core. Screenshots in `artifacts/phase-02/` through `artifacts/phase-05/` stay outside Git.
 
 ## Routes
 
@@ -49,7 +49,15 @@ At `/`, Get Started jumps to the portal choices. Sign In opens `/login`. Choosin
 
 Patient navigation follows Home → Monitoring → Battery → Smart Wallet → Profile. Open the header bell for notifications or Profile for account, language and appearance. Light, Dark and System preferences persist locally. See the [design system](docs/DESIGN_SYSTEM.md) for tokens, breakpoints, components and accessibility guidance.
 
-All portal routes are public demonstrations. The monitoring page renders fixed synthetic sensor samples and a Recharts temperature chart with a table alternative. Unknown paths return a custom HTTP 404 page.
+All portal routes are public demonstrations. Unknown paths return a custom HTTP 404 page.
+
+## Explore simulated telemetry
+
+Open [Home](http://127.0.0.1:3000/patient/dashboard) to see the sample device, latest update and sensor summary. [Battery](http://127.0.0.1:3000/patient/battery) shows charge history and [Monitoring](http://127.0.0.1:3000/patient/monitoring) shows sample sensor readings. Each chart has a keyboard-accessible **View data table** disclosure.
+
+Open **Demo pages** in the patient footer and change **Simulated device state**. The choice follows client navigation. Refreshing restores the public paired demo. Try **Disconnected**, **Stale telemetry** and **Missing charge** to see how previous and unavailable values are labelled. An account that skipped pairing can explore a sample device without changing its pairing status.
+
+The four samples are fixed at 10:00–10:03 UTC on 1 January 2026. The final recorded charge is 79%. The chart shows simulated charge only. Battery health, run time, charge time and hardware specifications remain unknown.
 
 ## Try the sign-in demo
 

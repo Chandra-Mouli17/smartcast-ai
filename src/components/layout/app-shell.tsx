@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Brand } from "./brand";
 import { AuthFrame } from "@/features/auth/flow";
+import { DeviceControls } from "@/features/device/demo";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
@@ -82,6 +83,7 @@ export function AppShell({children}: {children: ReactNode}) {
               .map(item => <Link key={item.href} href={item.href}>{item.title}</Link>)}
             {process.env.NODE_ENV === "development" && <Link href="/design-system">Design system</Link>}
           </div>
+          {patient && <DeviceControls />}
         </details>
       </footer>
     </div>

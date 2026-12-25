@@ -5,13 +5,13 @@ export const routes = [
   { href: "/verify-otp", title: "Verify phone number", group: "public", description: "Enter the simulated code shown on screen. No SMS is sent." },
   { href: "/setup-pin", title: "Set up PIN", group: "public", description: "Create or reset a four-digit demo PIN." },
   { href: "/onboarding", title: "Onboarding", group: "public", description: "Try a sample patient profile and device pairing or view a simulated doctor review request." },
-  { href: "/patient/dashboard", title: "Home", group: "patient", description: "Explore the SmartCast patient preview." },
+  { href: "/patient/dashboard", title: "Home", group: "patient", description: "Review your simulated SmartCast device, readings and recent activity." },
   { href: "/patient/monitoring", title: "Monitoring", group: "patient", description: "Review a sample of cast sensor readings." },
-  { href: "/patient/battery", title: "Battery", group: "patient", description: "Check the device charge and charging state." },
+  { href: "/patient/battery", title: "Battery", group: "patient", description: "Check simulated device charge and battery history." },
   { href: "/patient/wallet", title: "Smart Wallet", group: "patient", description: "Dated clinical records, prescriptions and consent-based sharing will be introduced later. No patient records are stored." },
   { href: "/patient/profile", title: "Profile", group: "patient", description: "Manage account, language and appearance preferences." },
   { href: "/doctor/dashboard", title: "Doctor dashboard", group: "doctor", description: "Assigned patients will appear here after secure clinician sign-in and assignment." },
-  { href: "/notifications", title: "Notifications", group: "shared", description: "No alerts have been generated. Alert history and acknowledgement will be implemented in a later phase." },
+  { href: "/notifications", title: "Notifications", group: "shared", description: "Preview a recent simulated device update." },
   { href: "/settings", title: "Settings", group: "shared", description: "Review preferences for this browser." },
 ] as const;
 

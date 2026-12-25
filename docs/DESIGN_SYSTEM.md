@@ -35,7 +35,7 @@ Keep static presentation on the server. Use the smallest interactive client boun
 | ui/theme-selector | ThemeSelector |
 | layout/app-shell | AppShell, PageHeader |
 | dashboard/indicators | SensorMetricCard, ConnectivityIndicator, BatteryIndicator |
-| charts | ChartContainer, TemperatureChart |
+| charts | ChartContainer, TemperatureChart, BatteryChart |
 
 Use buttons for actions and links for destinations. Keep field labels visible. Tabs support arrows, Home and End. Use native modal focus management and an auto popover for disclosure links. Use Tab to visit links and Escape to dismiss. Keep essential information visible outside tooltips. Pair skeletons with a loading announcement. Use a named progress value, timestamps, units and chart tables. Label simulated values and keep clinical interpretation outside these components.
 
@@ -44,6 +44,8 @@ Use buttons for actions and links for destinations. Keep field labels visible. T
 The [public page](http://127.0.0.1:3000/) has its own header, main and footer. Use the shared brand, theme selector and link button styles. Below 48rem of available width the header uses a compact navigation popover. Both popovers support Escape and outside dismissal. Public sections use container queries so enlarged text also triggers reflow. Keep the device concept label, planned hardware wording and simulated demo distinction visible.
 
 Use `npm run test:landing` to verify the landing page, role links and demo navigation and regenerate the four full-page references in `artifacts/phase-03/`.
+
+Home reuses the cast hero, a two- or four-column sensor summary and three shortcuts. The shorter shortcut layout keeps the descriptions available to screen readers. The Battery page uses a labelled charge meter, percentage, connection badge and simulated UTC chart. Keep retained readings labelled in text and omit the gauge when charge is missing. Run `npm run test:device` for device state and responsive checks. Reference captures are in `artifacts/phase-05/`.
 
 | Order | Patient link | Destination |
 | --- | --- | --- |

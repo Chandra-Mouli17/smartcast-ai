@@ -1,9 +1,9 @@
-﻿import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
-import { getRoute } from "@/constants/routes";
+import { NotificationPreview } from "@/features/device/notification";
+import { readDevice } from "@/services/sensor-service";
+import "@/features/device/device.css";
 
-export const metadata: Metadata = { title: getRoute("/notifications").title };
+export const metadata = { title:"Notifications" };
 
-export default function Page() {
-  return <PlaceholderPage path="/notifications" />;
+export default async function Page() {
+  return <NotificationPreview history={await readDevice()} />;
 }

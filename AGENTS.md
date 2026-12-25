@@ -13,6 +13,7 @@
 - Keep patient navigation in order (Home, Monitoring, Battery, Smart Wallet, Profile). Keep notifications in the header, settings under Profile and clinician workflows separate.
 - For UI work, run npm run test:browser against the development server with Chrome installed. Keep /design-system development-only.
 - Run `npm run test:landing` and `npm run test:auth` for portal, shared navigation or onboarding changes. Use only fictional fixtures from `src/data/mock/accounts.ts`.
+- For device views, reuse the shared simulated history and run `npm run test:device`. Keep unpaired accounts separate from the public paired preview. Mark retained readings as previous and preserve null charge values. No polling or hardware integration in Phase 05.
 - Run `npm run type-check`, `npm run lint`, `npm test`, and `npm run build` after meaningful changes. Run `npm run test:smoke` against the local server for all routes and custom 404. Add meaningful tests for service/domain behavior; never weaken checks to make them pass.
 - Record actual verification results and limitations in `docs/DEVELOPMENT_PROGRESS.md`. Review staged changes and secret exclusions before committing. Never invent Git identity or push without authorisation.
 

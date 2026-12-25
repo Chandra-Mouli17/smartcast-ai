@@ -4,7 +4,7 @@
 
 `App Router page → sensor-service factory → SensorService interface → simulated adapter → deterministic fixtures`
 
-`Monitoring page → MonitoringView → metric cards + ChartContainer → client-side Recharts chart`
+`Home, Battery, Monitoring and Notifications → readDevice → shared deviceSnapshot projection → presentation`
 
 Server Components read the sensor service and pass serializable values to presentation components. AppShell receives server-rendered children and selects the landing page, authentication frame, patient shell or standalone navigation. Interactive components, theme controls and the chart use client boundaries. Only theme and language preferences use browser storage. Navigation and route metadata share a typed route registry.
 
@@ -16,7 +16,8 @@ Server Components read the sensor service and pass serializable values to presen
 | `src/components/ui/` | Typed primitives, interactive patterns and theme selector |
 | `src/components/layout/` | Responsive app shell, page header and placeholder presentation |
 | `src/components/dashboard/` | Connectivity, battery and sensor indicators |
-| `src/components/charts/` | Small client-side temperature chart |
+| `src/components/charts/` | ChartContainer, temperature line and battery charge area charts |
+| `src/features/device/` | Patient home, battery, scenario controls, status and technical notification preview |
 | `src/features/monitoring/` | Domain-specific telemetry presentation |
 | `src/features/landing/` | Public content, compact header, scoped styles and reusable role links |
 | `src/features/auth/` | Portal forms, steps, transient session, recovery and pairing |
@@ -35,7 +36,29 @@ Server Components read the sensor service and pass serializable values to presen
 
 Each mounted root `DemoProvider` owns one `AuthService` instance and an optional demo session. Its in-memory adapter supports returning sign-in across client navigation. It stores neither forms nor credentials on a server. `AuthFrame` holds unfinished onboarding state only while visiting the authentication routes. The flow uses route replacement for dependent steps and explicit Back controls. Missing prerequisites lead to a restart screen. Direct dashboard access remains public.
 
-The simulation shares only a fictional device ID with the telemetry fixtures. Skipping pairing leaves the sample readings unchanged. See [authentication flows](AUTHENTICATION_FLOW.md) for state lifetimes, walkthroughs and requirements for a future server adapter.
+Pairing maps the demo code to the same fictional device used by the telemetry service. Skipping pairing hides samples until the user explicitly previews a paired device. Profile continues to report the account's pairing choice. The greeting uses Ari from the fictional profile fixture. Entered profile details are discarded after registration. See [authentication flows](AUTHENTICATION_FLOW.md) for state lifetimes and walkthroughs.
+
+## Phase 05 device simulation
+
+Server route components call `readDevice()` once per render. The simulated adapter returns four chronological samples for `demo-cast-001`. The last entry supplies the device overview, monitoring metrics, most recent chart point and battery notification. There is no parallel latest request, interval, subscription, WebSocket or browser telemetry cache. These pages can be prerendered because the same fictional series is public.
+
+The in-memory demo provider keeps an optional scenario override separate from the authentication context. Only components using the device context need to respond when it changes. Without an override, a patient who skipped pairing sees an unpaired state. The public preview defaults to connected. Signing in or out, resetting or reloading clears overrides. Choosing a scenario never changes the account. The selector is under **Demo pages** in the patient footer.
+
+`deviceSnapshot` in `src/services/device.ts` combines server history and the selected scenario. Its discriminated result carries pairing and status. Only states with readings expose a non-null latest sample and history. The simulation represents a fixed point in time. Timestamps are displayed in UTC and never replaced with the browser clock. Staleness is an explicit test case, with no inferred freshness interval.
+
+| Scenario | Display rule |
+| --- | --- |
+| Connected | Latest simulated sensor values, charge and last successful sample time |
+| Disconnected | Link down. Preserve the prior readings and original time with a previous-readings notice |
+| Stale telemetry | Link remains connected but readings are explicitly marked as previous |
+| Connecting or Loading | Show progress and withhold telemetry. These manual demo states remain until changed |
+| Device not paired | No samples or battery history. Offer a separate paired preview |
+| Data unavailable | Empty history. Do not create values or dates |
+| Error | Failed read or simulated error. Offer a retry |
+| Missing charge | Keep earlier history, omit the gauge and charging label, show unavailable in the final table row |
+| Charging | Show a known charging flag alongside the sample percentage |
+
+The battery series uses the recorded charge directly. A null charge creates a gap and a recorded zero remains numeric. An absent charging flag is unknown. The gauge and chart express charge only. No low-charge threshold, battery health metric, remaining-time prediction or physical measurement circuit is assumed. The notification preview derives a single technical event from the same state. There is no notification queue, delivery or acknowledgement system.
 
 ## Sensor contract and units
 
@@ -48,7 +71,7 @@ Every sample carries a synthetic device ID, a `source: simulated` discriminator,
 
 `SensorService` exposes asynchronous `getLatest(deviceId)` and `getHistory(deviceId)`. The simulated adapter rejects unknown devices and clones returned data so callers cannot mutate backing fixtures. Its data is deterministic, with no random values or current-time dependence.
 
-A future API adapter can implement the same interface at `src/services/sensor-service.ts`. It must validate untrusted payloads, handle failures/stale data, and explicitly extend the source discriminator for live data. UI labels must then derive from the source rather than imply that real data is simulated. Existing clinical caveats must remain. No live adapter or runtime payload validator is required while all inputs are local typed fixtures.
+A future API adapter must authorise the patient and device relationship on the server before fetching records. Replace public prerendering and demo overrides with patient-scoped access. Validate identity, source, units, timestamp ordering, completeness, charge range and optional fields. Keep connectivity and freshness independent. Define a freshness policy with the backend and preserve the last successful timestamp on failed reads. Extend the source discriminator and derive UI labels from the validated source. Existing clinical caveats must remain.
 
 ## Environment, security and accessibility
 

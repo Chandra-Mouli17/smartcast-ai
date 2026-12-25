@@ -143,6 +143,25 @@ try {
       await click("Open patient dashboard");
     } else await click("Skip for now");
     await heading("Home");
+    if (mode === "dark") {
+      await heading("Device not paired");
+      for (const route of ["Battery","Monitoring","Home"]) {
+        await page.getByRole("navigation",{name:"Patient"}).getByText(route,{exact:true}).click();
+        await heading(route);
+        await heading("Device not paired");
+        assert.equal(await page.locator("main .battery,main .chart,main time").count(),0);
+      }
+      await click("Explore paired demo");
+      await heading("My SmartCast");
+      await click("Exit preview");
+      await heading("Device not paired");
+      await page.setViewportSize({width:1366,height:900});
+      await link("SmartCast AI");
+      await link("Explore Demo");
+      await heading("My SmartCast");
+      await click("Exit preview");
+      await heading("Device not paired");
+    } else await heading("My SmartCast");
     await link("Profile");
     await page.getByText(mode === "light" ? /Sample device paired/ : /pairing skipped/).waitFor();
     await privacy();
@@ -152,6 +171,7 @@ try {
     await field("PIN").fill("0824");
     await click("Sign in");
     await heading("Home");
+    await heading(mode === "light" ? "My SmartCast" : "Device not paired");
     console.log(mode, "patient setup, session, pairing, sign-out, returning login and 40 layout checks passed");
     await page.goto("/login?role=patient");
     await link("Switch to doctor");

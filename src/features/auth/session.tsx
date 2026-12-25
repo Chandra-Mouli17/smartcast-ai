@@ -1,10 +1,12 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createMockAuth } from "@/services/mock-auth";
 import type { AuthService, Session } from "@/types/auth";
 import { Button } from "@/components/ui/primitives";
+import type { DeviceMode } from "@/types/telemetry";
+import { DeviceDemo } from "@/features/device/demo";
 
 interface DemoContext {
   service: AuthService;
@@ -16,12 +18,24 @@ const Demo = createContext<DemoContext | null>(null);
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [service, setService] = useState(() => createMockAuth());
-  const [session, setSession] = useState<Session | null>(null);
-  function reset() {
-    setService(createMockAuth());
-    setSession(null);
-  }
-  return <Demo.Provider value={{ service, session, setSession, reset }}>{children}</Demo.Provider>;
+  const [session, updateSession] = useState<Session | null>(null);
+  const [scenario, select] = useState<DeviceMode | null>(null);
+  const auth = useMemo(() => {
+    function setSession(next: Session | null) {
+      updateSession(next);
+      select(null);
+    }
+    function reset() {
+      setService(createMockAuth());
+      setSession(null);
+    }
+    return { service, session, setSession, reset };
+  }, [service, session]);
+  const skipped = session?.role === "patient" && !session.paired;
+  const mode = scenario ?? (skipped ? "unpaired" : "connected");
+  return <Demo.Provider value={auth}>
+    <DeviceDemo.Provider value={{mode,select,skipped}}>{children}</DeviceDemo.Provider>
+  </Demo.Provider>;
 }
 
 export function useDemo() {
@@ -38,7 +52,7 @@ export function SessionControls({ doctor = false }: { doctor?: boolean }) {
   return <div className="grid gap-3">
     <p className="muted">{!current ? "Public demo. No active account for this portal."
       : current.role === "doctor" ? "Demo request pending. Professional credentials have not been verified."
-      : current.paired ? "Patient demo · Sample device paired." : "Patient demo · Device pairing skipped. Dashboard readings are simulated."}</p>
+      : current.paired ? "Patient demo · Sample device paired." : "Patient demo · Device pairing skipped. You can explore a separate sample device."}</p>
     <div className="flex flex-wrap gap-3">
       {current ? <Button onClick={async () => {
         await service.signOut();

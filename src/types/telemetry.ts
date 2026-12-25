@@ -26,8 +26,8 @@ export interface SensorReading {
     readonly angularVelocityRadiansPerSecond: Vector3;
   };
   readonly battery: {
-    readonly chargePercent: number;
-    readonly charging: boolean;
+    readonly chargePercent: number | null;
+    readonly charging?: boolean;
   };
   readonly connectivity: {
     readonly status: "connected" | "disconnected";
@@ -40,3 +40,18 @@ export interface SensorService {
   getLatest(deviceId: string): Promise<SensorReading>;
   getHistory(deviceId: string): Promise<readonly SensorReading[]>;
 }
+
+export type DeviceMode = "connected" | "disconnected" | "connecting" | "unpaired" |
+  "loading" | "unavailable" | "error" | "stale" | "missing-charge" | "charging";
+
+export type DeviceHistory = readonly SensorReading[] | null;
+
+export type DeviceSnapshot =
+  | { paired: false; status: "unpaired"; latest: null }
+  | { paired: true; status: "loading" | "unavailable" | "error" | "connecting"; latest: null }
+  | {
+      paired: true;
+      status: "connected" | "disconnected" | "stale";
+      latest: SensorReading;
+      history: readonly SensorReading[];
+    };

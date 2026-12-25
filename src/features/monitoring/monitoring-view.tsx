@@ -1,22 +1,31 @@
+"use client";
+
 import { Cloud, Droplets, Thermometer } from "lucide-react";
 import { Card } from "@/components/ui/primitives";
 import { BatteryIndicator, ConnectivityIndicator, SensorMetricCard } from "@/components/dashboard/indicators";
 import { ChartContainer } from "@/components/charts/chart-container";
 import { TemperatureChart } from "@/components/charts/temperature-chart";
-import type { SensorReading, Vector3 } from "@/types/telemetry";
+import type { DeviceHistory, Vector3 } from "@/types/telemetry";
+import { useDevice } from "@/features/device/demo";
+import { DeviceFallback, DeviceNotice, LastUpdate } from "@/features/device/status";
 
 function vector({x, y, z}: Vector3) {
   return `x ${x} · y ${y} · z ${z}`;
 }
 
-export function MonitoringView({ latest, history }: { latest: SensorReading; history: readonly SensorReading[] }) {
+export function MonitoringView({ readings }: {readings: DeviceHistory}) {
+  const device = useDevice(readings);
+  if (!device.latest) return <DeviceFallback status={device.status} />;
+  const {latest,history,status} = device;
   const { environment, motion } = latest;
   return <div className="stack">
+    <DeviceNotice status={status} />
     <div className="flex flex-wrap items-center gap-4">
       <strong className="mr-auto">Simulated demonstration data</strong>
       <ConnectivityIndicator {...latest.connectivity} />
       <BatteryIndicator {...latest.battery} />
     </div>
+    <LastUpdate at={latest.recordedAt} />
     <div className="three-up">
       <SensorMetricCard icon={Thermometer} label="Temperature" value={environment.temperatureCelsius + " °C"} />
       <SensorMetricCard icon={Droplets} label="Relative humidity" value={environment.relativeHumidityPercent + "% RH"} />
