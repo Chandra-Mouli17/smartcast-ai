@@ -5,15 +5,18 @@ export const routes = [
   { href: "/verify-otp", title: "Verify phone number", group: "public", description: "OTP verification is a placeholder. No messages are sent or codes collected." },
   { href: "/setup-pin", title: "Set up PIN", group: "public", description: "Secure PIN setup and recovery require future server-side authentication controls." },
   { href: "/onboarding", title: "Onboarding", group: "public", description: "Language selection, consent and secure device pairing will be introduced later." },
-  { href: "/patient/dashboard", title: "Patient dashboard", group: "patient", description: "Explore the SmartCast monitoring and Smart Wallet demonstration pages." },
-  { href: "/patient/monitoring", title: "SmartCast monitoring", group: "patient", description: "Fixed synthetic sensor samples demonstrate the future telemetry service contract." },
+  { href: "/patient/dashboard", title: "Home", group: "patient", description: "Explore the SmartCast patient preview." },
+  { href: "/patient/monitoring", title: "Monitoring", group: "patient", description: "Review a sample of cast sensor readings." },
+  { href: "/patient/battery", title: "Battery", group: "patient", description: "Check the device charge and charging state." },
   { href: "/patient/wallet", title: "Smart Wallet", group: "patient", description: "Dated clinical records, prescriptions and consent-based sharing will be introduced later. No patient records are stored." },
-  { href: "/doctor/dashboard", title: "Doctor dashboard", group: "doctor", description: "Assigned-patient access and dated clinical observations require future authentication, authorisation and database policies." },
+  { href: "/patient/profile", title: "Profile", group: "patient", description: "Manage account, language and appearance preferences." },
+  { href: "/doctor/dashboard", title: "Doctor dashboard", group: "doctor", description: "Assigned patients will appear here after secure clinician sign-in and assignment." },
   { href: "/notifications", title: "Notifications", group: "shared", description: "No alerts have been generated. Alert history and acknowledgement will be implemented in a later phase." },
-  { href: "/settings", title: "Settings", group: "shared", description: "Account settings and English, Malayalam, Tamil, Hindi and Telugu language support are planned. No preferences are saved yet." },
+  { href: "/settings", title: "Settings", group: "shared", description: "Review preferences for this browser." },
 ] as const;
 
 export type AppPath = (typeof routes)[number]["href"];
+export const patientRoutes = routes.filter(route => route.group === "patient");
 
 export function getRoute(path: AppPath) {
   const route = routes.find((item) => item.href === path);

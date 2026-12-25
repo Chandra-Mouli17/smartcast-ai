@@ -1,8 +1,29 @@
 # Development progress
 
+## Phase 02 — UI/UX design system
+
+**Complete.** The original handover, service contracts and deterministic fixtures are unchanged. The root temporarily shares the patient Home preview. Home → Monitoring → Battery → Smart Wallet → Profile is the complete primary navigation. Profile provides settings links and the header bell opens notifications. Doctor pages have a separate header. See [design system](DESIGN_SYSTEM.md) for tokens and component conventions.
+
+Added locally served Inter 5.3.2 and Lucide React 1.96.0. Playwright Core 1.66.1 is a development dependency for repeatable tests with installed Chrome. npm reported zero known vulnerabilities. Next.js generates different type imports for development and production, so `next-env.d.ts` is now ignored and remains on disk.
+
+| Verification on Windows | Result |
+| --- | --- |
+| `npm run type-check`, `npm run lint` | Passed with zero reported errors or warnings |
+| `npm test` | 9 passed, including original service tests, route order and invalid theme storage |
+| `npm run build` | Passed, 18 static entries generated |
+| `npm run test:smoke` | 15/15 in development and 15/15 in production, including the custom 404 |
+| Development component gallery | Available locally in development. Separate production request returned 404 without example controls |
+| `npm run test:browser` | 112 Chrome cases passed across 8 pages × 7 widths × 2 themes. No console or page errors recorded |
+
+Widths were 360, 390, 430, 768, 1280, 1366 and 1920 CSS pixels. The matrix covered all five patient destinations, settings, notifications and the gallery. Tests checked primary order, current page, rail position, bottom clearance, chart width, page overflow, selected control sizes and ten contrast pairs per theme. Additional checks covered system changes, persisted overrides, sidebar collapse, skip navigation, tabs, switch, dialog focus return, dropdown dismissal, clinician separation and secondary links.
+
+Initial Chrome checks exposed a CSS transformation that left an explicit dark preference light. Explicit token palettes fixed this. At 360px with text enlarged to 200%, navigation now reflows into two rows. The Home regression check passed. Six screenshots are generated locally in `artifacts/phase-02/`.
+
+Chrome viewport simulations do not establish WCAG conformance. Physical phones, other engines, screen readers and real patient usability remain unverified. Account and language sections are previews. Theme selection works locally. The artwork is provisional. Phase 03 has not started.
+
 ## Phase 01 — Project foundation
 
-Status: **COMPLETE**. Ready for Phase 02 planning; Phase 02 has not started.
+Completed in local commit `6e4e6bf`.
 
 Implemented directly in the official workspace, preserving the master handover. Created the App Router/strict TypeScript/Tailwind/Recharts foundation, twelve routes, custom 404, typed simulated sensor service, environment template, basic headers, project conventions and automated tests. No final UI, live authentication, database, hardware or deployment is included.
 
@@ -34,7 +55,7 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 01 | Project foundation | Complete |
-| 02 | UI/UX design system | Not started; awaiting authorisation |
+| 02 | UI/UX design system | Complete |
 | 03 | Landing page | Not started |
 | 04 | Authentication and onboarding | Not started |
 | 05 | Patient dashboard | Placeholder only |
@@ -43,7 +64,7 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 08 | Doctor portal | Placeholder only |
 | 09 | Notifications, settings and languages | Placeholders only |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Foundation checks only |
+| 11 | Testing and optimisation | Foundation and design system checks only |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -53,6 +74,5 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - English placeholder content only; Malayalam, Tamil, Hindi and Telugu remain planned.
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
-- Full visual, responsive, interaction and accessibility validation are outside foundation HTTP checks.
-- No remote repository or deployment. The local Git milestone uses the existing configured identity and the requested message: `feat: establish SmartCast AI phase 01 project foundation` (see `git log -1`). Git commands use an exact workspace `safe.directory` setting per invocation because sandbox and elevated processes have different owners; global Git trust settings are unchanged.
-- Phase 02 must not begin without further instruction.
+- No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
+- Await approval before starting Phase 03.

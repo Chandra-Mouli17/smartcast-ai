@@ -1,45 +1,61 @@
-import { Panel } from "@/components/ui/panel";
+import { Cloud, Droplets, Thermometer } from "lucide-react";
+import { Card } from "@/components/ui/primitives";
+import { BatteryIndicator, ConnectivityIndicator, SensorMetricCard } from "@/components/dashboard/indicators";
+import { ChartContainer } from "@/components/charts/chart-container";
 import { TemperatureChart } from "@/components/charts/temperature-chart";
-import type { SensorReading } from "@/types/telemetry";
+import type { SensorReading, Vector3 } from "@/types/telemetry";
 
-function vector(value: { x: number; y: number; z: number }): string {
-  return `x: ${value.x}, y: ${value.y}, z: ${value.z}`;
+function vector({x, y, z}: Vector3) {
+  return `x ${x} · y ${y} · z ${z}`;
 }
 
 export function MonitoringView({ latest, history }: { latest: SensorReading; history: readonly SensorReading[] }) {
-  return <div className="space-y-6">
-    <h1>SmartCast monitoring</h1>
-    <p className="rounded border border-amber-400 bg-amber-50 p-4 font-semibold">Simulated demonstration data — fixed synthetic samples, not real patient measurements.</p>
-    <Panel title="Demonstration device status">
-      <dl className="grid gap-2 sm:grid-cols-2">
-        <dt>Device</dt><dd>{latest.deviceId}</dd>
-        <dt>Connection (simulated)</dt><dd>{latest.connectivity.status}</dd>
-        <dt>Last seen (UTC)</dt><dd><time dateTime={latest.connectivity.lastSeenAt}>{latest.connectivity.lastSeenAt}</time></dd>
-        <dt>Sample timestamp (UTC)</dt><dd><time dateTime={latest.recordedAt}>{latest.recordedAt}</time></dd>
-        <dt>Battery charge</dt><dd>{latest.battery.chargePercent}% · {latest.battery.charging ? "Charging" : "Not charging"}</dd>
-      </dl>
-    </Panel>
-    <Panel title="Four FSR contact-force sensor responses">
-      <ul className="list-disc pl-5">{latest.fsr.map((sensor) => <li key={sensor.sensorId}>{sensor.sensorId}: {sensor.rawAdc} ADC counts (uncalibrated)</li>)}</ul>
-      <p className="mt-3 text-sm">Raw ADC counts are local contact-force responses. Conversion to force requires individual calibration. These are not intracompartmental pressure measurements.</p>
-    </Panel>
-    <Panel title="BME280 environment and MPU6050 motion">
-      <dl className="grid gap-2 sm:grid-cols-2">
-        <dt>Temperature</dt><dd>{latest.environment.temperatureCelsius} °C</dd>
-        <dt>Relative humidity</dt><dd>{latest.environment.relativeHumidityPercent}% RH</dd>
-        <dt>Atmospheric pressure</dt><dd>{latest.environment.atmosphericPressureHpa} hPa</dd>
-        <dt>Acceleration (m/s²)</dt><dd>{vector(latest.motion.accelerationMetersPerSecondSquared)}</dd>
-        <dt>Angular velocity (rad/s)</dt><dd>{vector(latest.motion.angularVelocityRadiansPerSecond)}</dd>
-      </dl>
-      <p className="mt-3 text-sm">Environmental and motion indicators do not diagnose infection, bone displacement or cast damage.</p>
-    </Panel>
-    <Panel title="Simulated temperature history">
-      <TemperatureChart points={history.map((reading) => ({ time: reading.recordedAt.slice(11, 16), temperatureCelsius: reading.environment.temperatureCelsius }))} />
-      <table className="mt-4 w-full text-left">
-        <caption className="mb-2 text-left">Demonstration readings in chronological order</caption>
-        <thead><tr><th scope="col">Timestamp (UTC)</th><th scope="col">Temperature (°C)</th></tr></thead>
-        <tbody>{history.map((reading) => <tr key={reading.recordedAt}><th scope="row" className="font-normal">{reading.recordedAt}</th><td>{reading.environment.temperatureCelsius}</td></tr>)}</tbody>
-      </table>
-    </Panel>
+  const { environment, motion } = latest;
+  return <div className="stack">
+    <div className="flex flex-wrap items-center gap-4">
+      <strong className="mr-auto">Simulated demonstration data</strong>
+      <ConnectivityIndicator {...latest.connectivity} />
+      <BatteryIndicator {...latest.battery} />
+    </div>
+    <div className="three-up">
+      <SensorMetricCard icon={Thermometer} label="Temperature" value={environment.temperatureCelsius + " °C"} />
+      <SensorMetricCard icon={Droplets} label="Relative humidity" value={environment.relativeHumidityPercent + "% RH"} />
+      <SensorMetricCard icon={Cloud} label="Atmospheric pressure" value={environment.atmosphericPressureHpa + " hPa"} />
+    </div>
+    <ChartContainer title="Simulated temperature (UTC)" table={
+      <table>
+        <caption>Sample time and temperature</caption>
+        <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Temperature (°C)</th></tr></thead>
+        <tbody>{history.map(reading => <tr key={reading.recordedAt}>
+          <th scope="row"><time dateTime={reading.recordedAt}>{reading.recordedAt.slice(0, 16).replace("T", " ")}</time></th>
+          <td>{reading.environment.temperatureCelsius}</td>
+        </tr>)}</tbody>
+      </table>}>
+      <TemperatureChart points={history.map(reading => ({
+        time: reading.recordedAt.slice(11, 16), temperatureCelsius: reading.environment.temperatureCelsius,
+      }))} />
+    </ChartContainer>
+    <div className="two-up">
+      <Card>
+        <h2>Contact force sensors</h2>
+        <ul>{latest.fsr.map(sensor => <li className="data-row" key={sensor.sensorId}>
+          <span>{sensor.sensorId}</span><strong>{sensor.rawAdc} ADC counts</strong>
+        </li>)}</ul>
+        <p className="muted mt-4">Uncalibrated FSR responses cannot measure pressure inside the limb.</p>
+      </Card>
+      <Card>
+        <h2>Movement</h2>
+        <dl className="grid gap-3">
+          <dt className="muted">MPU6050 acceleration (m/s²)</dt><dd>{vector(motion.accelerationMetersPerSecondSquared)}</dd>
+          <dt className="muted">Angular velocity (rad/s)</dt><dd>{vector(motion.angularVelocityRadiansPerSecond)}</dd>
+        </dl>
+        <p className="muted mt-4">Motion and BME280 environment readings cannot confirm a diagnosis or cast damage.</p>
+      </Card>
+    </div>
+    <details className="card"><summary>Sample details</summary>
+      <p>Device ID {latest.deviceId}</p>
+      <p>Last seen <time dateTime={latest.connectivity.lastSeenAt}>{latest.connectivity.lastSeenAt}</time></p>
+      <p>Sample recorded <time dateTime={latest.recordedAt}>{latest.recordedAt}</time></p>
+    </details>
   </div>;
 }

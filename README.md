@@ -1,6 +1,6 @@
 # SmartCast AI
 
-Phase 01 frontend foundation for a cast-monitoring and early-warning prototype. All telemetry is **simulated demonstration data**. This is not a diagnostic or treatment device.
+Phase 02 responsive design system for a cast-monitoring and early-warning prototype. All telemetry is **simulated demonstration data** and cannot guide diagnosis or treatment.
 
 ## Requirements and installation
 
@@ -33,14 +33,19 @@ npm run test:smoke
 
 For another local port, set `$env:SMOKE_BASE_URL='http://127.0.0.1:3001'`. Smoke tests only allow loopback targets. To preview a production build, stop the dev server and run `npm start` after `npm run build`.
 
+For browser checks, install Chrome if needed and run `npm run test:browser` against the development server. Playwright Core uses the installed browser. Screenshots go to `artifacts/phase-02/` and stay outside Git.
+
 ## Routes
 
 | Area | Paths |
 | --- | --- |
 | Public | `/`, `/login`, `/register`, `/verify-otp`, `/setup-pin`, `/onboarding` |
-| Patient demonstrations | `/patient/dashboard`, `/patient/monitoring`, `/patient/wallet` |
+| Patient demonstrations | `/patient/dashboard`, `/patient/monitoring`, `/patient/battery`, `/patient/wallet`, `/patient/profile` |
 | Doctor demonstration | `/doctor/dashboard` |
 | Shared | `/notifications`, `/settings` |
+| Development only | `/design-system` |
+
+The root temporarily previews Home. Primary navigation follows Home → Monitoring → Battery → Smart Wallet → Profile. Open the header bell for notifications or Profile for account, language and appearance. Light, Dark and System preferences persist locally. See the [design system](docs/DESIGN_SYSTEM.md) for tokens, breakpoints, components and accessibility guidance.
 
 All routes are publicly accessible placeholders. No sign-in, OTP, PIN storage, account creation, role checks or patient records exist. The monitoring page renders fixed synthetic sensor samples and a basic Recharts temperature chart with a table alternative. Unknown paths return a custom HTTP 404 page.
 
@@ -50,4 +55,4 @@ See [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress 
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).
 
-No production database, medical algorithms, live telemetry, notifications, translation engine or deployment is included. Final UI design starts only with approval for Phase 02.
+No production database, medical algorithms, live telemetry, notifications delivery, translation engine or deployment is included. The landing page and complete workflows remain future phases.

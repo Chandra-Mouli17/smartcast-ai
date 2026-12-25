@@ -4,28 +4,29 @@
 
 `App Router page → sensor-service factory → SensorService interface → simulated adapter → deterministic fixtures`
 
-`Monitoring page → MonitoringView → reusable panels + client-side Recharts chart`
+`Monitoring page → MonitoringView → metric cards + ChartContainer → client-side Recharts chart`
 
-Server Components read the service and pass serializable values to presentation components. Only the chart needs a client boundary. No browser storage, external API calls or credentials are used. Navigation and route metadata share a typed route registry.
+Server Components read the service and pass serializable values to presentation components. AppShell receives server-rendered children and uses the current path to select patient or standalone navigation. Interactive components, theme controls and the chart use client boundaries. Only the theme preference uses browser storage. Navigation and route metadata share a typed route registry.
 
 ## Directory responsibilities
 
 | Path | Purpose |
 | --- | --- |
 | `src/app/` | Route modules, metadata, global styles, root layout and custom 404 |
-| `src/components/ui/` | Reusable panel primitive |
-| `src/components/layout/` | Site navigation and placeholder presentation |
-| `src/components/dashboard/` | Shared portal links |
+| `src/components/ui/` | Typed primitives, interactive patterns and theme selector |
+| `src/components/layout/` | Responsive app shell, page header and placeholder presentation |
+| `src/components/dashboard/` | Connectivity, battery and sensor indicators |
 | `src/components/charts/` | Small client-side temperature chart |
 | `src/features/monitoring/` | Domain-specific telemetry presentation |
-| `src/lib/` | Pure environment validation |
+| `src/lib/` | Environment validation, theme tokens and pre-paint initialization |
 | `src/services/` | Sensor contract adapter and selection boundary |
 | `src/types/` | Readonly domain telemetry contracts |
 | `src/constants/` | Typed route registry |
 | `src/data/mock/` | Fixed synthetic sensor fixtures |
-| `public/` | Static robots policy |
+| `public/` | Original cast illustration and robots policy |
 | `tests/` | Native Node service and project logic tests |
 | `tests/smoke/` | Local HTTP route and not-found checks |
+| `tests/browser/` | Local Chrome layout, theme and interaction checks |
 | `docs/` | Architecture, roadmap and evidence |
 
 `features/auth`, `features/patient`, `features/doctor`, `features/wallet`, `hooks` and `providers` are intentionally deferred until they contain working behavior. Their present route placeholders reuse a shared component. No empty directories or placeholder modules are needed. Future stateful workflows should introduce those modules when the relevant phase starts.
@@ -51,4 +52,4 @@ All routes are public. Portal names convey navigation only. Before any real pati
 
 Basic response headers prevent MIME sniffing and framing and restrict unused device permissions. Robots metadata and `public/robots.txt` discourage indexing; they are not access controls. A production CSP, operational security review and deployment configuration belong to later integration work; no compiler/security checks are disabled.
 
-The layout includes semantic landmarks, a skip link, visible keyboard focus and readable default typography. Navigation wraps on narrow screens. The chart can scroll within its container and has a textual table alternative. UI/UX final design, browser interaction tests and full accessibility evaluation remain later work.
+The [design system](DESIGN_SYSTEM.md) defines the palette, keyboard conventions and responsive shell. The same registry drives desktop, tablet and phone navigation in the order Home, Monitoring, Battery, Smart Wallet and Profile. Notifications and settings are secondary. Doctor and account placeholders use a standalone header. The public root reuses the patient preview until Phase 03. The development component gallery returns a 404 in production.

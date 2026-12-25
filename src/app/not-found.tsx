@@ -1,5 +1,9 @@
 import Link from "next/link";
+import { Card, EmptyState } from "@/components/ui/primitives";
 
 export default function NotFound() {
-  return <div className="space-y-4"><h1>Page not found</h1><p>This page is not part of the SmartCast AI foundation.</p><Link href="/">Return to the project overview</Link></div>;
+  return <Card><EmptyState title="Page not found">
+    <p>Check the address or return to the preview.</p>
+    <Link className="btn primary mt-6" href="/">Go home</Link>
+  </EmptyState></Card>;
 }

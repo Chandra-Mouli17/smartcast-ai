@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseDataSource } from "../src/lib/env.ts";
-import { getRoute, routes } from "../src/constants/routes.ts";
+import { getRoute, patientRoutes, routes } from "../src/constants/routes.ts";
+import { readTheme } from "../src/lib/theme.ts";
 
 test("environment defaults to simulation without credentials", () => {
   for (const value of [undefined, "", "simulated"]) assert.equal(parseDataSource(value), "simulated");
@@ -12,7 +13,19 @@ test("unsupported telemetry configuration fails explicitly", () => {
 });
 
 test("required route registry is unique and resolves all navigation entries", () => {
-  assert.equal(routes.length, 12);
-  assert.equal(new Set(routes.map((route) => route.href)).size, 12);
+  assert.equal(routes.length, 14);
+  assert.equal(new Set(routes.map((route) => route.href)).size, 14);
   for (const route of routes) assert.equal(getRoute(route.href), route);
+});
+
+test("patient destinations follow the approved order and exclude secondary pages", () => {
+  assert.deepEqual(patientRoutes.map(({ title, href }) => [title, href]), [
+    ["Home", "/patient/dashboard"], ["Monitoring", "/patient/monitoring"],
+    ["Battery", "/patient/battery"], ["Smart Wallet", "/patient/wallet"], ["Profile", "/patient/profile"],
+  ]);
+});
+
+test("theme preferences fall back to the OS for invalid or absent storage", () => {
+  for (const value of ["light", "dark", "system"]) assert.equal(readTheme(value), value);
+  for (const value of [null, "", "invalid", "DARK"]) assert.equal(readTheme(value), "system");
 });

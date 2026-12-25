@@ -1,7 +1,9 @@
 node_modules/
 .next/
+next-env.d.ts
 out/
 coverage/
+artifacts/phase-02/
 *.tsbuildinfo
 *.log
 .env*
