@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+*.log
+.env*
+!.env.example
+.vercel/
+.DS_Store
+Thumbs.db
+*.pem
+*.key
+.aws/
+.codex/
+.agents/

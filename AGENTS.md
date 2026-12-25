@@ -1,0 +1,31 @@
+# SmartCast AI project conventions
+
+- Scope: complete only the currently authorised phase. The master handover is authoritative; preserve it.
+- Stack: Next.js App Router, strict TypeScript, Tailwind CSS, Recharts, ESLint, npm and Git. Use `src/` and the `@/` alias. Do not add dependencies without a concrete need.
+- Keep route modules thin. Put feature presentation in `src/features/`, reusable UI in `src/components/`, domain contracts in `src/types/`, and data access in `src/services/`. Keep deterministic fixtures in `src/data/mock/`.
+- Default to Server Components. Use client boundaries only for interactive code such as Recharts. Avoid empty scaffolding, speculative abstractions and duplicated state.
+- Native Node tests import `.ts` modules by relative path. Use type-only imports and erasable TypeScript syntax. Node 24.14+ is the tested runtime.
+- Do not claim diagnosis, medical accuracy or clinical safety. Label all simulated values. FSR counts require per-sensor calibration; they are not intracompartmental pressure. BME280 measures atmosphere, temperature and humidity. Do not invent clinical thresholds or risk percentages.
+- Phase 01 routes are public demonstrations. Do not imply working authentication or role security. Future patient/doctor access must enforce server authorisation, relationship checks and database RLS.
+- Never commit secrets, real patient information or `.env` files. Only `.env.example` is tracked. `NEXT_PUBLIC_*` values are public. No live Supabase, hardware, authentication or deployment in Phase 01.
+- Preserve accessibility: semantic headings, labels, keyboard focus, skip link and textual alternatives to charts. Keep basic layouts responsive. Final visual design belongs to Phase 02.
+- Run `npm run type-check`, `npm run lint`, `npm test`, and `npm run build` after meaningful changes. Run `npm run test:smoke` against the local server for all routes and custom 404. Add meaningful tests for service/domain behavior; never weaken checks to make them pass.
+- Record actual verification results and limitations in `docs/DEVELOPMENT_PROGRESS.md`. Review staged changes and secret exclusions before committing. Never invent Git identity or push without authorisation.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
