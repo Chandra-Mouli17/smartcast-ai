@@ -4,6 +4,7 @@ next-env.d.ts
 out/
 coverage/
 artifacts/phase-02/
+artifacts/phase-03/
 *.tsbuildinfo
 *.log
 .env*

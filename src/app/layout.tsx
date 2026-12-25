@@ -6,8 +6,8 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "SmartCast AI | Patient preview", template: "%s | SmartCast AI" },
-  description: "SmartCast AI frontend foundation using clearly labelled simulated cast-monitoring data.",
+  title: { default: "SmartCast AI", template: "%s | SmartCast AI" },
+  description: "SmartCast AI is an orthopaedic cast monitoring research prototype with simulated readings.",
   robots: { index: false, follow: false },
 };
 

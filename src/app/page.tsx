@@ -1,2 +1,10 @@
-// Keep the public entry a patient preview until the landing page phase.
-export { default } from "./patient/dashboard/page";
+import { LandingPage } from "@/features/landing/landing-page";
+
+export const metadata = {
+  title: "Smarter Cast Monitoring",
+  description: "Explore SmartCast AI, a research prototype for orthopaedic cast monitoring. Try simulated readings and preview the patient and doctor portals.",
+};
+
+export default function Page() {
+  return <LandingPage />;
+}

@@ -1,5 +1,22 @@
 # Development progress
 
+## Phase 03 — Public landing page
+
+**Complete.** The public page at `/` replaces the temporary patient preview. It includes the original concept artwork, four features, four steps for planned hardware, portal choices and a research and medical limitations notice. Get Started opens the portal choices. Sign In opens the login preview. The patient and doctor links retain the selected role for display only. Explore Demo opens `/patient/dashboard`. The five patient links and simulated service remain unchanged. No dependencies were added or upgraded.
+
+| Check | Result |
+| --- | --- |
+| `npm run type-check` and `npm run lint` | Passed without reported errors or warnings |
+| `npm test` | 9/9 passed |
+| `npm run build` | Passed. The landing page is static. Login renders on request to read the role hint |
+| `npm run test:smoke` | 15/15 in development and 15/15 in production, including the custom 404 |
+| `npm run test:browser` | All 112 existing Chrome layout cases passed, plus keyboard, theme and navigation checks |
+| `npm run test:landing` | All 10 layouts passed in each of development and production, with no reported browser errors |
+
+Chrome checks covered 360, 390, 768, 1366 and 1920px in light and dark modes, theme persistence and system preference, keyboard menu dismissal, anchor navigation, calls to action, both role previews and an unknown role. All three patient shortcuts scrolled clear of the bottom bar at 360 and 390px. The first checks identified header overflow at enlarged text and an undersized Home link. Container queries and a minimum link width fixed both, including a 200% text check at 360px.
+
+Full-page Chrome captures from the local production build are saved outside Git in `artifacts/phase-03/` as `desktop-light.png`, `desktop-dark.png`, `mobile-light.png` and `mobile-dark.png`. Chrome simulations do not establish accessibility conformance across browsers, physical devices or assistive technologies. The demos remain public and use simulated readings. Phase 04 awaits approval.
+
 ## Phase 02 — UI/UX design system
 
 **Complete.** The original handover, service contracts and deterministic fixtures are unchanged. The root temporarily shares the patient Home preview. Home → Monitoring → Battery → Smart Wallet → Profile is the complete primary navigation. Profile provides settings links and the header bell opens notifications. Doctor pages have a separate header. See [design system](DESIGN_SYSTEM.md) for tokens and component conventions.
@@ -56,7 +73,7 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | --- | --- | --- |
 | 01 | Project foundation | Complete |
 | 02 | UI/UX design system | Complete |
-| 03 | Landing page | Not started |
+| 03 | Landing page | Complete |
 | 04 | Authentication and onboarding | Not started |
 | 05 | Patient dashboard | Placeholder only |
 | 06 | Real-time sensor monitoring | Fixed simulation only |
@@ -75,4 +92,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Await approval before starting Phase 03.
+- Await approval before starting Phase 04.

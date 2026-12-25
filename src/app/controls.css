@@ -6,6 +6,9 @@
   min-height:2.875rem; min-width:2.875rem; border-radius:var(--radius-control); font-weight:600;
 }
 .btn { padding:.75rem 1.275rem; line-height:1.45 }
+.portal-links { display:flex; gap:1rem; flex-wrap:wrap; justify-content:center }
+.portal-links .btn { color:var(--action); padding:1rem 1.5rem; gap:.875rem; min-width:min(100%,15rem) }
+.portal-links .btn:hover { border-color:var(--action) }
 .btn.primary { background:var(--action); color:var(--on-action); box-shadow:var(--shadow-low); gap:1rem }
 .btn.primary:enabled:hover,a.btn.primary:hover { background:color-mix(in srgb,var(--action) 85%,var(--ink)) }
 .btn:active,.icon-button:active { box-shadow:inset 0 0 0 3px var(--control-line) }

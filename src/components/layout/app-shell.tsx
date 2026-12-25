@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Brand } from "./brand";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
@@ -12,16 +13,6 @@ import { IconButton } from "@/components/ui/primitives";
 import { ThemeSelector } from "@/components/ui/theme-selector";
 
 const icons = { Home: House, Monitoring: Activity, Battery: BatteryMedium, "Smart Wallet": Wallet, Profile: UserRound };
-
-function Brand() {
-  return <Link href="/" className="brand" aria-label="SmartCast AI">
-    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="12" fill="var(--action)" />
-      <path d="M6 20H13L17 11L23 29L27 20H34" stroke="var(--on-action)" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    </svg>
-    <span>SmartCast <b>AI</b></span>
-  </Link>;
-}
 
 export function PageHeader({ title, patient, collapsed, toggle }: {
   title: string; patient: boolean; collapsed: boolean; toggle: () => void;
@@ -47,9 +38,11 @@ export function PageHeader({ title, patient, collapsed, toggle }: {
 export function AppShell({children}: {children: ReactNode}) {
   const path = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  if (path === "/") return children;
+
   const route = routes.find(item => item.href === path);
-  const patient = path === "/" || route?.group === "patient" || route?.group === "shared";
-  const title = path === "/" ? "Home" : route?.title ??
+  const patient = route?.group === "patient" || route?.group === "shared";
+  const title = route?.title ??
     (path === "/design-system" && process.env.NODE_ENV === "development" ? "Design system" : "Page not found");
   return <div className={patient ? "shell" + (collapsed ? " collapsed" : "") : "standalone"}>
     <a href="#main-content" className="skip">Skip to main content</a>
@@ -58,7 +51,7 @@ export function AppShell({children}: {children: ReactNode}) {
       <nav aria-label="Patient" id="primary-nav">
         {patientRoutes.map(item => {
           const Icon = icons[item.title];
-          const active = item.href === (path === "/" ? "/patient/dashboard" : path);
+          const active = item.href === path;
           return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
             title={item.title}><Icon aria-hidden="true" /><span>{item.title}</span></Link>;
         })}

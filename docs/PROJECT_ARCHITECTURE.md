@@ -18,6 +18,7 @@ Server Components read the service and pass serializable values to presentation 
 | `src/components/dashboard/` | Connectivity, battery and sensor indicators |
 | `src/components/charts/` | Small client-side temperature chart |
 | `src/features/monitoring/` | Domain-specific telemetry presentation |
+| `src/features/landing/` | Public content, compact header, scoped styles and reusable role links |
 | `src/lib/` | Environment validation, theme tokens and pre-paint initialization |
 | `src/services/` | Sensor contract adapter and selection boundary |
 | `src/types/` | Readonly domain telemetry contracts |
@@ -52,4 +53,6 @@ All routes are public. Portal names convey navigation only. Before any real pati
 
 Basic response headers prevent MIME sniffing and framing and restrict unused device permissions. Robots metadata and `public/robots.txt` discourage indexing; they are not access controls. A production CSP, operational security review and deployment configuration belong to later integration work; no compiler/security checks are disabled.
 
-The [design system](DESIGN_SYSTEM.md) defines the palette, keyboard conventions and responsive shell. The same registry drives desktop, tablet and phone navigation in the order Home, Monitoring, Battery, Smart Wallet and Profile. Notifications and settings are secondary. Doctor and account placeholders use a standalone header. The public root reuses the patient preview until Phase 03. The development component gallery returns a 404 in production.
+The [design system](DESIGN_SYSTEM.md) defines the palette, keyboard conventions and responsive shell. The same registry drives desktop, tablet and phone navigation in the order Home, Monitoring, Battery, Smart Wallet and Profile. Notifications and settings are secondary. Doctor and account placeholders use a standalone header. The development component gallery returns a 404 in production.
+
+At `/`, AppShell passes through the public page, which renders its own landmarks and reuses the brand and theme preference. Its static content includes the existing local SVG. Only the header needs client interactions. The login page reads the optional role query at request time. Only single values of `patient` and `doctor` affect the selected preview. Missing, repeated or unknown values show the chooser. Never use the query as proof of identity or authorisation.

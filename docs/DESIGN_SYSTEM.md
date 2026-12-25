@@ -41,6 +41,10 @@ Use buttons for actions and links for destinations. Keep field labels visible. T
 
 ## Navigation and responsive rules
 
+The [public page](http://127.0.0.1:3000/) has its own header, main and footer. Use the shared brand, theme selector and link button styles. Below 48rem of available width the header uses a compact navigation popover. Both popovers support Escape and outside dismissal. Public sections use container queries so enlarged text also triggers reflow. Keep the device concept label, planned hardware wording and simulated demo distinction visible.
+
+Use `npm run test:landing` to verify the landing page, role links and demo navigation and regenerate the four full-page references in `artifacts/phase-03/`.
+
 | Order | Patient link | Destination |
 | --- | --- | --- |
 | 1 | Home | /patient/dashboard |

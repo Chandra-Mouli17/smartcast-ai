@@ -1,0 +1,250 @@
+.landing {
+  container-type: inline-size;
+  --page-edge: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+  --header-height: 5rem;
+  background: var(--surface);
+}
+.landing main, .landing .public-footer { width: 100%; padding: 0; margin: 0 }
+.landing-width {
+  width: min(calc(100% - 2 * var(--page-edge)), var(--content));
+  margin-inline: auto;
+}
+.public-header {
+  position: relative;
+  z-index: 2;
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+}
+.public-header .landing-width, .public-tools, .wide-nav, .footer-row, .public-footer nav {
+  display: flex;
+  align-items: center;
+}
+.public-header .landing-width, .footer-row {
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--header-height);
+}
+.landing .brand { height: auto; min-height: 2.875rem }
+.wide-nav { gap: clamp(1.5rem, 3vw, 2.75rem) }
+.wide-nav a, .public-footer nav a, #public-menu a {
+  font-weight: 550;
+  font-size: .96875rem;
+  min-width: 2.75rem;
+  min-height: 2.875rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+}
+.wide-nav a:first-child, .wide-nav a:hover, .public-footer a:hover, #public-menu a:hover { color: var(--action) }
+.wide-nav a:first-child { position: relative }
+.wide-nav a:first-child::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 2rem;
+  background: var(--brand);
+}
+.public-tools { gap: 1.25rem }
+.public-tools .icon-button { border: 1px solid var(--border); border-radius: 50% }
+.public-tools .menu-button { display: none }
+.public-tools .sign-in { padding-inline: 1.5rem }
+.public-popover {
+  position: absolute;
+  inset: calc(var(--header-height) + env(safe-area-inset-top) - .125rem) max(var(--page-edge), (100% - var(--content)) / 2) auto auto;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border);
+  width: min(17rem, 100% - 2rem);
+  max-height: calc(100dvh - var(--header-height) - 1rem);
+  padding: .5rem;
+}
+#public-menu:popover-open { display: flex; flex-direction: column; padding: .875rem }
+#public-menu button { align-self: flex-end }
+#public-menu a { padding-inline: 1rem; border-radius: var(--radius-control) }
+#public-menu .btn { margin-top: .5rem; color: var(--on-action) }
+#public-menu a:not(.btn):hover { background: var(--soft) }
+.intro {
+  overflow: clip;
+  background: radial-gradient(ellipse 62% 100% at 79% 51%, var(--hero-end), transparent 93%), var(--canvas);
+  border-bottom: 1px solid var(--border);
+}
+.intro .landing-width {
+  display: grid;
+  grid-template-columns: 47% 53%;
+  align-items: center;
+  padding-block: clamp(4rem, 6vw, 5.65rem);
+}
+.intro-text { position: relative; z-index: 1 }
+.research-label, .reading-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.research-label {
+  color: var(--action);
+  background: var(--soft);
+  padding: .375rem .875rem;
+  border-radius: 3rem;
+}
+.research-label svg { width: var(--icon-sm); height: var(--icon-sm) }
+.intro h1 {
+  margin: 1.35rem 0 1.4rem;
+  font-size: clamp(3.25rem, 5.35vw, 4.625rem);
+  letter-spacing: -.048em;
+  font-weight: 740;
+  line-height: 1.05;
+}
+.intro h1 span { display: block; color: var(--action) }
+.intro-text p {
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 1.42vw, 1.205rem);
+  line-height: 1.65;
+  max-width: 31.25rem;
+  text-wrap: pretty;
+}
+.intro-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem }
+.intro-actions .btn { min-height: 3.5rem; padding-inline: 1.5rem; font-size: 1.0625rem }
+.intro-actions .btn.outline { border-color: color-mix(in srgb,var(--action) 45%,var(--border)); color: var(--action) }
+.intro-actions .btn.outline:hover { border-color: var(--action) }
+.concept { position: relative; margin-inline: -6% -9%; isolation: isolate }
+.concept img { width: 100%; height: auto }
+.concept figcaption {
+  position: absolute;
+  inset: auto 0 -1.5rem;
+  text-align: center;
+  color: var(--hero-text);
+  font-size: .8125rem;
+}
+.reading-label {
+  position: absolute;
+  padding: .75rem 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .9rem;
+  box-shadow: 0 8px 24px #094b5517;
+}
+.reading-label svg { color: var(--action) }
+.temperature { top: 11%; left: 12% }
+.motion { bottom: 12%; right: 13% }
+.public-section { text-align: center; padding-block: clamp(3.25rem, 5vw, 4.75rem) }
+.landing h2 { font-size: clamp(1.875rem, 2.75vw, 2.4rem); letter-spacing: -.045em; font-weight: 700 }
+.section-note { max-width: 39rem; margin: .875rem auto 0; text-wrap: balance }
+.public-section p { color: var(--muted); line-height: 1.65 }
+.feature-list, .step-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 2.75rem;
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+}
+.feature-list li, .step-list li { position: relative }
+.feature-list .tile { margin-inline: auto; background: var(--soft); color: var(--action); width: 3.625rem; height: 3.625rem }
+.feature-list li:nth-child(2) .tile { background: var(--blue-bg); color: var(--info) }
+.feature-list li:nth-child(3) .tile { background: var(--purple-bg); color: var(--purple-ink) }
+.feature-list li:nth-child(4) .tile { background: color-mix(in srgb, var(--warning) 11%,var(--surface)); color: var(--warning) }
+.public-section h3 { font-size: 1.1875rem; letter-spacing: -.025em; margin-block: 1.125rem .625rem }
+.public-section li p { font-size: .96875rem; text-wrap: pretty }
+.process, .public-footer { background: var(--canvas) }
+.step-icon {
+  display: grid;
+  place-items: center;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--hero-border);
+  width: 4rem;
+  height: 4rem;
+  color: var(--action);
+}
+.step-icon svg { width: var(--icon-lg); height: var(--icon-lg) }
+.step-list li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 2rem;
+  left: calc(50% + 3rem);
+  width: calc(100% - 6rem + clamp(1.5rem, 3vw, 3.5rem));
+  border-top: 2px dashed color-mix(in srgb, var(--brand) 40%, var(--border));
+}
+#portals .portal-links { margin-top: 2rem }
+.landing .public-footer { display: block; padding-block: 1.5rem max(2rem, env(safe-area-inset-bottom)) }
+.public-footer nav { gap: 1.875rem; flex-wrap: wrap }
+.public-footer .brand { color: var(--ink) }
+.public-footer p { display: flex; align-items: flex-start; gap: .625rem; border-top: 1px solid var(--border); padding-top: 1.5rem; margin-top: 1rem }
+.public-footer p svg { color: var(--action) }
+
+@container (width <= 62rem) {
+  .intro .landing-width { grid-template-columns: 51% 49% }
+  .intro h1 { font-size: clamp(2.8rem,5.75vw,3.5rem) }
+  .intro-actions { gap: .65rem }
+  .intro-actions .btn { font-size: .96875rem; padding-inline: 1rem; gap: .65rem }
+  .reading-label { font-size: .8125rem; padding: .5rem .75rem }
+  .temperature { top: 2%; left: 8% }
+  .motion { bottom: 2%; right: 10% }
+  .feature-list, .step-list { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2rem }
+  .step-list li::after { display: none }
+  .footer-row { flex-direction: column; align-items: flex-start }
+  .public-footer nav { gap: .25rem 1.5rem }
+  .wide-nav { gap: 1.25rem }
+  .public-tools { gap: .75rem }
+}
+@container (width < 48rem) {
+  .landing > * { --header-height: 4.375rem; --page-edge: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right)) }
+  .landing .brand { font-size: 1.2rem; gap: .5rem }
+  .landing .brand svg { width: 2.125rem }
+  .wide-nav, .public-tools .sign-in { display: none }
+  .public-tools { gap: .375rem }
+  .public-tools .menu-button { display: inline-flex; border: 0 }
+  .public-tools .icon-button { min-height: 2.75rem; min-width: 2.75rem }
+  .intro { background: radial-gradient(ellipse 95% 42% at 50% 84%,var(--hero-end),transparent),var(--canvas) }
+  .intro .landing-width { grid-template-columns: minmax(0,1fr); text-align: center; padding-block: 2.625rem 3rem; gap: 2rem }
+  .intro-text p { margin-inline: auto; font-size: 1rem; line-height: 1.6 }
+  .intro h1 { margin: 1rem 0; font-size: clamp(2.6rem,11.75vw,3.5rem) }
+  .intro-actions { justify-content: center; margin-top: 1.5rem }
+  .intro-actions .btn { min-height: 3rem; font-size: .9375rem; padding-inline: .95rem; gap: .5rem }
+  .concept { margin-inline: 0; width: min(115%,32rem); justify-self: center }
+  .reading-label { font-size: .75rem; padding: .4rem .6rem; gap: .25rem }
+  .reading-label svg { width: 1.125rem; height: 1.125rem }
+  .concept figcaption { bottom: -1.25rem; font-size: .75rem }
+  .public-section { padding-block: 2.75rem }
+  .feature-list, .step-list { margin-top: 2rem }
+  .public-section h3 { margin-top: .875rem }
+}
+@container (width <= 35rem) {
+  .feature-list, .step-list { grid-template-columns: minmax(0,1fr); text-align: left; gap: 1.625rem }
+  .feature-list li, .step-list li { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem }
+  .feature-list .tile, .step-icon { grid-row: span 2; width: 3rem; height: 3rem; border-radius: .875rem }
+  .public-section h3 { margin: .125rem 0 .35rem; font-size: 1.125rem }
+  .public-section li p { font-size: .9375rem }
+  #portals .portal-links .btn { width: 100% }
+}
+@container (width <= 23.5rem) {
+  .intro-actions .btn { padding-inline: .7rem; font-size: .9rem }
+  .intro-actions svg { width: 1.15rem; height: 1.15rem }
+}
+@container (width <= 21rem) {
+  .intro-actions .btn { width: 100% }
+  .reading-label { display: none }
+}
+@container (width < 20rem) {
+  .landing > * { --page-edge: max(12px, env(safe-area-inset-left), env(safe-area-inset-right)) }
+  .landing .brand { font-size: 1rem; gap: .3rem }
+  .landing .brand svg { width: 1.4rem }
+  .public-header .landing-width { flex-wrap: wrap; gap: .25rem; padding-block: .5rem }
+  .public-tools { margin-left: auto; gap: .25rem }
+  .public-tools .icon-button { min-height: max(44px,1.5rem); min-width: max(44px,1.5rem) }
+  .public-popover { inset: 0 .25rem auto auto; width: calc(100% - .5rem) }
+  .theme-options { flex-wrap: wrap }
+  .theme-options button { flex-basis: 5em }
+  .intro h1 { font-size: min(2.5rem,15cqi) }
+  .landing h2 { font-size: 1.35rem }
+  .research-label { padding: .375rem .5rem }
+  .concept figcaption { position: static }
+  .feature-list li, .step-list li { display: block }
+  .feature-list .tile, .step-icon { margin: 0 0 .5rem }
+  .portal-links .btn { padding-inline: .4rem; gap: .375rem; flex-wrap: wrap }
+}

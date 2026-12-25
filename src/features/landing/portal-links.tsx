@@ -1,0 +1,17 @@
+import Link from "next/link";
+import { ArrowRight, Stethoscope, UserRound } from "lucide-react";
+
+const portals = [
+  { role: "patient", name: "Patient Portal", icon: UserRound },
+  { role: "doctor", name: "Doctor Portal", icon: Stethoscope },
+] as const;
+
+export function PortalLinks() {
+  return <div className="portal-links">
+    {portals.map(({ role, name, icon: Icon }) => (
+      <Link key={role} href={`/login?role=${role}`} className="btn outline">
+        <Icon aria-hidden="true" />{name}<ArrowRight aria-hidden="true" />
+      </Link>
+    ))}
+  </div>;
+}

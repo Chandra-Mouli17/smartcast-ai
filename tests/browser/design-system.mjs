@@ -65,7 +65,7 @@ async function checkPage() {
 }
 
 try {
-  await page.goto("/");
+  await page.goto("/patient/dashboard");
   await nav.waitFor();
   await page.evaluate(() => document.fonts.ready);
   await expectTheme("light");
@@ -154,7 +154,7 @@ try {
   assert.ok(await page.getByRole("switch").isChecked());
   await page.goto("/doctor/dashboard");
   assert.equal(await nav.count(),0);
-  await page.goto("/");
+  await page.goto("/patient/dashboard");
   await page.setViewportSize({width:360, height:800});
   const larger = await page.addStyleTag({content:"html { font-size:200% }"});
   await checkPage();

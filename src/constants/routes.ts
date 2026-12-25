@@ -1,5 +1,5 @@
 export const routes = [
-  { href: "/", title: "SmartCast AI", group: "public", description: "A frontend foundation for cast monitoring with simulated telemetry." },
+  { href: "/", title: "SmartCast AI", group: "public", description: "Explore the research prototype and choose a portal or patient demo." },
   { href: "/login", title: "Login", group: "public", description: "Phone login will be introduced in the authentication phase. No sign-in is active." },
   { href: "/register", title: "Register", group: "public", description: "Patient and verified doctor account registration will be implemented later." },
   { href: "/verify-otp", title: "Verify phone number", group: "public", description: "OTP verification is a placeholder. No messages are sent or codes collected." },
