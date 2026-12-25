@@ -7,10 +7,12 @@
 - Native Node tests import `.ts` modules by relative path. Use type-only imports and erasable TypeScript syntax. Node 24.14+ is the tested runtime.
 - Do not claim diagnosis, medical accuracy or clinical safety. Label all simulated values. FSR counts require per-sensor calibration; they are not intracompartmental pressure. BME280 measures atmosphere, temperature and humidity. Do not invent clinical thresholds or risk percentages.
 - Routes are public demonstrations. Do not imply working authentication or role security. Future patient/doctor access must enforce server authorisation, relationship checks and database RLS.
-- Never commit secrets, real patient information or `.env` files. Only `.env.example` is tracked. `NEXT_PUBLIC_*` values are public. No live Supabase, hardware, authentication or deployment in Phase 01.
+- Never commit secrets, real patient information or `.env` files. Only `.env.example` is tracked. `NEXT_PUBLIC_*` values are public. Keep Phase 04 simulated with no SMS, live Supabase, hardware or deployment.
+- Keep fictional accounts, phone numbers, PINs, OTPs and onboarding state in memory. Only appearance and language preferences may persist. Role hints and pending doctor reviews convey no privileges. Preserve public Explore Demo access.
 - Follow docs/DESIGN_SYSTEM.md. Reuse typed components and the theme palette. Preserve semantic headings, labels, focus, reduced motion, skip links, 44px targets where practical and chart tables. Check both themes on phone, tablet and desktop.
 - Keep patient navigation in order (Home, Monitoring, Battery, Smart Wallet, Profile). Keep notifications in the header, settings under Profile and clinician workflows separate.
 - For UI work, run npm run test:browser against the development server with Chrome installed. Keep /design-system development-only.
+- Run `npm run test:landing` and `npm run test:auth` for portal, shared navigation or onboarding changes. Use only fictional fixtures from `src/data/mock/accounts.ts`.
 - Run `npm run type-check`, `npm run lint`, `npm test`, and `npm run build` after meaningful changes. Run `npm run test:smoke` against the local server for all routes and custom 404. Add meaningful tests for service/domain behavior; never weaken checks to make them pass.
 - Record actual verification results and limitations in `docs/DEVELOPMENT_PROGRESS.md`. Review staged changes and secret exclusions before committing. Never invent Git identity or push without authorisation.
 

@@ -17,6 +17,7 @@
     "test:smoke": "node --test tests/smoke/*.test.ts",
     "test:browser": "node tests/browser/design-system.mjs",
     "test:landing": "node tests/browser/landing.mjs",
+    "test:auth": "node tests/browser/auth.mjs",
     "verify": "npm run type-check && npm run lint && npm test && npm run build"
   },
   "dependencies": {

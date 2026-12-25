@@ -53,7 +53,9 @@ Use `npm run test:landing` to verify the landing page, role links and demo navig
 | 4 | Smart Wallet | /patient/wallet |
 | 5 | Profile | /patient/profile |
 
-The bell opens notifications. Profile links to account, language and appearance sections of settings. Only appearance is editable. Keep clinical workflows outside the patient shell. Use the footer disclosure for preview navigation.
+The bell opens notifications. Profile links to account, language and appearance sections of settings. Language and appearance preferences are editable. Keep clinical workflows outside the patient shell. Use the footer disclosure for preview navigation.
+
+Authentication uses a centred card with one primary action, a labelled progress element for multi-step screens, and the shared brand, theme popover and form controls. The six visual OTP slots share one numeric input. Registration and Settings share a language radio group with native names. The interface remains in English. See [authentication flows](AUTHENTICATION_FLOW.md) for the browser matrix.
 
 Below 48rem the sticky bottom bar reserves its own space and includes safe-area padding. At 48rem a labelled tablet rail replaces it. At 64rem the desktop sidebar can collapse. Card grids switch at 43rem. Very narrow text containers reflow the five links across two rows and drop the illustration. Allow text enlargement and browser zoom.
 

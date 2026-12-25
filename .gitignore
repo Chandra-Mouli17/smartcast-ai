@@ -5,6 +5,7 @@ out/
 coverage/
 artifacts/phase-02/
 artifacts/phase-03/
+artifacts/phase-04/
 *.tsbuildinfo
 *.log
 .env*

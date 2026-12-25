@@ -23,11 +23,31 @@ for (const route of routes) {
       assert.doesNotMatch(html, /id="primary-nav"/);
       for (const role of ["patient","doctor"]) assert.ok(html.includes(`href="/login?role=${role}"`));
     }
+    if (route.href === "/login") assert.match(html, /Choose your portal/);
+    if (route.href === "/register") assert.match(html, /Choose your language/);
+    if (["/verify-otp", "/setup-pin", "/onboarding"].includes(route.href)) {
+      assert.match(html, /Start a new demo/);
+    }
     if (route.href === "/patient/monitoring") {
       assert.match(html, /Simulated demonstration data/);
       assert.match(html, /fsr-4/);
       assert.match(html, /ADC counts/);
     }
+  });
+}
+
+for (const [path, heading] of [
+  ["/login?role=patient", "Patient Portal"],
+  ["/login?role=doctor", "Doctor Portal"],
+  ["/login?role=unknown", "Choose your portal"],
+  ["/register?role=doctor", "Doctor registration"],
+] as const) {
+  test(`GET ${path} selects the expected demo`, async () => {
+    const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(60000) });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes(heading));
+    assert.match(html, /Demo mode/);
   });
 }
 

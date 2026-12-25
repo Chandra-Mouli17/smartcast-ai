@@ -21,7 +21,7 @@ const patientNav = page.getByRole("navigation", {name: "Patient"});
 async function chooseTheme(name) {
   await button("Choose theme").click();
   await button(name).click();
-  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#public-theme").isHidden());
 }
 async function checkTheme(mode) {
   await page.waitForFunction(expected => getComputedStyle(document.documentElement).colorScheme === expected, mode);
@@ -59,6 +59,11 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement.id), "main-content");
   await page.goto("/");
   await checkTheme("light");
+  await button("Choose theme").focus();
+  await page.keyboard.press("Enter");
+  await page.locator("#public-theme").waitFor();
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#public-theme").isHidden());
   await page.emulateMedia({colorScheme:"dark"});
   await checkTheme("dark");
 

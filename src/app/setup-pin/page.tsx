@@ -1,9 +1,8 @@
-﻿import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { PinSetup } from "@/features/auth/verification";
 import { getRoute } from "@/constants/routes";
 
-export const metadata: Metadata = { title: getRoute("/setup-pin").title };
+export const metadata = { title: getRoute("/setup-pin").title };
 
 export default function Page() {
-  return <PlaceholderPage path="/setup-pin" />;
+  return <PinSetup />;
 }

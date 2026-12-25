@@ -1,9 +1,8 @@
-﻿import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { Verification } from "@/features/auth/verification";
 import { getRoute } from "@/constants/routes";
 
-export const metadata: Metadata = { title: getRoute("/verify-otp").title };
+export const metadata = { title: getRoute("/verify-otp").title };
 
 export default function Page() {
-  return <PlaceholderPage path="/verify-otp" />;
+  return <Verification />;
 }

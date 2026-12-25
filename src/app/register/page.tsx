@@ -1,9 +1,8 @@
-﻿import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
-import { getRoute } from "@/constants/routes";
+import { Registration } from "@/features/auth/entry";
+import { parseRole } from "@/lib/auth";
 
-export const metadata: Metadata = { title: getRoute("/register").title };
+export const metadata = { title: "Register" };
 
-export default function Page() {
-  return <PlaceholderPage path="/register" />;
+export default async function Page({ searchParams }: {searchParams: Promise<{role?: string | string[]}>}) {
+  return <Registration role={parseRole((await searchParams).role) ?? "patient"} />;
 }

@@ -33,7 +33,7 @@ npm run test:smoke
 
 For another local port, set `$env:SMOKE_BASE_URL='http://127.0.0.1:3001'`. Smoke tests only allow loopback targets. To preview a production build, stop the dev server and run `npm start` after `npm run build`.
 
-With Chrome installed, run `npm run test:browser` against the development server for the design system and `npm run test:landing` for the public page. The latter also works against a local production build. Both use Playwright Core. Screenshots under `artifacts/phase-02/` and `artifacts/phase-03/` stay outside Git.
+With Chrome installed, run `npm run test:browser` against the development server for the design system, `npm run test:landing` for the public page and `npm run test:auth` for onboarding. The last two also work against a local production build. All use Playwright Core. Screenshots in `artifacts/phase-02/` through `artifacts/phase-04/` stay outside Git.
 
 ## Routes
 
@@ -49,7 +49,20 @@ At `/`, Get Started jumps to the portal choices. Sign In opens `/login`. Choosin
 
 Patient navigation follows Home → Monitoring → Battery → Smart Wallet → Profile. Open the header bell for notifications or Profile for account, language and appearance. Light, Dark and System preferences persist locally. See the [design system](docs/DESIGN_SYSTEM.md) for tokens, breakpoints, components and accessibility guidance.
 
-All portal routes are public demonstrations. No sign-in, OTP, PIN storage, account creation, role checks or patient records exist. The monitoring page renders fixed synthetic sensor samples and a Recharts temperature chart with a table alternative. Unknown paths return a custom HTTP 404 page.
+All portal routes are public demonstrations. The monitoring page renders fixed synthetic sensor samples and a Recharts temperature chart with a table alternative. Unknown paths return a custom HTTP 404 page.
+
+## Try the sign-in demo
+
+Use fictional data only. Select **Fill example** on the sign-in screen or use the numbers below with India (+91).
+
+| Portal | Returning demo number | Sign-in | New registration number |
+| --- | --- | --- | --- |
+| Patient | `0000000001` | Default PIN `2468` | `0000000003` |
+| Doctor | `0000000002` | On-screen code `123456` | `0000000004` |
+
+Start patient registration at `/register` or doctor registration at `/register?role=doctor`. Use the displayed code, built-in sample profiles and device code `SC-DEMO-01`. Pairing can be skipped. A doctor review always stays pending. No SMS, real credentials, patient records or hardware are involved.
+
+Sign out from Profile or the doctor dashboard to try returning in the same tab. Reload or choose **Reset demo** to restore the fictional accounts. The app saves only appearance and language preferences. The interface remains in English. See the [authentication walkthrough](docs/AUTHENTICATION_FLOW.md) for recovery, error cases and backend requirements.
 
 ## Architecture and boundaries
 

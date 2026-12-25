@@ -1,0 +1,249 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { samples } from "../../src/data/mock/accounts.ts";
+
+const origin = new URL(process.env.SMOKE_BASE_URL ?? "http://127.0.0.1:3000");
+assert.ok(["localhost","127.0.0.1","[::1]"].includes(origin.hostname));
+const browser = await chromium.launch({ channel:"chrome" });
+const page = await browser.newPage({ baseURL:origin.href, reducedMotion:"reduce", colorScheme:"light" });
+page.setDefaultTimeout(7000);
+const errors = [];
+page.on("pageerror", error => errors.push(error.message));
+page.on("console", message => { if (message.type() === "error") errors.push(message.text().slice(0,200)); });
+const button = name => page.getByRole("button",{name,exact:true});
+const click = name => button(name).click();
+const link = name => page.getByRole("link",{name,exact:true}).click();
+const field = name => page.getByLabel(name,{exact:true});
+const heading = name => page.getByRole("heading",{name,exact:true}).waitFor();
+const expectError = text => page.getByRole("alert").filter({hasText:text}).waitFor();
+const otp = value => field("Six-digit code").fill(value);
+const phone = number => field("Mobile number").fill(number);
+const setPin = async (value,confirm=value) => {
+  await field("New PIN").fill(value);
+  await field("Confirm PIN").fill(confirm);
+};
+const sizes = [[360,800],[390,844],[768,1024],[1366,900],[1920,1080]];
+async function layouts(screen, mode) {
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width,height] of sizes) {
+    await page.setViewportSize({width,height});
+    const issues = await page.evaluate(() => {
+      const problems = [];
+      if (document.documentElement.scrollWidth > innerWidth) problems.push("page overflow");
+      for (const el of document.querySelectorAll("main h1,main button,main a,input:not([type=radio]),select,.language-list label,header button")) {
+        const box = el.getBoundingClientRect();
+        if (!box.width) continue;
+        if (box.x < -1 || box.right > innerWidth+1 || el.clientWidth+1 < el.scrollWidth && !el.matches("input"))
+          problems.push("clipped " + el.outerHTML.slice(0,95));
+        if (!el.matches("h1") && (box.height < 44 || box.width < 44)) problems.push("small " + el.outerHTML.slice(0,95));
+      }
+      return problems;
+    });
+    assert.deepEqual(issues, [], screen + " " + width + " " + issues.join(", "));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),mode);
+    if (width === 390 || width === 1366) {
+      await page.mouse.move(0,0);
+      await page.screenshot({path:`artifacts/phase-04/${screen}-${width}-${mode}.png`, fullPage:true, caret:"initial"});
+    }
+  }
+}
+async function privacy() {
+  const state = await page.evaluate(async () => ({
+    local: {...localStorage}, session: {...sessionStorage}, cookie:document.cookie,
+    databases:(await indexedDB.databases()).map(db => db.name),
+  }));
+  assert.deepEqual(Object.keys(state.local).sort(),["smartcast.language","smartcast.theme"]);
+  assert.ok(["light","dark","system"].includes(state.local["smartcast.theme"]));
+  assert.equal(state.local["smartcast.language"],"ml");
+  assert.deepEqual(state.session,{});
+  assert.doesNotMatch(state.cookie,/000000000[1-4]|123456|654321|0824|Sample/);
+  assert.deepEqual(state.databases,[]);
+}
+
+try {
+  await page.clock.install();
+  for (const mode of ["light","dark"]) {
+    await page.goto("/login?role=patient");
+    await click("Choose theme");
+    await click(mode === "light" ? "Light" : "Dark");
+    await page.emulateMedia({colorScheme:mode === "light" ? "dark" : "light"});
+    await page.reload();
+    await heading("Patient Portal");
+    await layouts("login",mode);
+    await click("Forgot PIN?");
+    await heading("Forgot PIN?");
+    await layouts("recovery",mode);
+    await click("Back");
+    await link("Register as a patient");
+    await heading("Choose your language");
+    assert.deepEqual(await page.getByRole("radio").evaluateAll(items=>items.map(el=>el.value)),["en","ml","ta","hi","te"]);
+    await page.getByRole("radio",{name:/Malayalam/}).check();
+    await layouts("language",mode);
+    await click("Continue");
+    await heading("Your mobile number");
+    await layouts("phone",mode);
+    await click("Fill example");
+    await click("Get demo code");
+    await heading("Verify your number");
+    await otp("123456");
+    await layouts("otp",mode);
+    await otp("");
+    if (mode === "light") {
+      await click("Change mobile number");
+      await heading("Your mobile number");
+      await phone("000");
+      await click("Get demo code");
+      await expectError("10-digit");
+      await click("Fill example");
+      await click("Get demo code");
+      await heading("Verify your number");
+      await otp("222222");
+      await click("Verify code");
+      await expectError("Incorrect code");
+      assert.ok(await page.getByRole("button",{name:/Resend in/}).isDisabled());
+      await page.clock.fastForward(121000);
+      await page.getByText(/This code has expired/).first().waitFor();
+      await otp("123456");
+      await click("Verify code");
+      await expectError("expired");
+      await click("Resend code");
+      await page.getByText("654321").waitFor();
+    }
+    await page.setViewportSize({width:360,height:800});
+    await field("Six-digit code").focus();
+    await page.keyboard.insertText(mode === "light" ? "654 321" : "123456");
+    assert.equal(await field("Six-digit code").evaluate(input => input.scrollLeft),0);
+    await privacy();
+    await page.keyboard.press("Enter");
+    await heading("Create your PIN");
+    await layouts("pin",mode);
+    await setPin("0824","1111");
+    await click("Show New PIN");
+    assert.equal(await field("New PIN").getAttribute("type"),"text");
+    await click("Hide New PIN");
+    await click("Continue");
+    await expectError("do not match");
+    await setPin("0824");
+    await privacy();
+    await click("Continue");
+    await heading("Sample patient profile");
+    await layouts("profile",mode);
+    await click("Fill sample profile");
+    await click("Continue");
+    await heading("Pair your SmartCast");
+    await layouts("pairing",mode);
+    if (mode === "light") {
+      await field("Device identification code").fill("wrong");
+      await click("Pair device");
+      await page.getByLabel("Pairing progress").waitFor();
+      await expectError("Device not found");
+      await click("Fill example");
+      await click("Retry pairing");
+      await heading("Device paired");
+      await click("Open patient dashboard");
+    } else await click("Skip for now");
+    await heading("Home");
+    await link("Profile");
+    await page.getByText(mode === "light" ? /Sample device paired/ : /pairing skipped/).waitFor();
+    await privacy();
+    await click("Sign out");
+    await heading("Patient Portal");
+    await phone(samples.newPatient);
+    await field("PIN").fill("0824");
+    await click("Sign in");
+    await heading("Home");
+    console.log(mode, "patient setup, session, pairing, sign-out, returning login and 40 layout checks passed");
+    await page.goto("/login?role=patient");
+    await link("Switch to doctor");
+    await heading("Doctor Portal");
+    await layouts("doctor-login",mode);
+    await link("Register as a doctor");
+    await heading("Doctor registration");
+    await layouts("doctor",mode);
+  }
+
+  await page.goto("/login?role=patient");
+  await click("Fill example");
+  await field("PIN").fill("1234");
+  await click("Sign in");
+  await expectError("incorrect");
+  await click("Fill example");
+  await click("Sign in");
+  await heading("Home");
+  await link("Profile");
+  await click("Sign out");
+  await click("Forgot PIN?");
+  await click("Fill example");
+  await click("Get demo code");
+  await heading("Verify your number");
+  await otp("123456");
+  await click("Verify code");
+  await heading("Reset your PIN");
+  await setPin("9753");
+  await click("Reset PIN");
+  await heading("Demo PIN updated");
+  await click("Return to sign in");
+  await click("Fill example");
+  await click("Sign in");
+  await expectError("incorrect");
+  await field("PIN").fill("9753");
+  await click("Sign in");
+  await heading("Home");
+  await link("Profile");
+  await click("Reset demo");
+  await heading("Choose your portal");
+  await link("Patient Portal");
+  await click("Fill example");
+  await click("Sign in");
+  await heading("Home");
+  console.log("Incorrect PIN, sample login, verified recovery and session reset passed");
+
+  await page.goto("/login?role=patient");
+  await link("Switch to doctor");
+  await link("Register as a doctor");
+  await heading("Doctor registration");
+  await click("Continue");
+  await expectError("four fields");
+  await click("Fill sample profile");
+  await click("Continue");
+  await click("Fill example");
+  await click("Get demo code");
+  await heading("Verify your number");
+  await otp("123456");
+  await click("Verify and request review");
+  await heading("Review requested");
+  await click("Open doctor demo");
+  await heading("Doctor dashboard");
+  await page.getByText(/Demo request pending/).waitFor();
+  await privacy();
+  await click("Sign out");
+  await heading("Doctor Portal");
+  await phone(samples.newDoctor);
+  await click("Get demo code");
+  await otp("123456");
+  await click("Verify code");
+  await heading("Doctor dashboard");
+
+  await page.goto("/register");
+  await page.getByRole("radio",{name:/Malayalam/,checked:true}).waitFor();
+  await click("Continue");
+  await click("Back");
+  await heading("Choose your language");
+  await click("Continue");
+  await click("Fill example");
+  await click("Get demo code");
+  await heading("Verify your number");
+  await page.reload();
+  await heading("Start a new demo");
+  for (const path of ["/setup-pin","/onboarding"]) {
+    await page.goto(path);
+    await heading("Start a new demo");
+  }
+  await page.goto("/login?role=patient&role=doctor");
+  await heading("Choose your portal");
+  await privacy();
+  assert.deepEqual(errors,[]);
+  console.log("Doctor request, returning doctor login, 20 doctor layouts, language persistence, back, restart and browser storage passed");
+} finally {
+  await browser.close();
+}

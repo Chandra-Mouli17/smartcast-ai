@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Brand } from "./brand";
+import { AuthFrame } from "@/features/auth/flow";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
@@ -41,6 +42,7 @@ export function AppShell({children}: {children: ReactNode}) {
   if (path === "/") return children;
 
   const route = routes.find(item => item.href === path);
+  if (route?.group === "public") return <AuthFrame>{children}</AuthFrame>;
   const patient = route?.group === "patient" || route?.group === "shared";
   const title = route?.title ??
     (path === "/design-system" && process.env.NODE_ENV === "development" ? "Design system" : "Page not found");
@@ -76,7 +78,7 @@ export function AppShell({children}: {children: ReactNode}) {
           <summary>Demo pages <ChevronDown aria-hidden="true" /></summary>
           <div>
             <Link href="/patient/dashboard">Patient preview</Link>
-            {routes.filter(item => item.group === "doctor" || (item.group === "public" && item.href !== "/"))
+            {routes.filter(item => item.group === "doctor" || item.href === "/login" || item.href === "/register")
               .map(item => <Link key={item.href} href={item.href}>{item.title}</Link>)}
             {process.env.NODE_ENV === "development" && <Link href="/design-system">Design system</Link>}
           </div>

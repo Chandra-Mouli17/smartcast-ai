@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, SunMoon, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { IconButton } from "@/components/ui/primitives";
-import { ThemeSelector } from "@/components/ui/theme-selector";
+import { ThemeMenu } from "@/components/layout/theme-menu";
 
 function SectionLinks() {
   return <>
@@ -20,12 +20,7 @@ export function PublicHeader() {
       <Brand />
       <nav aria-label="Main" className="wide-nav"><SectionLinks /></nav>
       <div className="public-tools">
-        <IconButton label="Choose theme" popoverTarget="public-theme">
-          <SunMoon aria-hidden="true" />
-        </IconButton>
-        <div popover="auto" id="public-theme" className="public-popover">
-          <ThemeSelector />
-        </div>
+        <ThemeMenu />
         <Link href="/login" className="btn primary sign-in">Sign In</Link>
         <IconButton className="menu-button" label="Navigation menu" popoverTarget="public-menu">
           <Menu aria-hidden="true" />

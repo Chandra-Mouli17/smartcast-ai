@@ -1,9 +1,13 @@
-﻿import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
-import { getRoute } from "@/constants/routes";
+import { Card, StatusBadge } from "@/components/ui/primitives";
+import { SessionControls } from "@/features/auth/session";
 
-export const metadata: Metadata = { title: getRoute("/doctor/dashboard").title };
+export const metadata = { title: "Doctor dashboard" };
 
-export default function Page() {
-  return <PlaceholderPage path="/doctor/dashboard" />;
+export default function DoctorDashboard() {
+  return <Card className="stack">
+    <div><StatusBadge tone="info">Doctor demonstration portal</StatusBadge></div>
+    <h2>No assigned patients</h2>
+    <p>This public demonstration contains no patient records. Professional verification is simulated.</p>
+    <SessionControls doctor />
+  </Card>;
 }

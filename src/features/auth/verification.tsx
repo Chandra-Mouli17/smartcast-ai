@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { KeyRound, MessageSquareText, CircleCheck } from "lucide-react";
+import { Button } from "@/components/ui/primitives";
+import { dashboard, validatePin } from "@/lib/auth";
+import type { Challenge } from "@/types/auth";
+import { AuthForm, PinField, Restart, Screen, useTask } from "./controls";
+import { useFlow, type Flow, type Phone } from "./flow";
+import { useDemo } from "./session";
+
+export function Verification() {
+  const { flow } = useFlow();
+  if (!flow?.challenge || !flow.phone) return <Restart />;
+  return <CodeForm key={flow.challenge.id} flow={flow} challenge={flow.challenge} phone={flow.phone} />;
+}
+
+function CodeForm({flow, challenge, phone}: {flow: Flow; challenge: Challenge; phone: Phone}) {
+  const {go} = useFlow();
+  const {service, setSession} = useDemo();
+  const task = useTask();
+  const [code, setCode] = useState("");
+  const [clock, setClock] = useState(() => Date.now());
+  const router = useRouter();
+  const { purpose, professional } = flow;
+  const recovery = purpose === "recovery";
+  const doctorLogin = purpose === "doctor-login";
+  const remaining = Math.max(0, Math.ceil((challenge.resendAt - clock) / 1000));
+  const expired = clock >= challenge.expiresAt;
+  useEffect(() => {
+    if (expired) return;
+    const timer = setInterval(() => setClock(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [expired]);
+
+  function changeNumber() {
+    if (doctorLogin) return go(null, "/login?role=doctor");
+    const next = { purpose, phone, ...(professional && {professional}) };
+    go(next, recovery ? "/login?role=patient" : "/register?role=" + purpose);
+  }
+
+  async function verify() {
+    if (!/^\d{6}$/.test(code)) throw new Error("Enter all six digits of the demo code.");
+    const proof = await service.verify(challenge.id, code);
+    if (doctorLogin) {
+      const session = await service.doctorSignIn(proof);
+      setSession(session);
+      router.replace(dashboard(session.role));
+    } else if (purpose === "doctor" && professional) {
+      const session = await service.registerDoctor(proof, professional);
+      setSession(session);
+      go({purpose, pending:true}, "/onboarding");
+    } else go({ purpose, proof, phone }, "/setup-pin");
+  }
+
+  return <Screen title="Verify your number" icon={MessageSquareText}
+    step={doctorLogin ? [2,2] : recovery ? [2,3] : [3,purpose === "doctor" ? 4 : 6]} back={changeNumber}
+    subtitle={"Simulated OTP for " + phone.prefix + " ••••••" + phone.number.slice(-4) + ". No SMS was sent."}>
+    <AuthForm task={task} action={verify} label={purpose === "doctor" ? "Verify and request review" : "Verify code"}>
+      <p className="sample" role="status">{expired ? "This code has expired. Request a new code." :
+        <>Demo code <strong>{challenge.demoCode}</strong> · Valid for 2 minutes</>}</p>
+      <label className="otp-field">Six-digit code
+        <span className="otp-slots">
+          <input required aria-label="Six-digit code" type="text" autoComplete="off" inputMode="numeric"
+            value={code} onChange={e => setCode(e.target.value.replace(/\D/g,"").slice(0,6))} />
+        </span>
+      </label>
+    </AuthForm>
+    <div className="auth-links">
+      <button type="button" className="text-action" onClick={changeNumber} disabled={task.busy}>Change mobile number</button>
+      <button type="button" className="text-action" disabled={remaining > 0 || task.busy} onClick={() => task.run(async () => {
+        go({...flow,challenge:await service.resend(challenge.id)});
+      })}>{remaining ? "Resend in " + remaining + "s" : "Resend code"}</button>
+    </div>
+  </Screen>;
+}
+
+export function PinSetup() {
+  const {flow,go} = useFlow();
+  const {service, setSession} = useDemo();
+  const [pin, setPin] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [done, setDone] = useState(false);
+  const task = useTask();
+  if (done) return <Screen title="Demo PIN updated" icon={CircleCheck} subtitle="Use your new PIN until you refresh or reset this demo.">
+    <Button onClick={() => go(null,"/login?role=patient")}>Return to sign in</Button>
+  </Screen>;
+  if (!flow?.proof || (flow.purpose !== "patient" && flow.purpose !== "recovery")) return <Restart />;
+  const {purpose, phone, proof} = flow;
+  const recovery = purpose === "recovery";
+  async function save() {
+    validatePin(pin,confirm);
+    if (recovery) {
+      await service.resetPin(proof,pin);
+      setSession(null);
+      setDone(true);
+    } else go({...flow, purpose, pin}, "/onboarding");
+    setPin("");
+    setConfirm("");
+  }
+  return <Screen title={recovery ? "Reset your PIN" : "Create your PIN"} icon={KeyRound} step={recovery ? [3,3] : [4,6]}
+    back={() => go({purpose,...(phone && {phone})},recovery ? "/login?role=patient" : "/register?role=patient")}
+    subtitle="Choose four digits only for this demo. Never reuse a real PIN.">
+    <AuthForm task={task} action={save} label={recovery ? "Reset PIN" : "Continue"}>
+      <PinField label="New PIN" value={pin} change={setPin} />
+      <PinField label="Confirm PIN" value={confirm} change={setConfirm} />
+    </AuthForm>
+  </Screen>;
+}

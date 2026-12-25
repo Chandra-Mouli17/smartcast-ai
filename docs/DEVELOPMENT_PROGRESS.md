@@ -1,5 +1,25 @@
 # Development progress
 
+## Phase 04 — Authentication and onboarding
+
+Implemented simulated patient registration, phone and PIN sign-in, OTP recovery, fictional profile entry and optional device pairing. Doctor registration and phone sign-in lead to a pending review demonstration. The public portal chooser and Explore Demo remain available. The shared theme popover closes on selection or Escape. No dependencies or live services were added. The [walkthrough](AUTHENTICATION_FLOW.md) covers fixtures, resets, data lifetimes and integration requirements.
+
+### Verification on 25 December 2026
+
+| Check | Result |
+| --- | --- |
+| `npm run type-check` and `npm run lint` | Passed with strict optional properties and zero lint warnings |
+| `npm test` | 14/14 including validation, role hints, expiry, resend, verification reuse, recovery, sign-out and the existing telemetry tests |
+| `npm run build` | Passed with Next.js 16.5.3, 18/18 static pages generated |
+| `npm run test:smoke` | 19/19 in both development and production including role variants, incomplete setup and the custom 404 |
+| `npm run test:browser` | All 112 development layout cases and navigation, theme and keyboard regressions passed |
+| `npm run test:landing` | 10/10 layouts in both builds and public navigation, selection dismissal and keyboard dismissal passed |
+| `npm run test:auth` | 100/100 layouts in both builds and patient, doctor, sign-out, reset, error, recovery, retry, skip, refresh, preference and storage checks passed |
+
+The local production preview on port 3127 generated 40 full-page screenshots in `artifacts/phase-04/` at 390 and 1366 pixels in both themes. The additional `otp-filled-360-light.png` detail is from the development preview. Screenshots are excluded from Git. The development preview remains at http://127.0.0.1:3000.
+
+Chrome covered 360, 390, 768, 1366 and 1920 pixels in both themes. A filled OTP originally scrolled its first digit out of view at 360 pixels. The corrected input passed a scroll-position assertion and visual inspection. The language persistence check now waits for the stored selection after hydration. Browser checks found only language and theme in local storage, empty session storage, no IndexedDB databases and no tested form values in accessible cookies. The suite uses fictional values and a simulated clock for expiry. Physical devices, other browser engines and screen readers remain unverified.
+
 ## Phase 03 — Public landing page
 
 **Complete.** The public page at `/` replaces the temporary patient preview. It includes the original concept artwork, four features, four steps for planned hardware, portal choices and a research and medical limitations notice. Get Started opens the portal choices. Sign In opens the login preview. The patient and doctor links retain the selected role for display only. Explore Demo opens `/patient/dashboard`. The five patient links and simulated service remain unchanged. No dependencies were added or upgraded.
@@ -74,22 +94,22 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 01 | Project foundation | Complete |
 | 02 | UI/UX design system | Complete |
 | 03 | Landing page | Complete |
-| 04 | Authentication and onboarding | Not started |
+| 04 | Authentication and onboarding | Complete, simulated only |
 | 05 | Patient dashboard | Placeholder only |
 | 06 | Real-time sensor monitoring | Fixed simulation only |
 | 07 | Smart Wallet | Placeholder only |
 | 08 | Doctor portal | Placeholder only |
-| 09 | Notifications, settings and languages | Placeholders only |
+| 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Foundation and design system checks only |
+| 11 | Testing and optimisation | Regression checks through Phase 04 |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
 
 - Demonstration routes are publicly accessible; no role-based protection is claimed.
-- No real records, live device data, OTP, PIN, medical algorithm or validated clinical thresholds.
-- English placeholder content only; Malayalam, Tamil, Hindi and Telugu remain planned.
+- No real records, live device data, production authentication, medical algorithm or validated clinical thresholds.
+- English interface only. Malayalam, Tamil, Hindi and Telugu are selectable preferences awaiting translation.
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Await approval before starting Phase 04.
+- Await approval before starting Phase 05.
