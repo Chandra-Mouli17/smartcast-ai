@@ -66,12 +66,14 @@ test("profile policy denies unknown, unassigned, pending, revoked and duplicate 
   assert.ok(service.patientProfile("DEMO-P001"));
   for (const id of ["", "DEMO-P101", "DEMO-P102", "DEMO-P103", "unknown"]) {
     assert.equal(service.patientProfile(id), null);
+    assert.equal(service.patientView(id), null);
   }
   const existing = careRelationships[0];
   assert.ok(existing);
   const links = [...careRelationships, existing];
   const duplicate = createClinicalDashboard(doctor, { ...options, relationships: links });
   assert.equal(duplicate.patientProfile("DEMO-P001"), null);
+  assert.equal(duplicate.patientView("DEMO-P001"), null);
   await load(duplicate);
   assert.equal(duplicate.directory().some(row => row.patientId === "DEMO-P001"), false);
 });
@@ -81,13 +83,12 @@ test("profiles isolate owned readings, activity, appointments, and alert state",
   await load(service);
   const ari = service.patientProfile("DEMO-P001");
   assert.ok(ari);
-  assert.deepEqual(ari.device?.latest, telemetryFixtures.at(-1));
-  assert.equal(ari.device?.previous, false);
-  assert.equal(ari.bloodGroup, "O+");
-  assert.equal(ari.medical?.history.conditions.status, "none-reported");
-  assert.equal(ari.medical?.history.surgeries.status, "not-known");
-  assert.equal(ari.medical?.history.medications.status, "not-recorded");
-  assert.equal(ari.medical?.vitals.find(vital => vital.kind === "bloodPressure")?.source, "Clinician-recorded");
+  assert.deepEqual(ari.device?.latest?.environment, telemetryFixtures.at(-1)?.environment);
+  assert.equal(ari.device?.latest?.recordedAt, ari.patient.observedAt);
+  assert.equal(ari.device?.latest?.connectivity.lastSeenAt, ari.patient.observedAt);
+  assert.equal(ari.device?.freshness, "stale");
+  assert.equal(ari.device?.previous, true);
+  assert.doesNotMatch(JSON.stringify(ari), /Adhesive tape|Sam Sample|1994-05-17/);
   assert.ok(ari.activity.every(item => item.patientId === "DEMO-P001"));
   assert.deepEqual(ari.alerts.map(alert => alert.id), ["DEMO-A01"]);
   assert.equal(ari.alerts[0]?.acknowledgment.status, "acknowledged");
@@ -104,10 +105,37 @@ test("profiles isolate owned readings, activity, appointments, and alert state",
     assert.equal(other.patient.device, connectivity);
     assert.equal(other.device?.latest, null);
     assert.equal(other.patient.age, null);
-    assert.equal(other.bloodGroup, "");
-    assert.deepEqual(other.medical?.vitals, []);
+    assert.equal(other.gender, "");
+    assert.equal(other.treatment?.fractureType || null, null);
+    assert.equal(other.treatment?.side || null, null);
+    assert.equal(other.device?.freshness, "unavailable");
     assert.doesNotMatch(JSON.stringify(other), /Ari Sample|DEMO-A01|Adhesive tape|demo-cast-001|Sam Sample/);
   }
+});
+
+test("overview uses recorded cast fields and the independently authorized Patient View isolates details", () => {
+  const service = createClinicalDashboard(doctor, options);
+  const profile = service.patientProfile("DEMO-P001");
+  assert.ok(profile);
+  assert.equal(profile.patient.age, 32);
+  assert.equal(profile.gender, "");
+  assert.equal(profile.treatment?.fractureType, "Distal radius fracture");
+  assert.equal(profile.treatment?.castDate, "2026-12-19");
+  assert.deepEqual([profile.treatment?.side, profile.treatment?.bodyPart], ["Left", "Wrist"]);
+  const view = service.patientView("DEMO-P001");
+  assert.equal(view?.medical?.personal.bloodGroup, "O+");
+  assert.equal(view?.medical?.history.conditions.status, "none-reported");
+  assert.equal(view?.medical?.history.surgeries.status, "not-known");
+  assert.equal(view?.medical?.history.medications.status, "not-recorded");
+  assert.equal(view?.medical?.vitals.find(vital => vital.kind === "bloodPressure")?.source, "Clinician-recorded");
+  assert.doesNotMatch(JSON.stringify(view), /demo-cast-001|DEMO-A01|registeredPhone/);
+  const other = service.patientView("DEMO-P104");
+  assert.ok(other);
+  assert.equal(other.age, null);
+  assert.equal(other.treatment?.castType, "Below-knee cast");
+  assert.equal(other.treatment?.castDate, undefined);
+  assert.deepEqual(other.medical?.vitals, []);
+  assert.doesNotMatch(JSON.stringify(other), /Ari Sample|Adhesive tape|Sam Sample|1994-05-17/);
 });
 
 test("directory exposes no stale results during loading, empty, or error and can retry", async () => {
@@ -138,6 +166,7 @@ test("only current verified active doctor sessions can read directory or profile
     assert.equal(service.snapshot().status, "denied");
     assert.deepEqual(service.directory(), []);
     assert.equal(service.patientProfile("DEMO-P001"), null);
+    assert.equal(service.patientView("DEMO-P001"), null);
   }
 
   const auth = createMockAuth(() => anchor.getTime());
@@ -154,9 +183,11 @@ test("only current verified active doctor sessions can read directory or profile
   await auth.signIn("+91" + samples.patient, samples.pin);
   assert.deepEqual(first.directory(), []);
   assert.equal(first.patientProfile("DEMO-P001"), null);
+  assert.equal(first.patientView("DEMO-P001"), null);
   const second = await signIn();
   await load(second);
   assert.equal(second.patientProfile("DEMO-P001")?.alerts[0]?.read, false);
   auth.revokeSession();
   assert.equal(second.patientProfile("DEMO-P001"), null);
+  assert.equal(second.patientView("DEMO-P001"), null);
 });

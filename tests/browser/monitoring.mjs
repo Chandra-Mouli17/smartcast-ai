@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { symptomDiaryPath } from "../../src/constants/routes.ts";
 
 const origin = new URL(process.env.SMOKE_BASE_URL ?? "http://127.0.0.1:3000");
 assert.ok(["localhost","127.0.0.1","[::1]"].includes(origin.hostname));
@@ -24,7 +25,10 @@ const clickNav = async name => {
 };
 const shot = async name=>{
   await page.mouse.move(0,0);
-  await page.screenshot({path:"artifacts/phase-06/"+name+".png",caret:"initial"});
+  const refinement = process.env.PORTAL_REFINEMENT_SCREENSHOTS === "1";
+  if (refinement) await page.evaluate(()=>window.scrollTo(0,0));
+  await page.screenshot({path:`artifacts/${refinement ? "phase-08b1" : "phase-06"}/${name}.png`,
+    caret:"initial",fullPage:refinement && page.viewportSize().width > 430});
 };
 const select = async mode=>{
   await page.locator(".preview-links summary").click();
@@ -78,6 +82,9 @@ try {
   await page.goto("/patient/monitoring");
   await main.getByText("Live simulation",{exact:true}).waitFor();
   await main.locator(".recharts-line-curve").waitFor();
+  for (const name of ["Movement classification unavailable","Pressure classification unavailable","Orientation estimation unavailable"]) {
+    await main.getByText(name,{exact:true}).waitFor();
+  }
   assert.equal(await page.locator("style[data-mobile-first-css-rewritten]").count(),1);
   const first = await updated();
   assert.ok(Math.abs(Date.parse(first)-Date.now())<15000);
@@ -117,6 +124,15 @@ try {
     }
     console.log(theme,"7 monitoring widths, theme persistence and navigation clearance passed");
   }
+  await button("System").click();
+  for (const colorScheme of ["dark","light"]) {
+    await page.emulateMedia({colorScheme});
+    await page.waitForFunction(mode=>getComputedStyle(document.documentElement).colorScheme.includes(mode),colorScheme);
+  }
+  await page.setViewportSize({width:360,height:880});
+  await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
+  await layout(360,880);
+  await page.evaluate(()=>{document.documentElement.style.fontSize="";});
   await page.setViewportSize({width:1366,height:960});
   await button("Light").click();
   await main.locator(".trend summary").focus();
@@ -148,6 +164,9 @@ try {
   }
   await button("Angular speed").click();
   assert.match(await main.locator(".trend h2").innerText(),/rad\/s/);
+  const orientation = button(/^Orientation/);
+  assert.equal(await orientation.getAttribute("aria-pressed"),"true");
+  assert.match(await orientation.innerText(),/Angular velocity \(rad\/s\).*X .*Y .*Z /);
   await main.locator(".trend summary").click();
   await main.locator(".technical summary").focus();
   await page.keyboard.press("Enter");
@@ -173,9 +192,18 @@ try {
   }
   await page.goto("/patient/monitoring?simulation=fixed");
   await main.getByText(/Synthetic history · Local time/).waitFor();
-  assert.equal(await updated(),"2026-01-01T10:03:00.000Z");
-  assert.match(await time.innerText(),/15:33:00/);
+  assert.equal(await updated(),"2026-12-26T06:15:00.000Z");
+  assert.match(await time.innerText(),/11:45/);
+  await main.locator(".technical summary").click();
+  assert.match(await main.locator(".technical").innerText(),/Last received 26 Dec 2026, 11:45:00/);
   assert.equal(await button("Pause simulation").count(),0);
+  const report = main.getByRole("link",{name:"Report symptoms",exact:true});
+  assert.equal(await report.getAttribute("href"),symptomDiaryPath);
+  if (process.env.PORTAL_REFINEMENT_SCREENSHOTS === "1") await shot("symptom-reporting-and-classifications");
+  await report.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**"+symptomDiaryPath);
+  await main.getByRole("button",{name:"Add symptom entry",exact:true}).waitFor();
   assert.deepEqual(errors,[]);
   console.log("16 chart selections, local time conversion, motion details, missing and retained data passed. No browser warnings or errors.");
 } finally {

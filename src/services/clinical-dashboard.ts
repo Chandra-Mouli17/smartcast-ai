@@ -1,7 +1,7 @@
 import { clinicalFixtures } from "../data/mock/clinical-dashboard.ts";
 import { careRelationships } from "../data/mock/portal-accounts.ts";
 import { authorize, authorizeAlert } from "./portal-access.ts";
-import { createClinicalSampleReader, projectDirectory, projectPatient } from "./clinical-patients.ts";
+import { createClinicalSampleReader, projectDirectory, projectPatient, projectPatientView } from "./clinical-patients.ts";
 import type { DashboardData, DashboardMode, DashboardSnapshot } from "../types/clinical-dashboard.ts";
 import type { CareRelationship, PatientPermission, PortalSession } from "../types/portal-access.ts";
 
@@ -71,6 +71,13 @@ export function createClinicalDashboard(session: PortalSession | null, {
     directory: () => canEnter() && snapshot.status === "ready" ? projectDirectory(project(), allows) : [],
     patientProfile: (patientId: string) => canEnter() && allows("patients.read", patientId)
       ? projectPatient(patientId, project("sample", patientId), allows, readLatest) : null,
+    patientView: (patientId: string) => {
+      if (!canEnter()) return null;
+      const clock = now();
+      return projectPatientView(patientId, (permission, resourceId) => authorize(session, {
+        permission, patientId: resourceId, surface: "patient-view",
+      }, relationships, clock.getTime()) === "allowed", fixtures.followUps, clock);
+    },
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => { listeners.delete(listener); };

@@ -48,9 +48,11 @@ export function DeviceNotice({status}: {status: WithData["status"]}) {
   </>;
 }
 
-export function LastUpdate({at}: {at: string}) {
+export function LastUpdate({at, label = "Last update", precision = "second"}: {
+  at: string; label?: string; precision?: "minute" | "second";
+}) {
   const local = useLocalTime();
-  return <p className="device-update"><Clock3 aria-hidden="true" /><span>Last update <time dateTime={at}>{sampleTime(at,local)}</time></span></p>;
+  return <p className="device-update"><Clock3 aria-hidden="true" /><span>{label} <time dateTime={at}>{sampleTime(at,local,precision)}</time></span></p>;
 }
 
 export function DeviceEvent({device}: {device: WithData}) {

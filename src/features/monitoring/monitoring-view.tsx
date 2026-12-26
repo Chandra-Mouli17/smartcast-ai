@@ -1,60 +1,75 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Activity, Droplets, Hand, Pause, Play, Thermometer } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Activity, Droplets, Hand, Pause, Play, RotateCw, Thermometer } from "lucide-react";
 import { Button, Card } from "@/components/ui/primitives";
 import { BatteryIndicator, ConnectivityIndicator, SensorMetricCard } from "@/components/dashboard/indicators";
 import { ChartContainer } from "@/components/charts/chart-container";
+import { symptomDiaryPath } from "@/constants/routes";
 import { SensorChart } from "@/components/charts/sensor-chart";
 import { prototype } from "@/data/mock/telemetry";
 import { useDevice, useDeviceDemo, useLocalTime } from "@/features/device/demo";
 import { DeviceFallback, DeviceNotice, LastUpdate, type WithData } from "@/features/device/status";
 import { measurement, trend, type Metric } from "@/lib/trends";
-import { localClock, sampleTime } from "@/services/device";
+import { freshnessLabels, localClock, sampleTime, telemetryFreshness, unavailableAssessments } from "@/services/device";
 import { ranges, type Range } from "@/services/telemetry-stream";
 import type { DeviceHistory, SensorReading, Vector3 } from "@/types/telemetry";
 import "./monitoring.css";
 
 const sensors = {
-  temperature:{label:"Temperature",unit:"°C",icon:Thermometer,caption:"Environment"},
+  temperature:{label:"Temperature",unit:"°C",icon:Thermometer,caption:"Cast environment"},
   humidity:{label:"Relative humidity",unit:"% RH",icon:Droplets,caption:"Environment"},
   force:{label:"Contact force",unit:"ADC counts",icon:Hand,caption:"1 FSR · Uncalibrated"},
   motion:{label:"Movement",unit:"m/s²",icon:Activity,caption:"Acceleration magnitude"},
 };
-type Sensor = keyof typeof sensors;
-const choices = Object.keys(sensors) as Sensor[];
+type Sensor = keyof typeof sensors | "orientation";
+const choices = Object.keys(sensors) as (keyof typeof sensors)[];
 const periods = Object.keys(ranges) as Range[];
 
 export function MonitoringView({readings}: {readings: DeviceHistory}) {
   const device = useDevice(readings);
-  if (!device.latest) return <DeviceFallback status={device.status} />;
-  return <MonitoringPanel device={device} />;
+  return <div className="stack monitoring">
+    <div className="monitoring-symptoms">
+      <div><h2>How are you feeling?</h2><p className="muted">Symptom reports stay in this demo session.</p></div>
+      <Link className="btn primary" href={symptomDiaryPath} prefetch={false}>Report symptoms</Link>
+    </div>
+    {device.latest ? <MonitoringPanel device={device} /> : <DeviceFallback status={device.status} />}
+  </div>;
 }
 
 function MonitoringPanel({device}: {device:WithData}) {
   const {source,mode,select} = useDeviceDemo();
   const local = useLocalTime();
   const [sensor,setSensor] = useState<Sensor>("temperature");
-  const [rotation,setRotation] = useState(false);
   const [range,setRange] = useState<Range>("1 hour");
+  const [now,setNow] = useState(0);
   const {latest,status,history} = device;
-  const metric:Metric = sensor === "motion" && rotation ? "rotation" : sensor;
-  const unit = metric === "rotation" ? "rad/s" : sensors[sensor].unit;
-  const name = metric === "rotation" ? "Angular speed" : sensor === "motion" ? "Acceleration" : sensors[sensor].label;
+  const metric:Metric = sensor === "orientation" ? "rotation" : sensor;
+  const unit = sensor === "orientation" ? "rad/s" : sensors[sensor].unit;
+  const name = sensor === "orientation" ? "Angular speed" : sensor === "motion" ? "Acceleration" : sensors[sensor].label;
   const points = useMemo(()=>trend(history,metric,range),[history,metric,range]);
-  const previous = status !== "connected";
+  useEffect(() => {
+    if (source.fixed) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [source.fixed]);
+  const recordedAt = Date.parse(latest.recordedAt);
+  const freshness = telemetryFreshness(latest, source.fixed ? recordedAt : Math.max(now, recordedAt), status === "stale");
+  const previous = status !== "connected" || freshness === "stale";
   const paused = status === "paused";
   const live = local && !source.fixed && !previous;
-  return <div className="stack monitoring">
+  return <>
     <div className="stream-bar">
       <div>
         <strong className={live ? "stream-live" : ""}>{live ? "Live simulation" :
           previous ? "Previous simulated readings" : "Simulated demonstration data"}</strong>
-        <LastUpdate at={latest.recordedAt} />
+        <LastUpdate at={latest.recordedAt} label="Latest reading" precision="minute" />
       </div>
       <div className="stream-state">
         <ConnectivityIndicator {...latest.connectivity} />
         <BatteryIndicator {...latest.battery} />
+        <span className="muted">{freshnessLabels[freshness]}</span>
       </div>
       {local && !source.fixed && (mode === "connected" || paused) &&
         <Button variant="outline" aria-label={paused ? "Resume simulation" : "Pause simulation"}
@@ -72,10 +87,23 @@ function MonitoringPanel({device}: {device:WithData}) {
         return <SensorMetricCard key={key} icon={icon} label={label} value={value} unit={unit}
           selected={sensor === key} choose={()=>setSensor(key)}>
           <span className="sensor-caption">{caption}</span>
+          {key === "force" && unavailableAssessments.pressure.status === "unavailable" &&
+            <span className="sensor-caption">Pressure classification unavailable</span>}
+          {key === "motion" && <>
+            <span className="sensor-caption">{vector(latest.motion.accelerationMetersPerSecondSquared)}</span>
+            {unavailableAssessments.movement.status === "unavailable" &&
+              <span className="sensor-caption">Movement classification unavailable</span>}
+          </>}
           {value === null && <span className="sensor-caption">{last ?
             <>Last valid <time dateTime={last.recordedAt}>{sampleTime(last.recordedAt,local)}</time></> : "No valid reading"}</span>}
         </SensorMetricCard>;
       })}
+      <button type="button" className="card sensor-choice orientation-choice" aria-pressed={sensor === "orientation"}
+        onClick={() => setSensor("orientation")}>
+        <span><RotateCw size={18} aria-hidden="true" />Orientation</span>
+        {unavailableAssessments.orientation.status === "unavailable" && <span>Orientation estimation unavailable</span>}
+        <span className="sensor-caption">Angular velocity (rad/s) · {vector(latest.motion.angularVelocityRadiansPerSecond)}</span>
+      </button>
     </div>
     <section className="trend" aria-label="Synthetic sensor history">
       <ChartContainer title={name+" history ("+unit+")"} empty={!points.some(point=>point.value !== null)}
@@ -85,9 +113,9 @@ function MonitoringPanel({device}: {device:WithData}) {
               onClick={()=>setRange(period)}>{period}</button>)}
           </div>
           <p className="muted">Synthetic history · {local ? "Local time" : "UTC"} · {range}</p>
-          {sensor === "motion" && <div className="periods" role="group" aria-label="Motion measurement">
-            <button type="button" aria-pressed={!rotation} onClick={()=>setRotation(false)}>Acceleration</button>
-            <button type="button" aria-pressed={rotation} onClick={()=>setRotation(true)}>Angular speed</button>
+          {(sensor === "motion" || sensor === "orientation") && <div className="periods" role="group" aria-label="Motion measurement">
+            <button type="button" aria-pressed={sensor === "motion"} onClick={()=>setSensor("motion")}>Acceleration</button>
+            <button type="button" aria-pressed={sensor === "orientation"} onClick={()=>setSensor("orientation")}>Angular speed</button>
           </div>}
         </>}
         table={()=><table>
@@ -103,7 +131,7 @@ function MonitoringPanel({device}: {device:WithData}) {
       </ChartContainer>
     </section>
     <SensorDetails latest={latest} local={local} />
-  </div>;
+  </>;
 }
 
 function vector(value:Vector3 | null) {
@@ -136,7 +164,7 @@ function SensorDetails({latest,local}:{latest:SensorReading;local:boolean}) {
       <Card>
         <h2>{prototype.board} · Simulation</h2>
         <p>Device ID {latest.deviceId}</p>
-        <p>Last seen <time dateTime={latest.connectivity.lastSeenAt}>{sampleTime(latest.connectivity.lastSeenAt,local)}</time></p>
+        <p>Last received <time dateTime={latest.connectivity.lastSeenAt}>{sampleTime(latest.connectivity.lastSeenAt,local)}</time></p>
         <p>Sample time <time dateTime={recordedAt}>{local ? localClock(recordedAt) : recordedAt.slice(11,19)+" UTC"}</time></p>
       </Card>
     </div>

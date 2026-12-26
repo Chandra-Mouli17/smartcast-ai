@@ -1,5 +1,35 @@
 # Development progress
 
+## Phase 08B.1 — Doctor and Patient Portal Refinement
+
+The Doctor Portal keeps its four assigned fictional patients, authorization policy, dashboard, directory and navigation. Directory filters and sorting open on demand. Individual overviews lead with recorded demographics, fracture and cast information, device state and freshness, unresolved alerts and scheduled follow-up. Device readings, alerts, activity and future clinical tools are available through expandable sections.
+
+The existing Patient View independently authorizes a read-only projection of personal and medical details, emergency contact, manual vital signs and cast and treatment. It retains the clinician identity, preserves existing missing-data labels, and returns keyboard focus to the overview. Clinical details and search terms stay in memory. URLs carry only an internal fictional patient selector. Unknown and unauthorized subjects get the same denial. Real-record access requires server authorization, relationship checks, database RLS and audit logging.
+
+Patient Monitoring retains its shared live simulation and charts. It shows one uncalibrated FSR, MPU6050 three-axis acceleration and angular velocity, and BME280 environmental temperature and relative humidity. Environmental air pressure and precise timestamps remain in technical details. The existing Symptom Diary opens through **Report symptoms** and keeps entries in the demo session. Movement and pressure classification and orientation estimation are unavailable pending validated algorithms.
+
+Fixed patient telemetry now uses 26 December 2026. The Doctor Portal replays the authorized fixture at its session-relative recorded observation time and labels retained samples using a 15-second engineering display interval. Connection, packet age and availability are separate. Offline and unassigned fixtures receive no synthetic replacement for missing packets. The single FSR is the current assumption pending final hardware confirmation.
+
+Physical hardware, physical mobile devices, other browser engines, assistive technology, accessibility conformance and medical validation remain unverified. Phase 08C, Advanced Sensor Analytics, remains the next phase.
+
+### Verification
+
+Checked on Windows with Node 24.14.0, npm 11.9.0 and Chrome 159.0.8154.113. `npm run verify` passed strict TypeScript, ESLint with zero warnings, all 77 unit tests and the production build with 34 generated static pages. Four focused tests were added, and the clinical session and isolation assertions were extended.
+
+| Check | Development | Production |
+| --- | --- | --- |
+| Smoke routes and custom 404 | 38/38 | 38/38 |
+| Patient directory, overview and detailed Patient View | 14/14 layouts each and workflow checks | 14/14 layouts each and workflow checks |
+| Monitoring | 14/14 layouts and 16 chart selections | 14/14 layouts and 16 chart selections |
+| Doctor Dashboard and notification panel | 14/14 layouts each | 14/14 layouts each |
+| Portal security | 84/84 layouts and workflow checks | 84/84 layouts and workflow checks |
+| Design system gallery | 112/112 layouts and interaction checks | Development-only gallery |
+| Wallet, symptom diary, medical records, device, authentication and landing | All suites passed | All suites passed |
+
+The portal suites covered 360, 390, 430, 768, 1280, 1366 and 1920px in Light and Dark, System theme, keyboard operation, 200% text and mobile clearance. Checks included equivalent unauthorized responses, clinician identity, account switching, session expiry while viewing the detailed record, clinical storage and request boundaries, and the Monitoring link to the existing diary. The development run identified a focus issue on return from the detailed view. Explicit focus restoration passed on both builds.
+
+Captured 41 screenshots in the ignored `artifacts/phase-08b1/` folder and visually reviewed representative production captures, including desktop and mobile overviews, the directory, authorized and denied Patient View, and Monitoring in Light and Dark with unavailable classifications, symptoms entry point and stale telemetry.
+
 ## Phase 08B — Patient Directory and Clinical Profiles
 
 `/doctor/patients` now lists authorized patients with case-insensitive name and reference search, device and unresolved alert filters, a cast-record filter, and sorting by name, recent activity or upcoming follow-up. Result counts use the authorized dataset. The clinical layout shows a table or compact labelled cards according to available width. Directory and dashboard demo controls share the simulated workspace state and retry restores the last working scenario.

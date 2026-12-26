@@ -1,4 +1,21 @@
-import type { DeviceHistory, DeviceMode, DeviceSnapshot, SensorReading } from "../types/telemetry.ts";
+import type { DeviceHistory, DeviceMode, DeviceSnapshot, SensorAssessments, SensorReading, TelemetryFreshness } from "../types/telemetry.ts";
+
+export const demoTelemetryIntervalMs = 5_000;
+// Three simulated packet intervals. This is a display setting for data age.
+export const demoTelemetryFreshnessMs = 3 * demoTelemetryIntervalMs;
+export const freshnessLabels: Record<TelemetryFreshness, string> = {
+  current: "Current reading", stale: "Stale telemetry", unavailable: "Readings unavailable",
+};
+export const unavailableAssessments: SensorAssessments = {
+  movement: { status: "unavailable" }, pressure: { status: "unavailable" }, orientation: { status: "unavailable" },
+};
+
+export function telemetryFreshness(sample: SensorReading | null, now: number, delayed = false): TelemetryFreshness {
+  if (!sample) return "unavailable";
+  const age = now - Date.parse(sample.recordedAt);
+  if (!Number.isFinite(age) || age < 0) return "unavailable";
+  return delayed || age > demoTelemetryFreshnessMs ? "stale" : "current";
+}
 
 export function applyScenario(reading: SensorReading, mode:DeviceMode): SensorReading {
   if (mode === "missing-charge") return {...reading,battery:{chargePercent:null}};
@@ -48,10 +65,12 @@ const utc = new Intl.DateTimeFormat("en-GB", {
   day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"UTC",
 });
 const localDate = new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"medium"});
+const localSummary = new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"short"});
 const clock = new Intl.DateTimeFormat("en-GB",{timeStyle:"medium"});
 export function localClock(timestamp:string) {
   return clock.format(new Date(timestamp));
 }
-export function sampleTime(timestamp: string, local = false) {
-  return local ? localDate.format(new Date(timestamp)) : utc.format(new Date(timestamp)) + " UTC";
+export function sampleTime(timestamp: string, local = false, precision: "minute" | "second" = "second") {
+  return local ? (precision === "minute" ? localSummary : localDate).format(new Date(timestamp))
+    : utc.format(new Date(timestamp)) + " UTC";
 }

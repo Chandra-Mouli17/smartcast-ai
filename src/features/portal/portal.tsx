@@ -1,16 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { ThemeMenu } from "@/components/layout/theme-menu";
 import { Button, Card, StatusBadge } from "@/components/ui/primitives";
 import { ClinicalWorkspace } from "./clinical-workspace";
 import { routes } from "@/constants/routes";
 import { isClinicalPatientPath } from "@/constants/clinical-routes";
-import { careRelationships, demoPatient } from "@/data/mock/portal-accounts";
 import { SessionControls, useDemo } from "@/features/auth/session";
 import { authorize } from "@/services/portal-access";
 import "./portal.css";
@@ -83,25 +82,4 @@ export function DoctorLayout({ children }: { children: ReactNode }) {
       {actor?.role === "doctor" && <SessionControls doctor />}
     </> : null}
   </PortalFrame>;
-}
-
-export function PatientView() {
-  const requested = useSearchParams().getAll("patient");
-  const patientId = requested.length === 1 ? requested[0] ?? "" : "";
-  const { access } = useDemo();
-  const allowed = authorize(access, { permission: "patient-view.read", patientId, surface: "patient-view" }, careRelationships);
-  const patient = allowed === "allowed" ? demoPatient(patientId) : undefined;
-  if (!patient) return <AccessMessage title="Access denied" description="An active care relationship is required for this Patient View.">
-    <Link className="btn outline" href="/doctor/dashboard">Return to clinical home</Link>
-  </AccessMessage>;
-  return <Card className="portal-card">
-    <Link className="portal-back" href="/doctor/dashboard"><ArrowLeft size={18} aria-hidden="true" />Back to clinical home</Link>
-    <div><StatusBadge tone="info">Read-only</StatusBadge></div>
-    <h2>{patient.name}</h2>
-    <dl className="portal-details">
-      <div><dt>Patient reference</dt><dd>{patient.id}</dd></div>
-      <div><dt>Signed-in clinician</dt><dd>{access?.actor.id}</dd></div>
-    </dl>
-    <p>This preview shows fictional identity details. Clinical records and patient editing tools are outside this demo.</p>
-  </Card>;
 }

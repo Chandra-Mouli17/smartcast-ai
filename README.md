@@ -59,9 +59,9 @@ Open [Home](http://127.0.0.1:3000/patient/dashboard) to see the sample device, l
 
 Open **Demo pages** in the patient footer and change **Simulated device state**. The choice follows client navigation. Refreshing restores the public paired demo. Try **Disconnected**, **Stale telemetry** and **Missing charge** to see how previous and unavailable values are labelled. An account that skipped pairing can explore a sample device without changing its pairing status.
 
-The live demonstration updates every five seconds while a device view is open. Choose a sensor card and one of the four time ranges. Pause the simulation before switching pages to compare the same packet. Expand **Technical sensor details** for the FSR channel, motion axes and atmospheric pressure. The active ESP32-C3 Mini configuration uses one uncalibrated FSR. All history is synthetic. Timestamps display in the browser's local time zone.
+The live demonstration updates every five seconds while a device view is open. Choose a sensor card and one of the four time ranges. Monitoring shows the single uncalibrated FSR, MPU6050 acceleration and angular velocity, and BME280 environmental temperature and humidity. Expand **Technical sensor details** for environmental air pressure and precise timestamps. Orientation estimates and movement and pressure classifications await the hardware and algorithm team's validated algorithms. The single-FSR ESP32-C3 Mini setup is the current assumption pending final hardware confirmation.
 
-For repeatable checks, open [fixed Monitoring](http://127.0.0.1:3000/patient/monitoring?simulation=fixed). Its final four samples are fixed at 10:00–10:03 UTC on 1 January 2026, ending at 79% charge. See [telemetry architecture](docs/TELEMETRY_ARCHITECTURE.md) for sensor units, validation, data gaps, configuration and integration requirements.
+**Report symptoms** opens the existing Symptom Diary. Reports stay in the demo session. Monitoring shows connectivity and packet freshness separately. The four fixed samples are now dated 26 December 2026, 06:12–06:15 UTC, to align with the clinical demo. [Fixed Monitoring](http://127.0.0.1:3000/patient/monitoring?simulation=fixed), [Telemetry architecture](docs/TELEMETRY_ARCHITECTURE.md)
 
 ## Explore Smart Wallet
 
@@ -91,9 +91,9 @@ Sign out from Profile or the doctor dashboard to try returning in the same tab. 
 
 Sign in with the verified fictional doctor fixture. The clinical dashboard shows assigned patients, device status, priority alerts, follow-ups and activity. Recent patient names open clinical profiles. The bell opens notification previews. Marking a preview read affects only the unread count for the current session. [Doctor Portal](http://127.0.0.1:3000/doctor/sign-in), [Clinical dashboard](http://127.0.0.1:3000/doctor/dashboard)
 
-Search the patient directory by name or reference, filter by device, alerts or whether a cast is recorded, and sort the results. Read-only profiles show medical information, manually recorded vital signs, cast and treatment, follow-ups, available simulated telemetry and patient-specific unresolved alerts. The dashboard and directory demo options simulate loading, empty and retry states. Records, symptoms and the full clinical timeline are previews. [Patient directory](http://127.0.0.1:3000/doctor/patients)
+Search the patient directory by name or reference, and expand **Filters and sorting** for device, alert, cast-record and sort controls. Patient overviews show demographics, fracture and cast information, device status and freshness, unresolved alerts and follow-ups. **View complete patient information** opens the separately authorized, read-only Patient View with medical history, vital signs, emergency contact and treatment details. Records and symptoms review, clinical notes, treatment management and the full clinical timeline remain planned. [Patient directory](http://127.0.0.1:3000/doctor/patients)
 
-Run `npm run test:patient-directory` with Chrome against either local server. Set `PATIENT_DIRECTORY_SCREENSHOTS=1` to capture evidence in the ignored `artifacts/phase-08b/` directory. Profile routes use internal fictional patient IDs, and access enforcement runs in the browser for this demonstration. Real records require server authorization, relationship checks and database RLS.
+Run `npm run test:patient-directory` and `npm run test:monitoring` with Chrome against either local server. Set `PORTAL_REFINEMENT_SCREENSHOTS=1` to capture Phase 08B.1 evidence in the ignored `artifacts/phase-08b1/` directory. Patient routes use internal fictional identifiers. Real records require server authorization, relationship checks and database RLS.
 
 ## Architecture and boundaries
 

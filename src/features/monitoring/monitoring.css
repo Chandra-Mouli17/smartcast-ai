@@ -12,7 +12,11 @@
   content:""; width:.6rem; height:.6rem; border-radius:50%; background:var(--brand);
   box-shadow:0 0 0 4px var(--soft); margin-left:.25rem;
 }
-.sensor-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem }
+.sensor-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1rem }
+.monitoring-symptoms { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.65rem 1rem }
+.monitoring-symptoms h2 { font-weight:680 }
+.orientation-choice > span:nth-child(2) { font-size:1rem; font-weight:650 }
+.sensor-choice { overflow-wrap:anywhere }
 .sensor-choice { text-align:left; padding:clamp(1rem,1.6vw,1.5rem); display:flex; flex-direction:column; gap:.375rem }
 .sensor-choice:hover { border-color:var(--brand) }
 .sensor-choice[aria-pressed=true] { background:var(--hero-start); border-color:var(--action); box-shadow:inset 0 0 0 1px var(--action) }
@@ -44,6 +48,7 @@
 .technical dd { font-variant-numeric:tabular-nums }
 @container (width < 61rem) {
   .sensor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem }
+  .orientation-choice { grid-column:1/-1 }
   .sensor-choice { gap:.125rem }
   .sensor-choice strong { margin-top:.25rem }
   .stream-bar { gap:.75rem }

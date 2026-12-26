@@ -1,10 +1,9 @@
 import type { AlertSeverity } from "./clinical-alert";
 import type { DashboardData, FollowUp, PatientPreview } from "./clinical-dashboard";
-import type { BloodGroup, OrthopaedicTreatment, PatientMedicalProfile } from "./medical-profile";
-import type { SensorReading } from "./telemetry";
+import type { OrthopaedicTreatment, PatientMedicalProfile, PersonalDetails } from "./medical-profile";
+import type { SensorReading, TelemetryFreshness } from "./telemetry";
 
 export type ClinicalTreatment = Partial<OrthopaedicTreatment>;
-export type ClinicalMedical = Pick<PatientMedicalProfile, "history" | "emergency" | "vitals">;
 export type ClinicalPatientAlert = DashboardData["alerts"][number];
 
 export interface DirectoryPatient extends PatientPreview {
@@ -17,10 +16,20 @@ export interface DirectoryPatient extends PatientPreview {
 export interface ClinicalPatientProfile {
   patient: DirectoryPatient;
   relationship: "Active care relationship";
-  bloodGroup: BloodGroup | "";
-  medical: ClinicalMedical | null;
-  treatment: ClinicalTreatment | null;
-  device: { id: string | null; latest: SensorReading | null; previous: boolean } | null;
+  gender: string;
+  treatment: Pick<ClinicalTreatment, "fractureType" | "castDate" | "bodyPart" | "side"> | null;
+  device: { id: string | null; latest: SensorReading | null; freshness: TelemetryFreshness; previous: boolean } | null;
   alerts: readonly ClinicalPatientAlert[];
   activity: DashboardData["activity"];
+}
+
+export interface AuthorizedPatientView {
+  patientId: string;
+  name: string;
+  age: number | null;
+  medical: (Pick<PatientMedicalProfile, "history" | "emergency" | "vitals"> & {
+    personal: Pick<PersonalDetails, "birthDate" | "gender" | "bloodGroup">;
+  }) | null;
+  treatment: Omit<ClinicalTreatment, "deviceId"> | null;
+  nextFollowUp: FollowUp | null;
 }

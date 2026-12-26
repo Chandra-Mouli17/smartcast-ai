@@ -2,7 +2,7 @@
 
 ## Active prototype
 
-The Phase 06 hardware instruction supersedes the original four-FSR proposal for the active frontend. The master handover remains unchanged. `src/data/mock/telemetry.ts` identifies the ESP32-C3 Mini, **one FSR** (`fsr-1`), a BME280 and an MPU6050. The charge measurement circuit and charging signal remain provisional. The application generates synthetic readings locally. It never connects to hardware or any patient data service.
+The current frontend assumes an ESP32-C3 Mini, **one FSR** (`fsr-1`), a BME280 and an MPU6050 pending final hardware confirmation. The original four-FSR proposal remains in the master handover. The charge measurement circuit and charging signal remain provisional. The application generates synthetic readings locally.
 
 | Input | Representation and limitations |
 | --- | --- |
@@ -15,7 +15,7 @@ A future additional FSR requires a new configured ID, corresponding validated ac
 
 ## Data flow and lifecycle
 
-1. The Next.js route loads the existing `SensorService` history for a stable server-rendered demonstration. The four fixtures remain fixed at 10:00–10:03 UTC on 1 January 2026. Server rendering and hydration use the same initial markup and UTC formatting.
+1. The Next.js route loads the existing `SensorService` history for a stable server-rendered demonstration. The four fixtures run from 06:12 to 06:15 UTC on 26 December 2026. The clinical workspace reuses the final bundled packet at the authorized patient's recorded observation time, 15 minutes before its demo session anchor. The packet keeps this timestamp during the session. Offline, unknown and unassigned device fixtures supply no replacement packets. Server rendering and hydration use the same initial patient markup and UTC formatting.
 2. The mounted demo provider creates one `TelemetryProvider` in memory per document. Home, Monitoring, Battery and the notification preview read the same stable snapshot through `useSyncExternalStore`. Changing routes retains the timeline. The selected demo state affects presentation and simulation together. Only theme and language preferences persist in browser storage.
 3. The first active subscriber initialises the stream. In live mode the simulator seeds the history ending at the current clock and publishes a new UTC packet every five seconds. It stops the timer on last unsubscribe, pause or loss of connectivity. When the user returns after a missed interval it catches up to the current time. There is no background network traffic from the simulator.
 4. The typed `TelemetryProvider` contract in `src/types/telemetry.ts` exposes `subscribe`, `getSnapshot`, `setMode`, `intervalMs` and `fixed`. Subscription returns a cleanup callback. A snapshot is undefined before initialisation, null on failure or a chronological array of samples. Configuration and scenario selection are local demo features. Real device control will need a separate authorised interface.
@@ -30,6 +30,12 @@ Open [deterministic Monitoring](http://127.0.0.1:3000/patient/monitoring?simulat
 The buffer covers at most seven days with a 600-entry limit. Synthetic backfill uses one-minute spacing for the latest hour, five minutes through six hours, 15 minutes through one day and two hours for older samples. Compaction uses those age buckets, retaining the newest sample and preferring missing readings in a bucket. Chart selection limits density and preserves transitions to and from unavailable data. These points are representative samples, not clinical aggregates or a permanent record. The table uses the displayed series and is generated on expansion. Battery shows the latest 12 samples in live mode and the original four in fixed mode.
 
 Internal timestamps are ISO 8601 UTC strings. After hydration, dates, time labels, tooltips and tables use the browser's local time zone. Machine-readable `time` elements retain UTC. The range control selects an elapsed duration ending at the latest successful update. Disconnection, pausing and stale scenarios keep that timestamp and identify the retained data explicitly.
+
+The 15-second freshness interval is an engineering display setting of three simulated five-second packet intervals. Freshness uses recorded time separately from connection state. The explicit stale scenario demonstrates the delayed state, and fixed patient mode evaluates freshness at its frozen final packet time. Technical details keep exact sample and last received timestamps. Sensor channels can remain unavailable even if the packet is current.
+
+### Future algorithm contracts
+
+`SensorClassification` allows normal, abnormal or unavailable for movement and FSR-related pressure classification. `OrientationEstimate` describes roll, pitch and yaw in degrees in an explicit reference frame. Available results require an evaluation timestamp and algorithm identity and version. The present simulator supplies unavailable results. MPU6050 angular velocity remains in rad/s. Any classification or orientation estimate requires the validated algorithm supplied by the hardware and algorithm team.
 
 ## Validation and missing data
 

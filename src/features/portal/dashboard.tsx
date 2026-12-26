@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Activity, CalendarDays, CircleAlert, UsersRound } from "lucide-react";
 import { Button, Card, ErrorState, Select, Spinner, StatusBadge } from "@/components/ui/primitives";
-import { patientProfilePath } from "@/constants/clinical-routes";
+import { patientProfilePath, patientViewPath } from "@/constants/clinical-routes";
 import { samplePatientReference } from "@/data/mock/accounts";
 import { connectivityLabels } from "@/services/clinical-dashboard";
 import type { DashboardAlert, DashboardData, DashboardMode } from "@/types/clinical-dashboard";
@@ -78,7 +78,7 @@ function DashboardSections({ data }: { data: DashboardData }) {
       </div> : <p className="muted">No assigned patients in this view.</p>}
       {data.patients.some(patient => patient.patientId === samplePatientReference) &&
         <div className="clinical-section-heading"><p className="muted">Patient View preview</p>
-          <Link href={"/doctor/patient-view?patient=" + samplePatientReference} prefetch={false}>Open assigned sample</Link>
+          <Link href={patientViewPath(samplePatientReference)} prefetch={false}>Open assigned sample</Link>
         </div>}
     </Card>
     <div className="clinical-columns">

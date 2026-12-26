@@ -15,6 +15,10 @@ export function patientProfilePath(patientId: string) {
   return `/doctor/patients/${encodeURIComponent(patientId)}`;
 }
 
+export function patientViewPath(patientId: string) {
+  return `/doctor/patient-view?patient=${encodeURIComponent(patientId)}`;
+}
+
 export function isClinicalPatientPath(path: string) {
   return /^\/doctor\/patients\/[^/]+$/.test(path);
 }

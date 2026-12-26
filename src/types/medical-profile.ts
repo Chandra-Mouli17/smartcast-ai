@@ -30,6 +30,7 @@ export type VitalMeasurement = Reading & (
 );
 export interface OrthopaedicTreatment {
   injury: string;
+  fractureType?: string;
   bodyPart: string;
   side: string;
   injuryDate: string;

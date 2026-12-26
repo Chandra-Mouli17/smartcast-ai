@@ -7,7 +7,7 @@ export const prototype = {
 
 /** Fixed synthetic fixtures. No random values, live timestamps or patient data. */
 export const telemetryFixtures: readonly SensorReading[] = [0, 1, 2, 3].map((index) => {
-  const recordedAt = `2026-01-01T10:0${index}:00.000Z`;
+  const recordedAt = `2026-12-26T06:${12 + index}:00.000Z`;
   return {
     deviceId: DEMO_DEVICE_ID,
     source: "simulated",

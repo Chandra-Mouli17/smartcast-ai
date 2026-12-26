@@ -1,5 +1,7 @@
 import { clinicalRoutes } from "./clinical-routes.ts";
 
+export const symptomDiaryPath = "/patient/wallet/symptom-diary";
+
 export const routes = [
   { href: "/", title: "SmartCast AI", group: "public", description: "Explore the research prototype and choose a portal or patient demo." },
   { href: "/login", title: "Login", group: "public", description: "Try patient or doctor sign-in with a fictional account." },
@@ -18,7 +20,7 @@ export const routes = [
   { href: "/patient/wallet/vital-signs", title: "Vital signs", group: "wallet", description: "View and enter fictional vital signs." },
   { href: "/patient/wallet/treatment", title: "Cast & Treatment", group: "wallet", description: "Review the cast, care team and follow-up." },
   { href: "/patient/wallet/medical-records", title: "Medical records", group: "wallet", description: "Browse and manage fictional medical documents." },
-  { href: "/patient/wallet/symptom-diary", title: "Symptom diary", group: "wallet", description: "Record and review fictional symptoms over time." },
+  { href: symptomDiaryPath, title: "Symptom diary", group: "wallet", description: "Record and review fictional symptoms over time." },
   { href: "/patient/profile", title: "Profile", group: "patient", description: "Manage account, language and appearance preferences." },
   { href: "/doctor/dashboard", title: "Doctor dashboard", group: "doctor", description: "Verify the clinical demo portal boundary." },
   { href: "/doctor/patient-view", title: "Patient View", group: "doctor", description: "Open a relationship-scoped read-only clinical preview." },

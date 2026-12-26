@@ -1,5 +1,20 @@
 export type Vector3 = Readonly<{ x: number; y: number; z: number }>;
 export type FsrId = `fsr-${number}`;
+export type TelemetryFreshness = "current" | "stale" | "unavailable";
+
+export type AlgorithmProvenance = Readonly<{ algorithmId: string; version: string }>;
+export type SensorAssessment<T> =
+  | { readonly status: "available"; readonly value: T; readonly evaluatedAt: string; readonly provenance: AlgorithmProvenance }
+  | { readonly status: "unavailable"; readonly evaluatedAt?: string; readonly provenance?: AlgorithmProvenance };
+export type SensorClassification = SensorAssessment<"normal" | "abnormal">;
+export type OrientationEstimate = SensorAssessment<Readonly<{
+  roll: number; pitch: number; yaw: number; unit: "degrees"; referenceFrame: string;
+}>>;
+export interface SensorAssessments {
+  readonly movement: SensorClassification;
+  readonly pressure: SensorClassification;
+  readonly orientation: OrientationEstimate;
+}
 
 /** Uncalibrated ADC counts: never interpret these as compartment pressure. */
 export interface FsrReading {

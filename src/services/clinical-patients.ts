@@ -1,20 +1,17 @@
 import { samplePatientReference } from "../data/mock/accounts.ts";
 import { clinicalTreatment } from "../data/mock/clinical-dashboard.ts";
 import { sampleMedicalIdentity } from "../data/mock/medical-profile.ts";
+import { demoPatient } from "../data/mock/portal-accounts.ts";
 import { DEMO_DEVICE_ID } from "../data/mock/telemetry.ts";
-import type { DashboardData, PatientPreview } from "../types/clinical-dashboard.ts";
-import type { ClinicalPatientProfile, ClinicalTreatment, DirectoryPatient } from "../types/clinical-patient.ts";
+import type { DashboardData, FollowUp, PatientPreview } from "../types/clinical-dashboard.ts";
+import type { AuthorizedPatientView, ClinicalPatientProfile, ClinicalTreatment, DirectoryPatient } from "../types/clinical-patient.ts";
 import type { PatientPermission } from "../types/portal-access.ts";
 import type { SensorReading } from "../types/telemetry.ts";
 import { calculateAge, medicalProfileFixture } from "./medical-profile.ts";
 import { createTelemetryProvider } from "./telemetry-stream.ts";
+import { telemetryFreshness } from "./device.ts";
 
 type PatientAccess = (permission: PatientPermission, patientId: string) => boolean;
-
-function permittedMedical(patient: PatientPreview, allowed: PatientAccess) {
-  if (!allowed("medical.read", patient.patientId)) return null;
-  return medicalProfileFixture({ reference: patient.patientId, name: patient.name, phone: "", emergencyPhone: "" });
-}
 
 function permittedTreatment(patientId: string, allowed: PatientAccess): ClinicalTreatment | null {
   return allowed("treatment.read", patientId) ? clinicalTreatment(patientId) : null;
@@ -42,34 +39,67 @@ export function projectDirectory(data: DashboardData, allowed: PatientAccess) {
     .map(patient => directoryPatient(patient, data, allowed));
 }
 
-export function projectPatient(patientId: string, data: DashboardData, allowed: PatientAccess, readLatest: () => SensorReading | null):
+export function projectPatient(patientId: string, data: DashboardData, allowed: PatientAccess, readLatest: (recordedAt: string) => SensorReading | null):
   ClinicalPatientProfile | null {
   if (!allowed("patients.read", patientId)) return null;
   const row = data.patients.find(patient => patient.patientId === patientId);
   if (!row) return null;
-  const medical = permittedMedical(row, allowed);
+  const demographics = patientId === samplePatientReference && allowed("medical.read", patientId) ? sampleMedicalIdentity : null;
   const treatment = permittedTreatment(patientId, allowed);
   let device: ClinicalPatientProfile["device"] = null;
   if (allowed("telemetry.read", patientId)) {
     const deviceId = clinicalTreatment(patientId)?.deviceId ?? null;
-    const sample = patientId === samplePatientReference && deviceId === DEMO_DEVICE_ID ? readLatest() : null;
+    const sample = patientId === samplePatientReference && deviceId === DEMO_DEVICE_ID && row.observedAt
+      ? readLatest(row.observedAt) : null;
     const latest = sample && sample.deviceId === deviceId ? sample : null;
-    device = { id: deviceId, latest, previous: latest !== null && row.device !== "Connected" };
+    const freshness = telemetryFreshness(latest, Date.parse(data.asOf));
+    device = { id: deviceId, latest, freshness, previous: latest !== null && (row.device !== "Connected" || freshness === "stale") };
   }
   return {
     patient: directoryPatient(row, data, allowed), relationship: "Active care relationship",
-    bloodGroup: medical?.personal.bloodGroup ?? "",
-    medical: medical ? { history: medical.history, emergency: medical.emergency, vitals: medical.vitals } : null,
-    treatment, device, alerts: data.alerts.filter(item => item.patientId === patientId),
+    gender: demographics?.gender ?? "",
+    treatment: treatment ? {
+      fractureType: treatment.fractureType ?? "", castDate: treatment.castDate ?? "",
+      bodyPart: treatment.bodyPart ?? "", side: treatment.side ?? "",
+    } : null,
+    device, alerts: data.alerts.filter(item => item.patientId === patientId),
     activity: data.activity.filter(item => item.patientId === patientId),
+  };
+}
+
+export function projectPatientView(patientId: string, allowed: PatientAccess, followUps: readonly FollowUp[], now: Date):
+  AuthorizedPatientView | null {
+  if (!allowed("patient-view.read", patientId)) return null;
+  const identity = demoPatient(patientId);
+  if (!identity) return null;
+  const profile = allowed("medical.read", patientId)
+    ? medicalProfileFixture({ reference: patientId, name: identity.name, phone: "", emergencyPhone: "" }) : null;
+  const medical = profile ? {
+    personal: { birthDate: profile.personal.birthDate, gender: profile.personal.gender, bloodGroup: profile.personal.bloodGroup },
+    history: profile.history, emergency: profile.emergency, vitals: profile.vitals,
+  } : null;
+  const nextFollowUp = allowed("followup.read", patientId) ? followUps
+    .filter(item => item.patientId === patientId && item.status !== "Cancelled" && Date.parse(item.startsAt) >= now.getTime())
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0] ?? null : null;
+  const treatment = permittedTreatment(patientId, allowed);
+  const details = treatment && { ...treatment };
+  if (details) delete details.deviceId;
+  return {
+    patientId, name: identity.name, age: calculateAge(medical?.personal.birthDate ?? "", now),
+    medical, treatment: details, nextFollowUp,
   };
 }
 
 export function createClinicalSampleReader() {
   const provider = createTelemetryProvider({ fixed: true });
-  return () => {
+  return (recordedAt: string) => {
     if (provider.getSnapshot() === undefined) provider.subscribe(() => {})();
-    return provider.getSnapshot()?.at(-1) ?? null;
+    const sample = provider.getSnapshot()?.at(-1);
+    if (!sample) return null;
+    // Replay the bundled packet at the authorized fixture's recorded observation time.
+    const offset = Date.parse(recordedAt) - Date.parse(sample.recordedAt);
+    const lastSeenAt = new Date(Date.parse(sample.connectivity.lastSeenAt) + offset).toISOString();
+    return { ...sample, recordedAt, connectivity: { ...sample.connectivity, lastSeenAt } };
   };
 }
 

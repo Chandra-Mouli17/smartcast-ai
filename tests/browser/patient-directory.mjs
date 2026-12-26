@@ -32,8 +32,9 @@ const widths = [360, 390, 430, 768, 1280, 1366, 1920];
 const focus = async locator => page.waitForFunction(node => document.activeElement === node, await locator.elementHandle());
 
 async function shot(name, selector) {
-  if (process.env.PATIENT_DIRECTORY_SCREENSHOTS !== "1") return;
-  const path = `artifacts/phase-08b/${name}.png`;
+  if (process.env.PATIENT_DIRECTORY_SCREENSHOTS !== "1" && process.env.PORTAL_REFINEMENT_SCREENSHOTS !== "1") return;
+  const folder = process.env.PORTAL_REFINEMENT_SCREENSHOTS === "1" ? "phase-08b1" : "phase-08b";
+  const path = `artifacts/${folder}/${name}.png`;
   if (selector) await page.locator(selector).screenshot({ path });
   else {
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -45,7 +46,7 @@ async function navigate(path) {
   // Next's browser router keeps the current in-memory session for a direct route transition.
   await page.waitForFunction(() => typeof window.next?.router?.push === "function");
   await page.evaluate(path => window.next.router.push(path), path);
-  await page.waitForURL(url => url.pathname === path);
+  await page.waitForURL(url => url.pathname + url.search === path);
 }
 
 async function doctorLogin(number) {
@@ -75,7 +76,7 @@ async function layout(expected, width, enlarged = false) {
       overflow: document.documentElement.scrollWidth - innerWidth,
       size: getComputedStyle(document.documentElement).fontSize,
       navClear: rect.left >= side.right - 1 || rect.top >= side.bottom - 1,
-      tap: Math.min(...Array.from(main.querySelectorAll(".clinical-patients a, .clinical-patients button, .clinical-patients input, .clinical-patients select"))
+      tap: Math.min(...Array.from(main.querySelectorAll(".clinical-patients a, .clinical-patients button, .clinical-patients input, .clinical-patients select, .clinical-patients summary"))
         .filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().height)),
     };
   });
@@ -121,12 +122,16 @@ try {
   }
   await link("Doctor sign-in").click();
   await doctorLogin();
+  await page.setViewportSize({ width: 1366, height: 960 });
 
   const recent = page.locator("#recent-patients");
+  await recent.waitFor();
+  await shot("doctor-dashboard");
   await recent.getByRole("link", { name: "Ari Sample" }).click();
   await page.waitForURL("**" + profile(samplePatientReference));
   await heading("Ari Sample").waitFor();
   assert.equal(await page.getByRole("navigation", { name: "Doctor", exact: true }).getByText("Patients").getAttribute("aria-current"), "location");
+  await page.locator("#patient-alerts summary").click();
   assert.match(await main.locator("#patient-alerts").innerText(), /Critical[\s\S]*Acknowledged · In review[\s\S]*Unresolved[\s\S]*Unread/);
   assert.doesNotMatch(await main.innerText(), /Device connection interrupted|different clinician|Revoked fixture/);
   await link("Back to patient directory").click();
@@ -138,10 +143,14 @@ try {
     await matrix("Patient directory", "directory", mode);
     await link("View patient Ari Sample").click();
     await matrix("Ari Sample", "clinical-profile", mode);
+    await link("View complete patient information").click();
+    await matrix("Ari Sample", "authorized-patient-view", mode);
+    await link("Back to patient overview").click();
+    await page.waitForURL("**#patient-overview");
     await link("Back to patient directory").click();
     await expectDirectory();
   }
-  console.log("14/14 directory and 14/14 profile layouts passed, including 200% text checks at 360px and 1366px in both themes");
+  console.log("14/14 layouts each for directory, overview and Patient View, with 200% text at 360px and 1366px in both themes");
 
   await theme("System");
   for (const mode of ["dark", "light"]) {
@@ -150,6 +159,10 @@ try {
   }
   await page.setViewportSize({ width: 1366, height: 960 });
   await search.focus();
+  await page.keyboard.press("Tab");
+  const filtersSummary = page.locator(".directory-options summary");
+  await focus(filtersSummary);
+  await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
   await focus(filter("Device connectivity"));
   assert.equal(await filter("Device connectivity").evaluate(node => getComputedStyle(node).outlineStyle), "solid");
@@ -179,6 +192,14 @@ try {
   await link("View patient Ari Sample").focus();
   await page.keyboard.press("Enter");
   await heading("Ari Sample").waitFor();
+  const overview = main.locator(".patient-identity");
+  assert.match(await overview.innerText(), /Age[\s\S]*32 years[\s\S]*Gender[\s\S]*Not recorded[\s\S]*Distal radius fracture[\s\S]*19 Dec 2026[\s\S]*Left Wrist/);
+  assert.match(await overview.innerText(), /Latest sensor update[\s\S]*26 Dec 2026[\s\S]*Connected[\s\S]*Stale telemetry/);
+  assert.doesNotMatch(await main.innerText(), /Adhesive tape|Sam Sample|118\/76 mmHg/);
+  await shot("doctor-stale-telemetry", ".patient-identity");
+  await link("View complete patient information").click();
+  await heading("Patient View").waitFor();
+  assert.equal(await main.getByRole("textbox").count(), 0);
   await link("Medical information").focus();
   await page.keyboard.press("Enter");
   await page.waitForURL("**#medical-information");
@@ -192,20 +213,35 @@ try {
   await page.waitForURL("**#cast-treatment");
   assert.match(await page.locator("#cast-treatment").innerText(), /Distal radius fracture[\s\S]*Short arm cast[\s\S]*Left Wrist[\s\S]*Dr Mira Sample/);
   await shot("cast-treatment", "#cast-treatment");
-  await link("View device readings").click();
+  await link("Back to patient overview").click();
+  await page.waitForURL("**#patient-overview");
+  await focus(heading("Ari Sample"));
+  await page.locator("#device-monitoring summary").click();
   const monitoring = page.locator("#device-monitoring");
   assert.match(await monitoring.innerText(), /demo-cast-001[\s\S]*79 %[\s\S]*29\.3 °C[\s\S]*58 % RH[\s\S]*1013\.2 hPa[\s\S]*1025 ADC counts[\s\S]*m\/s²[\s\S]*rad\/s/);
   await shot("device-summary", "#device-monitoring");
+  await page.locator("#patient-alerts summary").click();
   await shot("patient-alerts", "#patient-alerts");
   for (const [id, name, status] of [
     ["DEMO-P104", "Dev Sample", "Offline"], ["DEMO-P105", "Uma Sample", "Unknown"], ["DEMO-P106", "Noor Sample", "No device assigned"],
   ]) {
     await navigate(profile(id));
     await heading(name).waitFor();
+    if (!await monitoring.evaluate(element => element.open)) await monitoring.locator("summary").click();
     assert.ok((await monitoring.innerText()).includes(status));
     assert.match(await monitoring.innerText(), /No readings available for this patient/);
     assert.doesNotMatch(await main.innerText(), /demo-cast-001|1025 ADC|Cast concern flagged|Adhesive tape/);
   }
+  let viewDenial;
+  for (const id of ["DEMO-P101", "DEMO-P102", "DEMO-P103", "unknown"]) {
+    await navigate("/doctor/patient-view?patient=" + id);
+    await heading("Access denied").waitFor();
+    const content = await main.locator(".portal-card").innerText();
+    viewDenial ??= content;
+    assert.equal(content, viewDenial);
+    assert.doesNotMatch(content, /Ari Sample|Adhesive tape|Sam Sample/);
+  }
+  await shot("unauthorized-patient-view");
   let denial;
   for (const id of ["DEMO-P101", "DEMO-P102", "DEMO-P103", "unknown"]) {
     await navigate(profile(id));
@@ -234,6 +270,9 @@ try {
 
   await link("View patient Ari Sample").click();
   await heading("Ari Sample").waitFor();
+  await link("View complete patient information").click();
+  await heading("Patient View").waitFor();
+  await main.getByText("Adhesive tape",{exact:true}).waitFor();
   await page.clock.fastForward(30 * 60_000 + 1000);
   await heading("Demo session expired").waitFor();
   assert.equal(await heading("Ari Sample").count(), 0);
@@ -284,7 +323,11 @@ try {
     assert.equal(request.method, "GET");
     assert.equal(request.body, null);
     assert.doesNotMatch(decodeURIComponent(url.href), /Ari Sample|Adhesive tape|1025 ADC|Cast concern flagged|Distal radius fracture|DEMO-A0|demo-cast-001|\+910000000008/);
-    assert.ok(!url.searchParams.has("search") && !url.searchParams.has("patient"));
+    assert.ok(!url.searchParams.has("search"));
+    if (url.searchParams.has("patient")) {
+      assert.equal(url.pathname, "/doctor/patient-view");
+      assert.match(url.searchParams.get("patient"), /^(DEMO-P\d{3}|unknown)$/);
+    }
   }
   assert.deepEqual(issues, []);
   console.log("Dashboard links, search/filter/sort, profile sections, direct URL denial, loading/empty/retry, focus, System theme, expiry, account switch, reset and privacy passed");

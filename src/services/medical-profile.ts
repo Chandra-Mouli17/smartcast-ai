@@ -91,7 +91,7 @@ function makeProfile(identity: WalletIdentity, populated: boolean): PatientMedic
   }
   return {
     reference: identity.reference, registeredPhone: identity.phone,
-    personal: { name: identity.name, gender: "", ...(populated ? sampleMedicalIdentity : { birthDate: "", bloodGroup: "" }) },
+    personal: { name: identity.name, ...(populated ? sampleMedicalIdentity : { birthDate: "", gender: "", bloodGroup: "" }) },
     emergency: populated ? { name: "Sam Sample", relationship: "Sibling", phone: "+910000000008" }
       : { name: "", relationship: "", phone: identity.emergencyPhone },
     history, vitals: populated ? sampleVitals.map(reading => ({ ...reading })) : [],

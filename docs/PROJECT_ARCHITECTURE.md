@@ -2,7 +2,7 @@
 
 ## Clinical patient routes
 
-The Doctor Portal route group includes `/doctor/patients` and `/doctor/patients/[patientId]`. Route modules pass control to the client clinical workspace, where the fictional session lives. Directory filtering and patient-specific projections live in the clinical patient service. The workspace reuses authorized dashboard sources, Smart Wallet baseline medical fixtures and the fixed telemetry provider. Shared UI primitives and the Doctor Portal shell provide the responsive layout, theme and keyboard interaction. [Doctor Portal architecture](DOCTOR_PORTAL_ARCHITECTURE.md), [Security architecture](SECURITY_ARCHITECTURE.md)
+The Doctor Portal route group includes `/doctor/patients`, the compact `/doctor/patients/[patientId]` overview and the detailed `/doctor/patient-view`. The client clinical workspace owns the fictional session. The clinical patient service projects directory rows, overview fields and separately authorized read-only details from dashboard and Smart Wallet sources. Shared UI primitives provide the responsive layout, theme and keyboard interaction. [Doctor Portal architecture](DOCTOR_PORTAL_ARCHITECTURE.md), [Security architecture](SECURITY_ARCHITECTURE.md)
 
 ## Request and data flow
 
@@ -11,6 +11,8 @@ The Doctor Portal route group includes `/doctor/patients` and `/doctor/patients/
 `Server fixtures → hydration → shared TelemetryProvider → deviceSnapshot → Home, Battery, Monitoring and Notifications`
 
 Server Components read the sensor service and pass serializable values to presentation components. AppShell receives server-rendered children and selects the landing page, authentication frame, patient shell or standalone navigation. Interactive components, theme controls and the chart use client boundaries. Only theme and language preferences use browser storage. Navigation and route metadata share a typed route registry.
+
+Monitoring uses the same telemetry provider as Home and Battery, shows packet freshness separately from device connection, and links to the existing session-scoped Symptom Diary. The shared sensor contracts define unavailable, normal and abnormal classifications and a separately typed orientation estimate for future algorithm output. No symptom or sensor display changes the simulated clinical alert fixtures. [Telemetry architecture](TELEMETRY_ARCHITECTURE.md)
 
 ## Directory responsibilities
 

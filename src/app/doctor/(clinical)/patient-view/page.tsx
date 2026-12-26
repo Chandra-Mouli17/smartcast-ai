@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Spinner } from "@/components/ui/primitives";
-import { PatientView } from "@/features/portal/portal";
+import { PatientView } from "@/features/portal/patient-view";
 
 export const metadata = { title: "Patient View" };
 

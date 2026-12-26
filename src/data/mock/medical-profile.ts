@@ -1,8 +1,8 @@
 import type { HistoryEntry, OrthopaedicTreatment, PersonalDetails, VitalMeasurement } from "../../types/medical-profile.ts";
 
 export const sampleMedicalIdentity = {
-  birthDate: "1994-05-17", bloodGroup: "O+",
-} satisfies Pick<PersonalDetails, "birthDate" | "bloodGroup">;
+  birthDate: "1994-05-17", gender: "", bloodGroup: "O+",
+} satisfies Pick<PersonalDetails, "birthDate" | "gender" | "bloodGroup">;
 
 export const sampleHistory: HistoryEntry[] = [
   { id: "fixture-h1", kind: "history", name: "Childhood asthma", notes: "Reported during a previous visit.", source: "Patient-reported" },
@@ -17,8 +17,10 @@ export const sampleVitals: VitalMeasurement[] = [
   { id: "fixture-v4", kind: "weight", value: 65, takenAt: "2026-12-20T04:30:00Z", source: "Patient-reported", notes: "" },
 ];
 
+const fractureType = "Distal radius fracture";
+
 export const sampleTreatment: OrthopaedicTreatment = {
-  injury: "Distal radius fracture", bodyPart: "Wrist", side: "Left",
+  injury: fractureType, fractureType, bodyPart: "Wrist", side: "Left",
   injuryDate: "2026-12-18", castDate: "2026-12-19", castType: "Short arm cast",
   doctor: "Dr Mira Sample", clinic: "Example Clinic", followUp: "2027-01-08",
   removal: "", notes: "A follow-up visit was recorded by the clinic.",

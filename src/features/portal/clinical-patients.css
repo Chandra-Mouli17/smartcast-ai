@@ -13,7 +13,9 @@
 .directory-controls > .btn { justify-self: start; }
 .directory-controls > .field { max-width: 37rem; }
 .directory-controls :is(input, select) { min-height: 44px; min-width: 0; }
-.directory-filters, .patient-fields, .patient-overview {
+.directory-options > summary, .clinical-disclosure > summary { min-height: 44px; padding-block: .6rem; cursor: pointer; font-weight: 650; }
+.directory-options .btn { margin-top: .75rem; }
+.directory-filters, .patient-fields {
   display: grid;
   gap: .85rem 1.15rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
@@ -35,13 +37,30 @@
 .patient-section { scroll-margin-block-start: 1rem; }
 .patient-section h3 { font-size: 1.15rem; font-weight: 680; }
 .patient-section h4, .patient-fields dt { font-weight: 650; }
-.patient-fields > div, .patient-overview > div { padding-block-start: .65rem; border-top: 1px solid var(--border); }
-.patient-fields dd, .patient-overview p { margin-top: .2rem; }
+.patient-fields > div { padding-block-start: .65rem; border-top: 1px solid var(--border); }
+.patient-fields dd { margin-top: .2rem; }
 .patient-fields dd { margin-inline-start: 0; }
-.patient-overview .patient-badges { margin-top: .3rem; }
 .patient-value { display: grid; gap: .15rem; }
 .patient-jump { min-height: 44px; display: inline-flex; align-items: center; color: var(--action); text-decoration: underline; }
 .patient-alert-details { margin: .75rem .85rem 0; }
+.overview-fields { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.profile-disclosures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: start; }
+.clinical-disclosure.card { min-width: 0; padding: .65rem 1rem; }
+.clinical-disclosure > .clinical-section { padding-block: .4rem .75rem; }
+.patient-information-link { justify-self: start; text-align: center; }
+.patient-links { display: flex; flex-wrap: wrap; gap: .25rem 1.15rem; }
+
+@container (width < 52rem) {
+  .overview-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+}
+@container (width < 34rem) {
+  .profile-disclosures { grid-template-columns: minmax(0, 1fr); }
+  .overview-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .directory-controls { gap: .5rem; }
+}
+@container (width < 13rem) {
+  .overview-fields { grid-template-columns: minmax(0, 1fr); }
+}
 
 @container (width < 57rem) {
   .directory-table, .directory-table tbody { display: grid; gap: .75rem; }

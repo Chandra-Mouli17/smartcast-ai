@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEMO_DEVICE_ID, telemetryFixtures } from "../src/data/mock/telemetry.ts";
-import { batterySeries, deviceSnapshot, sampleTime } from "../src/services/device.ts";
+import { batterySeries, demoTelemetryFreshnessMs, deviceSnapshot, sampleTime, telemetryFreshness, unavailableAssessments } from "../src/services/device.ts";
 import { readDevice } from "../src/services/sensor-service.ts";
 import { simulatedSensorService } from "../src/services/simulated-sensor-service.ts";
 
@@ -24,7 +24,27 @@ test("one device history read provides the latest sensor and battery data", asyn
   const points = batterySeries(result.history);
   assert.deepEqual(points.map(p => p.charge),[82,81,80,79]);
   assert.equal(points.at(-1)?.recordedAt,result.latest.recordedAt);
-  assert.equal(sampleTime(result.latest.recordedAt),"1 Jan 2026, 10:03 UTC");
+  assert.equal(sampleTime(result.latest.recordedAt),"26 Dec 2026, 06:15 UTC");
+});
+
+test("sample freshness uses packet age independently of the reported connection", () => {
+  const connected = deviceSnapshot(telemetryFixtures, "connected");
+  const offline = deviceSnapshot(telemetryFixtures, "disconnected");
+  assert.ok(connected.latest && offline.latest);
+  const time = Date.parse(connected.latest.recordedAt);
+  assert.equal(telemetryFreshness(offline.latest, time), "current");
+  assert.equal(telemetryFreshness(connected.latest, time + demoTelemetryFreshnessMs), "current");
+  assert.equal(telemetryFreshness(connected.latest, time + demoTelemetryFreshnessMs + 1), "stale");
+  assert.equal(telemetryFreshness(offline.latest, time + demoTelemetryFreshnessMs + 1), "stale");
+  assert.equal(telemetryFreshness(connected.latest, time, true), "stale");
+  assert.equal(telemetryFreshness(connected.latest, time - 1), "unavailable");
+  assert.equal(telemetryFreshness(null, time), "unavailable");
+});
+
+test("movement, pressure and orientation report unavailable without an algorithm", () => {
+  assert.deepEqual(unavailableAssessments, {
+    movement: { status: "unavailable" }, pressure: { status: "unavailable" }, orientation: { status: "unavailable" },
+  });
 });
 
 test("old readings retain their timestamps and never appear as a fresh connection", () => {

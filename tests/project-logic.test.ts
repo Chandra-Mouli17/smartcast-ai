@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseDataSource } from "../src/lib/env.ts";
-import { getRoute, patientRoutes, routes } from "../src/constants/routes.ts";
+import { getRoute, patientRoutes, routes, symptomDiaryPath } from "../src/constants/routes.ts";
 import { readTheme } from "../src/lib/theme.ts";
 
 test("environment defaults to simulation without credentials", () => {
@@ -27,6 +27,12 @@ test("patient destinations follow the approved order and exclude secondary pages
     ["Home", "/patient/dashboard"], ["Monitoring", "/patient/monitoring"],
     ["Battery", "/patient/battery"], ["Smart Wallet", "/patient/wallet"], ["Profile", "/patient/profile"],
   ]);
+});
+
+test("monitoring's symptom reporting destination is the existing secondary Wallet route", () => {
+  assert.equal(symptomDiaryPath, "/patient/wallet/symptom-diary");
+  assert.equal(getRoute(symptomDiaryPath).group, "wallet");
+  assert.ok(!patientRoutes.some(({ href }) => String(href) === symptomDiaryPath));
 });
 
 test("theme preferences fall back to the OS for invalid or absent storage", () => {

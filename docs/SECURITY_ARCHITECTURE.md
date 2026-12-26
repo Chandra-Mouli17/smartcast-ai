@@ -6,11 +6,13 @@ The current repository serves one Next.js application and a shared design system
 
 **Simulated access controls do not establish production security.** Demo sessions, policy inputs, sample identities and bundled data are visible to the browser. Direct clinician URLs serve a generic sign-in screen before any authorized demo content is shown. The patient preview remains public for fictional data. Client checks, route names, robots settings and unlinked pages provide no protection for real records.
 
-### Phase 08B clinical patient reads
+### Doctor Portal clinical patient reads
 
 The clinical workspace checks the current adapter-resolved doctor session before projecting directory rows or fetching a clinical profile. Verified and active status, explicit permissions and a single active care relationship are required. Medical information, telemetry, treatment, follow-ups, activity and alerts use their own resource permissions. Alerts also require an authorized recipient. The fixed telemetry is restricted to its configured fictional patient and device. Unknown and unauthorized profile identifiers show the same result. The directory omits emergency contact details, full dates of birth and medical history.
 
-Profile navigation sends the internal demo identifier in the same-origin route path. Searches, filter values, profile fields, and notification read state stay in memory. Server-rendered route responses contain the generic gate and route parameters. Production use requires server-side authentication and relationship checks on every request, resource ownership checks before retrieving records, database RLS, and audit logging.
+Phase 08B.1 separates the overview projection from detailed Patient View. The workspace re-resolves the current clinician session and enforces `patient-view.read` independently, then checks permissions on the Patient View surface for medical, treatment and follow-up data. Unknown, revoked, unassigned and duplicate selectors return a generic denial. The detailed view retains the clinician session and contains no mutation controls.
+
+Navigation sends only the internal demo identifier as the route subject, in the overview path or the existing Patient View selector. Both links disable prefetching. Searches, filter values, record details, and notification read state stay in memory. Server-rendered route responses contain the generic gate and route parameters. Production requires server authentication, permission and relationship checks on each request, resource ownership checks, database RLS and audit logging.
 
 ```mermaid
 flowchart LR

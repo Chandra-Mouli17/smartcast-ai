@@ -1,14 +1,30 @@
 import { StatusBadge } from "@/components/ui/primitives";
-import { sampleTime } from "@/services/device";
+import type { ReactNode } from "react";
+import { freshnessLabels, sampleTime } from "@/services/device";
 import { alertCategories } from "@/services/clinical-patients";
 import type { Connectivity } from "@/types/clinical-dashboard";
 import type { AlertSeverity } from "@/types/clinical-alert";
+import type { TelemetryFreshness } from "@/types/telemetry";
 
 export const missing = "Not recorded";
 export const categoryName = (category: AlertSeverity) => category.charAt(0).toUpperCase() + category.slice(1);
 
-export function ClinicalTime({ value }: { value: string | null | undefined }) {
-  return value ? <time dateTime={value}>{sampleTime(value, true)}</time> : missing;
+const dateOnly = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+
+export function ClinicalTime({ value, precise = false }: { value: string | null | undefined; precise?: boolean }) {
+  return value ? <time dateTime={value}>{sampleTime(value, true, precise ? "second" : "minute")}</time> : missing;
+}
+
+export function PatientDate({ value }: { value: string | undefined }) {
+  return value ? <time dateTime={value}>{dateOnly.format(new Date(value))}</time> : missing;
+}
+
+export function PatientDetail({ label, children }: { label: string; children: ReactNode }) {
+  return <div><dt>{label}</dt><dd>{children ?? missing}</dd></div>;
+}
+
+export function FreshnessStatus({ freshness }: { freshness: TelemetryFreshness }) {
+  return <StatusBadge tone={freshness === "stale" ? "warning" : "neutral"}>{freshnessLabels[freshness]}</StatusBadge>;
 }
 
 export function DeviceStatus({ status }: { status: Connectivity }) {

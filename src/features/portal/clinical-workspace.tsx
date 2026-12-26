@@ -92,7 +92,8 @@ export function ClinicalWorkspace({ access, title, path, children }: {
           </Link>
           {clinicalRoutes.map(({ href, title: label }, index) => {
             const Icon = icons[index] ?? Settings;
-            const current = path === href ? "page" : href === "/doctor/patients" && isClinicalPatientPath(path) ? "location" : undefined;
+            const patientArea = isClinicalPatientPath(path) || path === "/doctor/patient-view";
+            const current = path === href ? "page" : href === "/doctor/patients" && patientArea ? "location" : undefined;
             return <Link key={href} href={href} aria-current={current} data-secondary={index >= 5 || undefined}>
               <Icon aria-hidden="true" />{label}
             </Link>;

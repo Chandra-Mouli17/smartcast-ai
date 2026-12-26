@@ -59,23 +59,26 @@ export function PatientDirectory() {
     <Card className="directory-controls">
       <Input type="search" label="Search by name or reference ID" value={filters.search}
         onChange={event => update("search", event.target.value)} />
-      <div className="directory-filters">
-        <Select label="Device connectivity" value={filters.connectivity} onChange={event => update("connectivity", event.target.value)}>
-          <option value="">All devices</option>
-          {connectivityLabels.map(label => <option key={label}>{label}</option>)}
-        </Select>
-        <Select label="Unresolved alerts" value={filters.alerts} onChange={event => update("alerts", event.target.value)}>
-          <option value="">Any status</option><option value="any">Has unresolved alerts</option><option value="none">None unresolved</option>
-          {alertCategories.map(category => <option key={category} value={category}>{categoryName(category)}</option>)}
-        </Select>
-        <Select label="Cast record" value={filters.treatment} onChange={event => update("treatment", event.target.value)}>
-          <option value="">All cast records</option><option value="recorded">Cast recorded</option><option value="missing">Not recorded</option>
-        </Select>
-        <Select label="Sort by" value={filters.sort} onChange={event => update("sort", event.target.value)}>
-          <option value="recent">Recent activity</option><option value="name">Patient name</option><option value="follow-up">Upcoming follow-up</option>
-        </Select>
-      </div>
-      <Button variant="outline" onClick={clear}>Clear filters</Button>
+      <details className="directory-options">
+        <summary>Filters and sorting{(filters.connectivity || filters.alerts || filters.treatment || filters.sort !== directoryDefaults.sort) && " · Active"}</summary>
+        <div className="directory-filters">
+          <Select label="Device connectivity" value={filters.connectivity} onChange={event => update("connectivity", event.target.value)}>
+            <option value="">All devices</option>
+            {connectivityLabels.map(label => <option key={label}>{label}</option>)}
+          </Select>
+          <Select label="Unresolved alerts" value={filters.alerts} onChange={event => update("alerts", event.target.value)}>
+            <option value="">Any status</option><option value="any">Has unresolved alerts</option><option value="none">None unresolved</option>
+            {alertCategories.map(category => <option key={category} value={category}>{categoryName(category)}</option>)}
+          </Select>
+          <Select label="Cast record" value={filters.treatment} onChange={event => update("treatment", event.target.value)}>
+            <option value="">All cast records</option><option value="recorded">Cast recorded</option><option value="missing">Not recorded</option>
+          </Select>
+          <Select label="Sort by" value={filters.sort} onChange={event => update("sort", event.target.value)}>
+            <option value="recent">Recent activity</option><option value="name">Patient name</option><option value="follow-up">Upcoming follow-up</option>
+          </Select>
+        </div>
+        <Button variant="outline" onClick={clear}>Clear filters</Button>
+      </details>
     </Card>
     <section aria-labelledby="directory-results" className="clinical-section">
       <div className="clinical-section-heading">

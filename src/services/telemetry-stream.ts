@@ -1,6 +1,6 @@
 import { DEMO_DEVICE_ID, prototype, telemetryFixtures } from "../data/mock/telemetry.ts";
 import type { DeviceMode, SensorReading, TelemetryProvider, Vector3 } from "../types/telemetry.ts";
-import { applyScenario } from "./device.ts";
+import { applyScenario, demoTelemetryIntervalMs } from "./device.ts";
 
 export const minute = 60000;
 export const ranges = {
@@ -116,7 +116,7 @@ type SimulationOptions = {
 };
 
 export function createTelemetryProvider({
-  fixed=false, intervalMs=5000, seed=42, now=Date.now,
+  fixed=false, intervalMs=demoTelemetryIntervalMs, seed=42, now=Date.now,
 }:SimulationOptions = {}):TelemetryProvider {
   if (!Number.isSafeInteger(intervalMs) || intervalMs < 1 || intervalMs > 2147483647 || !Number.isFinite(seed)) {
     throw new Error("Invalid simulation settings");
