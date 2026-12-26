@@ -10,7 +10,7 @@
 
 `/doctor/patients/[patientId]` reads a patient-scoped projection after checking the active demo session and care relationship. An identifier with insufficient access and an unknown identifier show the same generic result. Directory and dashboard profile links use internal patient IDs. The workspace adapter checks the current authentication adapter session on every clinical read. Account switching, sign-out, expiry and reset discard the scoped workspace.
 
-The overview uses recorded age, gender, fracture type, cast application date and anatomical location and laterality. Its telemetry, alert and activity details open on demand. A fixed packet is replayed at the mapped patient's recorded observation time and marked stale when older than the simulated engineering interval. Other patients retain their connectivity state and any missing reading. The alert projection preserves authorized recipient and resolution checks, including acknowledged alerts that are still unresolved. The detailed record opens from **View complete patient information**. **More clinical tools** links to medical records and symptom review. Clinical notes, treatment management, timeline, appointments and reports remain planned.
+The overview uses recorded age, gender, fracture type, cast application date and anatomical location and laterality. Its telemetry, alert and activity details open on demand. A fixed packet is replayed at the mapped patient's recorded observation time and marked stale when older than the simulated engineering interval. Other patients retain their connectivity state and any missing reading. The alert projection preserves authorized recipient and resolution checks, including acknowledged alerts that are still unresolved. The detailed record opens from **View complete patient information**. **More clinical tools** links to medical records, symptom review, clinical notes and treatment management. Timeline, appointments and reports remain planned.
 
 | Phase 08 area | Intended capability |
 | --- | --- |
@@ -53,6 +53,14 @@ The workspace shows packet state, bounded history, per-axis statistics and an ex
 `/doctor/patients/[patientId]/symptoms` reuses the diary fixture generator, symptom categories, date periods and 0–10 scatter chart. Unscored observations stay in the accessible history. The comparison uses the chosen diary period as its exact time window and applies the symptom filter to the observation series. The separate sensor plot reuses Phase 08C packets and keeps gaps. Overlap means at least one observation falls between the first and last valid selected sensor times. This describes temporal coverage, not a clinical inference.
 
 Only Ari Sample owns the bundled records and observations. Other assigned patients have empty review projections. Patient-side edits exist in that patient's current in-memory session. Clinician sessions read the same baseline fixture definitions and do not synchronize patient edits. Real synchronization requires separately authorized backend retrieval.
+
+## Phase 08E clinical notes and treatment management
+
+The patient-scoped `clinical-notes` and `treatment` routes share the clinician workspace session. A note starts as an author-owned draft. Saved edits archive the prior draft version. Finalization and discard require confirmation. Finalized content is immutable, and an author records a correction with a separate, attributed amendment and a reason. Creation, draft update, encounter and finalization times are tracked independently.
+
+Treatment opens on the shared baseline and appends confirmed versions with a required reason. Version checks reject writes from stale editors. Removal estimates are explicit fields separate from actual removal. Clinicians choose and document cast events, with separate event and recorded times. The cast event history does not update plan status. The action history lists actor IDs, resource references, actions and timestamps without copying note content. The service is session-scoped and prepares an event contract for a later timeline.
+
+The Patient Portal and read-only Patient View continue to show baseline fixtures. Changes in the clinician workspace do not synchronize into them. Future patient visibility of clinician notes requires an explicit policy decision.
 
 ## Clinical alerts and escalation
 

@@ -19,6 +19,7 @@
 - Keep medical document metadata and simulated transfers in memory. Accept only bundled fictional samples, keep binary assets byte-for-byte, and run `npm run test:medical-records` for document changes.
 - Keep symptom diary data in the session service. Preserve missing scores and symptoms, separate observations from telemetry, and run `npm run test:symptom-diary` for diary changes.
 - Keep clinical reviews read-only and patient-scoped. Recheck records permission and ownership for preview and download, and require diary and telemetry access for comparison. Run `npm run test:clinical-review` for these workflows.
+- Keep clinician notes, treatment revisions, cast events and audit history session-scoped. Recheck permissions and authorship at each action. Preserve finalized notes and previous treatment versions, and run `npm run test:clinical-treatment`.
 - Keep UTC timestamps internally and format local time after hydration. Use the fixed simulation for exact fixture assertions. Do not create page-specific generators or connect to a backend or hardware in this phase.
 - Run `npm run type-check`, `npm run lint`, `npm test`, and `npm run build` after meaningful changes. Run `npm run test:smoke` against the local server for all routes and custom 404. Add meaningful tests for service/domain behavior; never weaken checks to make them pass.
 - Record actual verification results and limitations in `docs/DEVELOPMENT_PROGRESS.md`. Review staged changes and secret exclusions before committing. Never invent Git identity or push without authorisation.

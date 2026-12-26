@@ -24,11 +24,17 @@ export function patientAnalyticsPath(patientId: string) {
 }
 
 export function isClinicalPatientPath(path: string) {
-  return /^\/doctor\/patients\/[^/]+(?:\/(?:medical-records|symptoms))?$/.test(path);
+  return /^\/doctor\/patients\/[^/]+(?:\/(?:medical-records|symptoms|clinical-notes|treatment))?$/.test(path);
 }
 
 export type ReviewSection = "medical-records" | "symptoms";
 
 export function patientReviewPath(patientId: string, section: ReviewSection) {
+  return `${patientProfilePath(patientId)}/${section}`;
+}
+
+export type CareSection = "clinical-notes" | "treatment";
+
+export function patientCarePath(patientId: string, section: CareSection) {
   return `${patientProfilePath(patientId)}/${section}`;
 }

@@ -18,6 +18,8 @@ Doctor Monitoring uses the clinical workspace's authorized fixed replay. The dom
 
 Clinical record and symptom review routes share the existing Wallet fixtures and typed read-only projections. Preview and download actions recheck document ownership. Symptom comparison projects the selected time window through the same historical analytics service without expanding the range or replacing missing readings. Mutable patient services remain scoped to a single demo session.
 
+`createClinicalCare` provides clinician-session notes, treatment revisions, cast events and a typed audit stream to the two patient-scoped authoring routes. It reuses the treatment baseline, validates commands against the clinical policy, and returns cloned read projections. Clinical authoring payloads stay in memory and are never routed through Patient View or the patient Wallet.
+
 ## Directory responsibilities
 
 | Path | Purpose |

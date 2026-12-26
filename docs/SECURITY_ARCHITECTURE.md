@@ -26,6 +26,12 @@ Each review checks the active verified clinician, current session, patient read 
 
 Downloads and preview images use existing public, same-origin fictional assets. The frontend gates review actions, while the asset URLs themselves are public. Real documents require authorized private object delivery, relationship and ownership checks on every request, database RLS and an audit trail.
 
+### Phase 08E clinical documentation
+
+Reads and writes recheck the adapter-resolved clinician, current session, active care relationship, known patient and action permission. Draft edits, discard, finalization and amendment also check resource ownership and authorship. Draft version and treatment predecessor checks reject stale writes. A scoped submission token prevents duplicate application of successful commands. Audit and write attribution use the authenticated clinician reference. The editable treating-clinician field describes the treatment plan only.
+
+Clinical data and action records are kept in memory for the clinician session. Expiry, sign-out, account replacement and demo reset clear the workspace. Unsaved forms prompt before closing the editor, following a portal link, or unloading the page. Patient View excludes clinician mutations and draft access. A production system requires server-side authorization, durable versioned transactions, database RLS, an auditable identity source and independently governed patient visibility.
+
 ```mermaid
 flowchart LR
   Public["Public website"]

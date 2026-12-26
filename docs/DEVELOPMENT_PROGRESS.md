@@ -1,5 +1,23 @@
 # Development progress
 
+## Phase 08E — Clinical Notes & Treatment Management
+
+The patient profile links to `/doctor/patients/[patientId]/clinical-notes` and `/doctor/patients/[patientId]/treatment`. Clinical notes support structured author-entered fields, search and category and status filters. Saved draft edits preserve previous versions. Finalization and discard require confirmation. Corrections are separately attributed amendments and retain the finalized original.
+
+Treatment uses the existing fictional baseline and appends confirmed revisions with a reason and prior-version check. The estimated removal date is an explicit optional field. Cast events have an intentional type selection, an event time and a separate recorded time. Recording a cast event leaves treatment status and the plan alone.
+
+Each read and action uses the active adapter identity and patient-scoped authorization. Author checks protect drafts and amendments. The in-memory action history records patient and resource references, actor, action and time. It carries no clinical text. Clinician names shown in action history come from the demo account reference. Draft editors protect the ordinary portal link, editor-close and document-unload paths. Expiry, sign-out, account replacement and reset discard clinician-session content.
+
+Patient Wallet and read-only Patient View retain the shared baseline. Real synchronization and patient access to clinician notes require separately defined policy and server implementation. Production would need identity and relationship enforcement, database RLS, concurrency-safe versioning and durable audit records. Hardware, physical mobile devices, other browser engines, assistive technology, accessibility conformance and medical validation remain unverified.
+
+### Verification
+
+TypeScript and ESLint passed, all 97 unit tests passed, and the production build generated 34/34 static pages. Seven unit tests cover the clinical care service, including stale revisions, author and patient isolation, and session cleanup. Smoke passed 50/50 in development and production.
+
+The dedicated Chrome suite passed 14/14 layouts each for Clinical Notes and Treatment Management on both builds at 360, 390, 430, 768, 1280, 1366 and 1920px in Light and Dark. It also passed System theme, 200% text, keyboard and focus checks, full note and treatment workflows, direct-route denial, session cleanup, browser storage checks and outgoing request checks. Selecting Cast reviewed saved that exact event type without changing the treatment plan.
+
+Landing, authentication, device, monitoring, Wallet, Medical Records, Symptom Diary, portal security, Doctor Dashboard, Patient Directory, Advanced Sensor Analytics and Clinical Review passed in development and production. The development-only design system passed 112/112 layouts and returned 404 in production. The production browser run captured 29 ignored screenshots in `artifacts/phase-08e/`. Representative layouts, workflows and state screens were visually reviewed.
+
 ## Phase 08D — Medical Records and Symptom Review
 
 Patient profiles link to read-only medical records and symptom review. The records view uses the existing document taxonomy and bundled samples, with case-insensitive search, inclusive document-date filters, previews, and local downloads. The symptom view uses the shared diary fixtures and pain scatter chart. It distinguishes zero, missing scores and explicitly absent symptoms. A collapsible comparison shows Phase 08C telemetry in the selected diary window on a separate scale, preserving gaps and identifying unavailable history and lack of temporal overlap.
@@ -438,10 +456,10 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 07B | Medical records and document management | Complete, simulated only |
 | 07C | Symptom diary and Wallet integration | Complete, simulated only |
 | 07D | Security architecture and portal separation | Simulated foundation |
-| 08 | Doctor portal | Dashboard, directory, profiles, sensor analytics and read-only records and symptom review complete in simulation |
+| 08 | Doctor portal | Dashboard, directory, profiles, sensor analytics, record and symptom review, clinical notes and treatment management complete in simulation |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 08D |
+| 11 | Testing and optimisation | Regression checks through Phase 08E |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -452,4 +470,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Phase 08E awaits authorization before implementation begins.
+- Phase 08F awaits authorization before implementation begins.

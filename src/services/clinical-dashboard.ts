@@ -9,6 +9,7 @@ import type { CareRelationship, PatientPermission, PortalSession } from "../type
 import type { AnalyticsRead, AnalyticsScenario, AnalyticsSelection } from "../types/doctor-analytics.ts";
 import { analyticsCsv, analyticsDevice, analyzeTelemetry } from "./doctor-analytics.ts";
 import { createClinicalReview } from "./clinical-review.ts";
+import { createClinicalCare } from "./clinical-care.ts";
 
 export const connectivityLabels = ["Connected", "Offline", "Unknown", "No device assigned"] as const;
 
@@ -77,6 +78,9 @@ export function createClinicalDashboard(session: PortalSession | null, {
     const row = fixtures.patients.find(patient => patient.patientId === patientId);
     return row && { patientId, name: row.name };
   }, anchor);
+  const care = createClinicalCare((patientId, permission) =>
+    allows("patients.read", patientId) && allows(permission, patientId) &&
+    fixtures.patients.some(row => row.patientId === patientId) ? session?.actor.id ?? null : null, canEnter, now);
 
   function readAnalytics(patientId: string, scenario: AnalyticsScenario): AnalyticsRead {
     if (!canReadAnalytics(patientId)) return { status: "denied" };
@@ -99,6 +103,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
     canReadAnalytics,
     readAnalytics,
     review,
+    care,
     reviewTelemetry(patientId: string): AnalyticsRead {
       return review.canReviewSymptoms(patientId) ? readAnalytics(patientId, "sample") : { status: "denied" };
     },
@@ -121,7 +126,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
     },
     open,
     retry: () => open(active),
-    dispose: () => clearTimeout(timer),
+    dispose: () => { clearTimeout(timer); care.clear(); },
     markRead(id: string) {
       if (!canEnter() || snapshot.status !== "ready" || !snapshot.data.alerts.some(alert => alert.id === id)) return false;
       read.add(id);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Card, StatusBadge } from "@/components/ui/primitives";
-import { patientAnalyticsPath, patientReviewPath, patientViewPath } from "@/constants/clinical-routes";
+import { patientAnalyticsPath, patientCarePath, patientReviewPath, patientViewPath } from "@/constants/clinical-routes";
 import { useDemo } from "@/features/auth/session";
 import type { ClinicalPatientProfile } from "@/types/clinical-patient";
 import type { Vector3 } from "@/types/telemetry";
@@ -130,7 +130,13 @@ export function ClinicalProfile({ patientId }: { patientId: string }) {
           {service.review.canReviewSymptoms(patientId) &&
             <Link className="patient-jump" href={patientReviewPath(patientId, "symptoms")} prefetch={false}>Symptom review</Link>}
         </div>
-        <p id="clinical-timeline">Clinical notes, treatment management and the clinical timeline are planned.</p>
+        <div className="patient-links">
+          {service.care.can(patientId, "notes.read") &&
+            <Link className="patient-jump" href={patientCarePath(patientId, "clinical-notes")} prefetch={false}>Clinical notes</Link>}
+          {service.care.can(patientId, "treatment.read") &&
+            <Link className="patient-jump" href={patientCarePath(patientId, "treatment")} prefetch={false}>Treatment management</Link>}
+        </div>
+        <p id="clinical-timeline">The clinical timeline is planned.</p>
       </Disclosure>
     </div>
   </div>;

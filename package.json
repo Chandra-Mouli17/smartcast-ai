@@ -28,6 +28,7 @@
     "test:patient-directory": "node tests/browser/patient-directory.mjs",
     "test:doctor-analytics": "node tests/browser/doctor-analytics.mjs",
     "test:clinical-review": "node tests/browser/clinical-review.mjs",
+    "test:clinical-treatment": "node tests/browser/clinical-treatment.mjs",
     "verify": "npm run type-check && npm run lint && npm test && npm run build"
   },
   "dependencies": {

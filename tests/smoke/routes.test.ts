@@ -73,7 +73,7 @@ for (const id of ["DEMO-P001", "DEMO-P101", "unknown"]) {
 }
 
 for (const id of ["DEMO-P001", "DEMO-P103", "unknown"]) {
-  for (const section of ["medical-records", "symptoms"]) {
+  for (const section of ["medical-records", "symptoms", "clinical-notes", "treatment"]) {
     const path = `/doctor/patients/${id}/${section}`;
     test(`GET ${path} renders the generic gate without record data`, async () => {
       const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(60000) });

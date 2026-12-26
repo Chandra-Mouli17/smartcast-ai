@@ -58,7 +58,8 @@ export function DoctorLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
   const reviewSection = path.split("/")[4];
   const title = isClinicalPatientPath(path) ? reviewSection === "medical-records" ? "Medical records review"
-    : reviewSection === "symptoms" ? "Symptom review" : "Clinical patient profile"
+    : reviewSection === "symptoms" ? "Symptom review" : reviewSection === "clinical-notes" ? "Clinical notes"
+    : reviewSection === "treatment" ? "Treatment management" : "Clinical patient profile"
     : routes.find(route => route.href === path)?.title ?? "Doctor dashboard";
   const { access, sessionExpired } = useDemo();
   const decision = authorize(access, { permission: "doctor.enter" });

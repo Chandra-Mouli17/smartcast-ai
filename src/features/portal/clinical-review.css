@@ -17,3 +17,11 @@
 .clinical-review .table-wrap { overflow:auto }
 .clinical-review table { width:100%; text-align:start }
 .clinical-review :is(th,td) { text-align:start; padding:.5rem; min-width:6rem }
+.care-form,.care-disclosure[open] { display:grid; gap:1rem }
+.care-text dd,.care-text { white-space:pre-wrap; overflow-wrap:anywhere }
+.care-workspace summary { overflow-wrap:anywhere }
+.care-workspace .care-text dt { font-weight:650 }
+.care-workspace .care-text dd { margin-top:.2rem }
+.care-form :is(textarea,input,select) { max-width:100% }
+.care-form .review-fields > .field { align-content:end }
+.care-form > .review-actions { margin-top:.15rem }

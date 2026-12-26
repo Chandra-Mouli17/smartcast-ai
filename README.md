@@ -101,6 +101,8 @@ Doctor Monitoring provides authorized historical charts, quality checks, per-axi
 
 Run `npm run test:clinical-review` with Chrome for the medical records and symptom review workflows. Set `CLINICAL_REVIEW_SCREENSHOTS=1` for evidence under `artifacts/phase-08d/`. Clinicians review the shared baseline fixtures. Patient-session edits remain local to the patient's session.
 
+**More clinical tools** also opens Clinical Notes and Treatment Management for the authorized fictional patient. Run `npm run test:clinical-treatment` with Chrome. Set `CLINICAL_TREATMENT_SCREENSHOTS=1` to capture evidence under `artifacts/phase-08e/`. Drafts, confirmed treatment revisions, cast events and the simulated action history end with the clinician session.
+
 See [security architecture](docs/SECURITY_ARCHITECTURE.md), [Doctor Portal contract](docs/DOCTOR_PORTAL_ARCHITECTURE.md), [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).
