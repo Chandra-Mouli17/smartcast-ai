@@ -1,9 +1,13 @@
-import { clinicalFixtures } from "../data/mock/clinical-dashboard.ts";
+import { clinicalFixtures, clinicalTreatment } from "../data/mock/clinical-dashboard.ts";
+import { samplePatientReference } from "../data/mock/accounts.ts";
+import { DEMO_DEVICE_ID } from "../data/mock/telemetry.ts";
 import { careRelationships } from "../data/mock/portal-accounts.ts";
 import { authorize, authorizeAlert } from "./portal-access.ts";
 import { createClinicalSampleReader, projectDirectory, projectPatient, projectPatientView } from "./clinical-patients.ts";
 import type { DashboardData, DashboardMode, DashboardSnapshot } from "../types/clinical-dashboard.ts";
 import type { CareRelationship, PatientPermission, PortalSession } from "../types/portal-access.ts";
+import type { AnalyticsRead, AnalyticsScenario, AnalyticsSelection } from "../types/doctor-analytics.ts";
+import { analyticsCsv, analyticsDevice, analyzeTelemetry } from "./doctor-analytics.ts";
 
 export const connectivityLabels = ["Connected", "Offline", "Unknown", "No device assigned"] as const;
 
@@ -23,7 +27,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const denied: DashboardSnapshot = { status: "denied", mode: "sample" };
   const canEnter = () => isCurrent() && authorize(session, { permission: "doctor.enter" }, relationships, now().getTime()) === "allowed";
-  const readLatest = createClinicalSampleReader();
+  const telemetry = createClinicalSampleReader();
   const allows = (permission: PatientPermission, patientId: string, clock = now()) =>
     authorize(session, { permission, patientId, surface: "clinical" }, relationships, clock.getTime()) === "allowed";
 
@@ -66,11 +70,34 @@ export function createClinicalDashboard(session: PortalSession | null, {
     }, delay);
   }
 
+  const canReadAnalytics = (patientId: string) => canEnter() && allows("patients.read", patientId) && allows("telemetry.read", patientId);
+
+  function readAnalytics(patientId: string, scenario: AnalyticsScenario): AnalyticsRead {
+    if (!canReadAnalytics(patientId)) return { status: "denied" };
+    const row = fixtures.patients.find(patient => patient.patientId === patientId);
+    if (!row) return { status: "denied" };
+    if (scenario === "error") return { status: "error" };
+    const deviceId = clinicalTreatment(patientId)?.deviceId ?? null;
+    const packets = scenario !== "empty" && row.device === "Connected" && row.observedAt &&
+      row.patientId === samplePatientReference && deviceId === DEMO_DEVICE_ID ? telemetry.history(row.observedAt) : [];
+    return { status: "ready", device: analyticsDevice({ patientId, name: row.name }, row.device, deviceId, packets, now().getTime(), scenario) };
+  }
+
   return {
     snapshot: () => canEnter() ? snapshot : denied,
     directory: () => canEnter() && snapshot.status === "ready" ? projectDirectory(project(), allows) : [],
     patientProfile: (patientId: string) => canEnter() && allows("patients.read", patientId)
-      ? projectPatient(patientId, project("sample", patientId), allows, readLatest) : null,
+      ? projectPatient(patientId, project("sample", patientId), allows, telemetry.latest) : null,
+    analyticsPatients: () => fixtures.patients.filter(row => canReadAnalytics(row.patientId))
+      .map(({ patientId, name }) => ({ patientId, name })),
+    canReadAnalytics,
+    readAnalytics,
+    exportAnalytics(patientId: string, scenario: AnalyticsScenario, selection: AnalyticsSelection) {
+      const read = readAnalytics(patientId, scenario);
+      if (read.status !== "ready") return null;
+      const result = analyzeTelemetry(read.device, selection);
+      return "rows" in result && result.rows.length ? analyticsCsv(result) : null;
+    },
     patientView: (patientId: string) => {
       if (!canEnter()) return null;
       const clock = now();

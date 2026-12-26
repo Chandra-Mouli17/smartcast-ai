@@ -59,17 +59,19 @@ function MonitoringPanel({device}: {device:WithData}) {
   const previous = status !== "connected" || freshness === "stale";
   const paused = status === "paused";
   const live = local && !source.fixed && !previous;
+  const sensorsUnavailable = latest.connectivity.status === "connected" &&
+    choices.every(key => measurement(latest, key) === null) && latest.motion.angularVelocityRadiansPerSecond === null;
   return <>
     <div className="stream-bar">
       <div>
         <strong className={live ? "stream-live" : ""}>{live ? "Live simulation" :
           previous ? "Previous simulated readings" : "Simulated demonstration data"}</strong>
-        <LastUpdate at={latest.recordedAt} label="Latest reading" precision="minute" />
+        <LastUpdate at={latest.recordedAt} label={status === "disconnected" ? "Last received reading" : "Latest reading"} precision="minute" />
       </div>
       <div className="stream-state">
         <ConnectivityIndicator {...latest.connectivity} />
         <BatteryIndicator {...latest.battery} />
-        <span className="muted">{freshnessLabels[freshness]}</span>
+        <span className="muted">{status === "disconnected" && freshness === "current" ? "Within demo freshness interval" : freshnessLabels[freshness]}</span>
       </div>
       {local && !source.fixed && (mode === "connected" || paused) &&
         <Button variant="outline" aria-label={paused ? "Resume simulation" : "Pause simulation"}
@@ -79,6 +81,7 @@ function MonitoringPanel({device}: {device:WithData}) {
         </Button>}
     </div>
     <DeviceNotice status={status} />
+    {sensorsUnavailable && <p className="muted">The device is connected. Sensor readings are unavailable.</p>}
     <div className="sensor-grid" role="group" aria-label="Select a sensor to view its history">
       {choices.map(key=>{
         const {icon,label,unit,caption} = sensors[key];

@@ -11,7 +11,6 @@ import { historyKinds, historyLabels, historyStatuses, latestVital, vitalKinds, 
 import type { AuthorizedPatientView } from "@/types/clinical-patient";
 import { useClinicalDashboard } from "./clinical-workspace";
 import { ClinicalTime, missing, PatientDate as DateOnly, PatientDetail as Detail } from "./patient-display";
-import "./clinical-patients.css";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return <section id={id} aria-labelledby={id + "-heading"} tabIndex={-1} className="card clinical-section patient-section">

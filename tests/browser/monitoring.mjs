@@ -183,10 +183,12 @@ try {
     if (["stale","disconnected"].includes(mode)) {
       assert.match(await main.innerText(),/previous readings/i);
       assert.equal(await main.getByText("Live simulation",{exact:true}).count(),0);
+      if (mode === "disconnected") assert.match(await main.locator(".device-update").innerText(), /Last received reading/);
     } else {
       assert.equal(await main.locator(".missing-value").count(),mode==="partial"?2:4);
       assert.match(await main.innerText(),/Last valid/);
       assert.doesNotMatch(await main.innerText(),/null|NaN|undefined/);
+      if (mode === "missing-sensors") assert.match(await main.innerText(), /The device is connected\. Sensor readings are unavailable\./);
     }
     await shot(mode);
   }

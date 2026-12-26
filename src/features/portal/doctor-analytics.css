@@ -1,0 +1,38 @@
+.doctor-analytics { display:grid; gap:1rem; min-width:0; container-type:inline-size }
+.doctor-analytics h2 { font-size:1.65rem; font-weight:720 }
+.doctor-analytics h3 { font-size:1.15rem; font-weight:690 }
+.doctor-analytics h4 { font-weight:650 }
+.analytics-surface { display:grid; gap:.9rem }
+.analytics-header,.analytics-actions,.analytics-legend {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.65rem 1rem;
+}
+.analytics-header { justify-content:space-between }
+.analytics-header > div { min-width:0 }
+.analytics-fields,.analytics-controls,.analytics-stat-grid { display:grid; min-width:0; gap:.8rem 1.25rem }
+.analytics-fields { grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)) }
+.analytics-controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)) }
+.analytics-fields > div { border-top:1px solid var(--border); padding-block-start:.5rem; min-width:0 }
+.analytics-fields dt { color:var(--muted); font-size:.875rem; font-weight:580 }
+.analytics-fields dd { margin:.2rem 0 0; font-variant-numeric:tabular-nums }
+.analytics-stat-grid > section > h4 { margin-block:.3rem .65rem }
+.analytics-stat-grid > section + section { padding-top:.75rem; border-top:1px solid var(--border) }
+.analytics-chart-heading { border-top:1px solid var(--border); padding-top:.85rem }
+.analytics-chart { height:clamp(15rem,30vw,23rem); width:100%; min-width:0 }
+.analytics-legend { color:var(--muted); font-size:.875rem }
+.analytics-legend li { display:flex; gap:.45rem; align-items:center }
+.analytics-unavailable { background:var(--canvas); border-radius:var(--radius-control); padding:.8rem }
+.analytics-disclosure { padding-block:.55rem }
+.analytics-disclosure summary { min-height:44px; padding:.65rem 0; cursor:pointer; font-weight:650 }
+.analytics-disclosure-body { display:grid; gap:.9rem; padding-block:.4rem .85rem }
+.analytics-disclosure-body section h4 { margin-bottom:.45rem }
+.analytics-table table { min-width:100%; text-align:start }
+.analytics-table td,.analytics-table th { padding:.55rem .65rem; text-align:start; min-width:6rem }
+.analytics-table th:first-child { min-width:9rem }
+.analytics-cell-state { display:block; font-size:.8rem }
+.analytics-actions .btn:disabled,.analytics-chart-heading .btn:disabled { opacity:.6 }
+.doctor-analytics .badge,.doctor-analytics .btn { white-space:normal; max-width:100% }
+@container (width < 26rem) {
+  .analytics-chart { height:15rem }
+  .analytics-header .btn { text-align:start }
+  .analytics-table td,.analytics-table th { min-width:5rem }
+}

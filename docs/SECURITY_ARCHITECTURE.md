@@ -14,6 +14,12 @@ Phase 08B.1 separates the overview projection from detailed Patient View. The wo
 
 Navigation sends only the internal demo identifier as the route subject, in the overview path or the existing Patient View selector. Both links disable prefetching. Searches, filter values, record details, and notification read state stay in memory. Server-rendered route responses contain the generic gate and route parameters. Production requires server authentication, permission and relationship checks on each request, resource ownership checks, database RLS and audit logging.
 
+### Phase 08C analytics and CSV
+
+The clinical workspace resolves the current doctor session and checks clinician entry, patient read, telemetry read and the active care relationship before loading a scoped history. The assigned-patient selector comes from the same policy. The service verifies the fixture's patient-device mapping and shares the scoped rows across the chart, table, statistics and CSV. Analytics links carry only the internal patient selector and disable prefetching for patient-specific destinations. Search terms and range values stay in memory.
+
+CSV export repeats authorization and range validation before creating a local Blob. The filename and file omit patient and device identifiers. Fields encode missing and invalid samples explicitly, quote text and neutralize formula-leading strings. The app revokes the download URL and keeps no copy. A downloaded file is controlled by the browser and the user. For real records, secure exports would require backend authorization, audit, and data-governance controls.
+
 ```mermaid
 flowchart LR
   Public["Public website"]

@@ -3,20 +3,19 @@
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { Button, Card, EmptyState, ErrorState, Input, Select, Spinner, StatusBadge } from "@/components/ui/primitives";
-import { patientProfilePath } from "@/constants/clinical-routes";
+import { patientAnalyticsPath, patientProfilePath } from "@/constants/clinical-routes";
 import { connectivityLabels } from "@/services/clinical-dashboard";
 import { alertCategories, directoryDefaults, filterDirectory, type DirectoryFilters } from "@/services/clinical-patients";
 import type { DashboardMode } from "@/types/clinical-dashboard";
 import type { DirectoryPatient } from "@/types/clinical-patient";
 import { useClinicalDashboard } from "./clinical-workspace";
 import { categoryName, ClinicalTime, DeviceStatus, missing, UnresolvedSummary } from "./patient-display";
-import "./clinical-patients.css";
 
 function DataCell({ label, children }: { label: string; children: ReactNode }) {
   return <td role="cell"><span className="directory-cell-label" aria-hidden="true">{label}</span><div>{children}</div></td>;
 }
 
-function DirectoryTable({ patients }: { patients: readonly DirectoryPatient[] }) {
+function DirectoryTable({ patients, canReadAnalytics }: { patients: readonly DirectoryPatient[]; canReadAnalytics: (patientId: string) => boolean }) {
   return <table role="table" className="directory-table" aria-label="Assigned patient results">
     <thead role="rowgroup"><tr role="row">
       {["Patient", "Cast & treatment", "Connectivity", "Unresolved alerts", "Last activity", "Next follow-up", "Profile"]
@@ -37,7 +36,10 @@ function DirectoryTable({ patients }: { patients: readonly DirectoryPatient[] })
           <><ClinicalTime value={patient.nextFollowUp.startsAt} /><span className="muted">{patient.nextFollowUp.type}</span></>
           : "None scheduled"}</DataCell>
         <td role="cell"><Link className="btn outline directory-profile-link" aria-label={`View patient ${patient.name}`}
-          href={patientProfilePath(patient.patientId)} prefetch={false}>View patient</Link></td>
+          href={patientProfilePath(patient.patientId)} prefetch={false}>View patient</Link>
+          {canReadAnalytics(patient.patientId) && <Link className="patient-jump" href={patientAnalyticsPath(patient.patientId)}
+            aria-label={`Analytics for ${patient.name}`} prefetch={false}>Analytics</Link>}
+        </td>
       </tr>)}
     </tbody>
   </table>;
@@ -93,7 +95,7 @@ export function PatientDirectory() {
           Patients with an active care relationship will appear here.
         </EmptyState></Card> : results.length === 0 ? <Card><EmptyState title="No matching patients">
           Try another name or reference ID, or clear the filters.
-        </EmptyState></Card> : <DirectoryTable patients={results} />}
+        </EmptyState></Card> : <DirectoryTable patients={results} canReadAnalytics={service.canReadAnalytics} />}
     </section>
     <details className="clinical-demo"><summary>Directory demo options</summary>
       <Select label="Directory scenario" value={state.mode} onChange={event => service.open(event.target.value as DashboardMode)}>

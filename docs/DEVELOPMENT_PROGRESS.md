@@ -1,5 +1,34 @@
 # Development progress
 
+## Phase 08C — Advanced Sensor Analytics
+
+The Doctor Portal Monitoring destination now has a searchable assigned-patient selector and a detailed historical workspace. Dashboard, directory and profile entry points can select a patient by fictional reference. The workspace supplies sensor and time-range controls, responsive Recharts lines with separate motion-axis series, statistics, quality and technical details, a paged raw-data table and local CSV. Past appointments are distinct from upcoming follow-ups, and disconnected Patient Monitoring labels the retained packet as the last received reading.
+
+Clinical authorization is applied before selecting a device or formatting its data. The same scoped rows drive statistical calculations, chart gaps, table values and CSV. Export rechecks clinician and relationship access, keeps UTC timestamps, labels units and sample validity, and uses a filename and contents without patient or device identifiers. Navigation carries only a fictional patient selector. Search, filters and analytic results stay in memory.
+
+The seven-day fixed recording ends at the authorized observation time. Offline, unknown and unassigned fixtures retain their available information without generated replacement packets. Missing values and invalid samples are counted separately. Zero is valid. Per-series statistics use finite valid values, with sample standard deviation unavailable below two samples. Freshness uses the shared 15-second engineering display interval. Movement and pressure classification, orientation, calibration and clinical alert evaluation still require confirmed hardware and validated algorithms.
+
+Access control remains a frontend simulation. Physical hardware and mobile devices, non-Chromium browsers, assistive technology, accessibility conformance and medical validation remain unverified.
+
+### Verification
+
+Ran on Windows with Node 24.14.0, npm 11.9.0 and Chrome 159.0.8154.113. TypeScript, ESLint, all 85 unit tests including eight new analytics tests, and the production build passed. The build generated 34 static pages.
+
+| Check | Development | Production |
+| --- | --- | --- |
+| Smoke routes and custom 404 | 38/38 | 38/38 |
+| Doctor analytics | 14/14 layouts and workflow checks | 14/14 layouts and workflow checks |
+| Doctor dashboard and notifications | 14/14 layouts each | 14/14 layouts each |
+| Directory, clinical overview, Patient View | 14/14 layouts each | 14/14 layouts each |
+| Portal security | 84/84 layouts and access workflows | 84/84 layouts and access workflows |
+| Patient Monitoring | 14/14 layouts and 16 chart selections | 14/14 layouts and 16 chart selections |
+| Device, authentication, landing, Wallet, medical records, symptom diary | All passed | All passed |
+| Design system | 112/112 layouts and interaction checks | Development-only gallery |
+
+Analytics layout checks covered 360, 390, 430, 768, 1280, 1366 and 1920px in Light and Dark, 200% text at 360px and 1366px, System theme, keyboard operation, responsive chart sizing and focus restoration on retry. Browser workflows checked patient-specific links, tooltips, raw data pagination, valid and invalid ranges, local CSV, denial and session replacement. Moving the styles to the clinical layout resolved a production-only stylesheet preload warning. The final analytics and directory browser runs passed their existing warning and error checks.
+
+Visually reviewed representative production captures from the 24 Git-ignored screenshots in `artifacts/phase-08c/`. They cover analytics layouts, the selector, all sensor charts, statistics, telemetry quality, custom range, raw rows and degraded or denied states.
+
 ## Phase 08B.1 — Doctor and Patient Portal Refinement
 
 The Doctor Portal keeps its four assigned fictional patients, authorization policy, dashboard, directory and navigation. Directory filters and sorting open on demand. Individual overviews lead with recorded demographics, fracture and cast information, device state and freshness, unresolved alerts and scheduled follow-up. Device readings, alerts, activity and future clinical tools are available through expandable sections.
@@ -395,10 +424,10 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 07B | Medical records and document management | Complete, simulated only |
 | 07C | Symptom diary and Wallet integration | Complete, simulated only |
 | 07D | Security architecture and portal separation | Simulated foundation |
-| 08 | Doctor portal | 08A dashboard and 08B patient directory and profiles complete in simulation |
+| 08 | Doctor portal | Dashboard, directory, profiles and Phase 08C sensor analytics complete in simulation |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 08B |
+| 11 | Testing and optimisation | Regression checks through Phase 08C |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -409,4 +438,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Phase 08C awaits authorization before implementation begins.
+- Phase 08D awaits authorization before implementation begins.

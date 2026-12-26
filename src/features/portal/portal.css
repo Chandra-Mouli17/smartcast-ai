@@ -64,6 +64,7 @@
 .clinical-intro h2 { font-size: clamp(1.3rem, 2.5vw, 1.85rem); font-weight: 700; margin-block: .15rem; }
 .clinical-section h2, .clinical-notifications h2 { font-size: 1.15rem; font-weight: 680; margin: 0; }
 .clinical-section-heading a { min-height: 44px; display: inline-flex; align-items: center; color: var(--action); text-decoration: underline; }
+.patient-jump { min-height: 44px; display: inline-flex; align-items: center; color: var(--action); text-decoration: underline; }
 .clinical-metrics { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 .clinical-metrics .card { padding: .85rem 1rem; }
 .clinical-metrics dt { display: flex; gap: .45rem; align-items: center; color: var(--muted); }
@@ -96,13 +97,14 @@
 @media (max-width: 63.999rem) {
   .clinical-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "header" "nav" "main"; }
   .clinical-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--border); padding: .45rem .85rem; }
-  .clinical-sidebar nav { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); gap: .1rem .25rem; }
-  .clinical-sidebar :is(a,button) { justify-content: center; text-align: center; padding-inline: .2rem; font-size: .875rem; }
+  .clinical-sidebar nav { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .1rem .25rem; }
+  .clinical-sidebar :is(a,button) { justify-content: center; text-align: center; padding-inline: .2rem; font-size: .875rem; overflow-wrap: normal; }
   .clinical-sidebar [data-secondary]:first-of-type { margin-top: 0; }
 }
 @media (max-width: 30rem) {
   .clinical-header .clinical-tools { margin-inline-start: 0; width: 100%; }
   .clinical-account { position: static; }
   .clinical-account > div { inset-inline-end: 1rem; }
+  .clinical-sidebar nav { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); }
   .clinical-sidebar svg { display: none; }
 }

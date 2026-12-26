@@ -92,14 +92,27 @@ export function projectPatientView(patientId: string, allowed: PatientAccess, fo
 
 export function createClinicalSampleReader() {
   const provider = createTelemetryProvider({ fixed: true });
-  return (recordedAt: string) => {
+  function packets() {
     if (provider.getSnapshot() === undefined) provider.subscribe(() => {})();
-    const sample = provider.getSnapshot()?.at(-1);
-    if (!sample) return null;
-    // Replay the bundled packet at the authorized fixture's recorded observation time.
-    const offset = Date.parse(recordedAt) - Date.parse(sample.recordedAt);
+    return provider.getSnapshot() ?? [];
+  }
+  function shift(sample: SensorReading, offset: number): SensorReading {
+    const recordedAt = new Date(Date.parse(sample.recordedAt) + offset).toISOString();
     const lastSeenAt = new Date(Date.parse(sample.connectivity.lastSeenAt) + offset).toISOString();
     return { ...sample, recordedAt, connectivity: { ...sample.connectivity, lastSeenAt } };
+  }
+  return {
+    latest(recordedAt: string) {
+      const sample = packets().at(-1);
+      return sample ? shift(sample, Date.parse(recordedAt) - Date.parse(sample.recordedAt)) : null;
+    },
+    history(recordedAt: string) {
+      const rows = packets();
+      const last = rows.at(-1);
+      if (!last) return [];
+      const offset = Date.parse(recordedAt) - Date.parse(last.recordedAt);
+      return rows.map(sample => shift(sample, offset));
+    },
   };
 }
 

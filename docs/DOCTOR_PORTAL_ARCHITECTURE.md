@@ -40,6 +40,12 @@ Follow-up previews are future scheduled or confirmed appointments in date order.
 
 The requesting clinician remains the actor. The patient ID denotes the resource subject, and never becomes a session identity. A dedicated read-only permission and active care relationship are required. The production backend should return an allowlisted projection filtered to the permitted patient-facing fields. Authorize endpoint actions separately and reject all mutations in the read-only surface. Record clinician and patient identifiers separately in the access audit. Exclude patient account settings, credentials and privileged device controls. Never mint a patient session for a clinician or route this view through the patient portal.
 
+## Phase 08C advanced sensor analytics
+
+The Monitoring navigation opens `/doctor/monitoring`. A profile, dashboard row or directory entry can pass an internal fictional patient selector. The selector searches the authorized roster in memory. The clinical workspace checks the current session and patient and telemetry permissions before reading a mapped device's series. Unknown and unauthorized selectors have the same result. The dashboard keeps past appointments distinct from upcoming appointments, and Patient View retains the follow-up date noted in the treatment record as a separate field.
+
+The workspace shows packet state, bounded history, per-axis statistics and an expandable paged raw-data table. The CSV uses the same selected range and series, includes units, UTC timestamps and validity, and uses a generic filename. Clicking export rechecks authorization and creates a local browser download. [Telemetry architecture](TELEMETRY_ARCHITECTURE.md), [Security architecture](SECURITY_ARCHITECTURE.md)
+
 ## Clinical alerts and escalation
 
 ```mermaid

@@ -4,14 +4,13 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Card, StatusBadge } from "@/components/ui/primitives";
-import { patientViewPath } from "@/constants/clinical-routes";
+import { patientAnalyticsPath, patientViewPath } from "@/constants/clinical-routes";
 import { useDemo } from "@/features/auth/session";
 import type { ClinicalPatientProfile } from "@/types/clinical-patient";
 import type { Vector3 } from "@/types/telemetry";
 import { useClinicalDashboard } from "./clinical-workspace";
 import { AlertPreview } from "./dashboard";
 import { ClinicalTime, DeviceStatus, FreshnessStatus, missing, PatientDate, PatientDetail as Detail, UnresolvedSummary } from "./patient-display";
-import "./clinical-patients.css";
 
 function Disclosure({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return <details id={id} className="card clinical-disclosure">
@@ -51,7 +50,7 @@ function Monitoring({ device, patient }: Pick<ClinicalPatientProfile, "device" |
         </dl>
       </> : <p className="muted">No readings available for this patient.</p>}
     </div>
-    <Link className="patient-jump" href="/doctor/monitoring">Advanced sensor analytics preview</Link>
+    {device && <Link className="patient-jump" href={patientAnalyticsPath(patient.patientId)} prefetch={false}>Advanced sensor analytics</Link>}
   </Disclosure>;
 }
 

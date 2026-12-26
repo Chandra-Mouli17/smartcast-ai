@@ -14,6 +14,8 @@ Server Components read the sensor service and pass serializable values to presen
 
 Monitoring uses the same telemetry provider as Home and Battery, shows packet freshness separately from device connection, and links to the existing session-scoped Symptom Diary. The shared sensor contracts define unavailable, normal and abnormal classifications and a separately typed orientation estimate for future algorithm output. No symptom or sensor display changes the simulated clinical alert fixtures. [Telemetry architecture](TELEMETRY_ARCHITECTURE.md)
 
+Doctor Monitoring uses the clinical workspace's authorized fixed replay. The domain service validates ranges, projects valid, missing and invalid samples, computes per-series statistics, and serializes the scoped dataset for browser-only CSV. Recharts and the paged raw-data table consume the same projection. Patient Monitoring keeps its own live simulation controls.
+
 ## Directory responsibilities
 
 | Path | Purpose |

@@ -127,7 +127,7 @@ try {
   const recent = page.locator("#recent-patients");
   await recent.waitFor();
   await shot("doctor-dashboard");
-  await recent.getByRole("link", { name: "Ari Sample" }).click();
+  await recent.getByRole("link", { name: "Ari Sample", exact: true }).click();
   await page.waitForURL("**" + profile(samplePatientReference));
   await heading("Ari Sample").waitFor();
   assert.equal(await page.getByRole("navigation", { name: "Doctor", exact: true }).getByText("Patients").getAttribute("aria-current"), "location");

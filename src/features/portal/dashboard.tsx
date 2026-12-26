@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Activity, CalendarDays, CircleAlert, UsersRound } from "lucide-react";
 import { Button, Card, ErrorState, Select, Spinner, StatusBadge } from "@/components/ui/primitives";
-import { patientProfilePath, patientViewPath } from "@/constants/clinical-routes";
+import { patientAnalyticsPath, patientProfilePath, patientViewPath } from "@/constants/clinical-routes";
 import { samplePatientReference } from "@/data/mock/accounts";
 import { connectivityLabels } from "@/services/clinical-dashboard";
 import type { DashboardAlert, DashboardData, DashboardMode } from "@/types/clinical-dashboard";
@@ -49,12 +49,13 @@ function Metrics({ data }: { data?: DashboardData }) {
   </dl>;
 }
 
-function DashboardSections({ data }: { data: DashboardData }) {
+function DashboardSections({ data, canReadAnalytics }: { data: DashboardData; canReadAnalytics: (patientId: string) => boolean }) {
   const name = (id: string) => data.patients.find(patient => patient.patientId === id)?.name ?? id;
   const priorities = data.alerts.filter(alert => !alert.resolved).sort((a, b) =>
     ["critical", "warning", "technical", "informational"].indexOf(a.severity)
       - ["critical", "warning", "technical", "informational"].indexOf(b.severity));
   const upcoming = data.followUps.filter(item => Date.parse(item.startsAt) >= Date.parse(data.asOf));
+  const past = data.followUps.filter(item => Date.parse(item.startsAt) < Date.parse(data.asOf));
   return <>
     <Card className="clinical-section" id="priority-alerts">
       <h2>Priority alerts</h2>
@@ -70,7 +71,10 @@ function DashboardSections({ data }: { data: DashboardData }) {
           <tbody>{data.patients.map(patient => <tr key={patient.patientId}>
             <th scope="row"><Link href={patientProfilePath(patient.patientId)} prefetch={false}>{patient.name}</Link>
               <span className="muted">{patient.patientId}</span></th>
-            <td>{patient.cast ?? "Unavailable"}</td><td>{patient.device}</td>
+            <td>{patient.cast ?? "Unavailable"}</td><td>{patient.device}
+              {canReadAnalytics(patient.patientId) && <div><Link className="patient-jump" href={patientAnalyticsPath(patient.patientId)}
+                aria-label={`Analytics for ${patient.name}`} prefetch={false}>Analytics</Link></div>}
+            </td>
             <td>{patient.observedAt ? <Timestamp value={patient.observedAt} /> : "Unavailable"}</td>
             <td>{patient.review}</td>
           </tr>)}</tbody>
@@ -87,6 +91,11 @@ function DashboardSections({ data }: { data: DashboardData }) {
         {upcoming.length ? <ul className="clinical-list">{upcoming.slice(0, 4).map(item => <li key={item.id}>
           <strong>{name(item.patientId)}</strong><p>{item.type} · {item.status}</p><Timestamp value={item.startsAt} />
         </li>)}</ul> : <p className="muted">No upcoming follow-ups.</p>}
+        <details className="clinical-demo"><summary>Past appointments</summary>
+          {past.length ? <ul className="clinical-list">{past.slice(-4).reverse().map(item => <li key={item.id}>
+            <strong>{name(item.patientId)}</strong><p>{item.type}</p><Timestamp value={item.startsAt} />
+          </li>)}</ul> : <p className="muted">No past appointments in this view.</p>}
+        </details>
       </Card>
       <Card className="clinical-section">
         <h2>Device connectivity</h2><p className="muted">Technical device status</p>
@@ -115,7 +124,7 @@ export function DoctorDashboard() {
       <StatusBadge tone="info">Simulated data</StatusBadge>
     </div>
     {state.status === "loading" ? <Card><Spinner label="Loading clinical dashboard" /></Card> :
-      state.status === "ready" ? <><Metrics data={state.data} /><DashboardSections data={state.data} /></> :
+      state.status === "ready" ? <><Metrics data={state.data} /><DashboardSections data={state.data} canReadAnalytics={service.canReadAnalytics} /></> :
         <><ErrorState>Clinical dashboard data is unavailable.</ErrorState><Button onClick={service.retry}>Retry</Button><Metrics /></>}
     <details className="clinical-demo"><summary>Dashboard demo options</summary>
       <Select label="Dashboard scenario" value={state.mode} onChange={event => service.open(event.target.value as DashboardMode)}>

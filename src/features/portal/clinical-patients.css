@@ -41,7 +41,6 @@
 .patient-fields dd { margin-top: .2rem; }
 .patient-fields dd { margin-inline-start: 0; }
 .patient-value { display: grid; gap: .15rem; }
-.patient-jump { min-height: 44px; display: inline-flex; align-items: center; color: var(--action); text-decoration: underline; }
 .patient-alert-details { margin: .75rem .85rem 0; }
 .overview-fields { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .profile-disclosures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: start; }

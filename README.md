@@ -97,6 +97,8 @@ Run `npm run test:patient-directory` and `npm run test:monitoring` with Chrome a
 
 ## Architecture and boundaries
 
+Doctor Monitoring provides authorized historical charts, quality checks, per-axis statistics, raw-data paging and a local simulated CSV download. Run `npm run test:doctor-analytics` against a local server. Set `DOCTOR_ANALYTICS_SCREENSHOTS=1` for ignored evidence under `artifacts/phase-08c/`. [Advanced sensor analytics](http://127.0.0.1:3000/doctor/monitoring)
+
 See [security architecture](docs/SECURITY_ARCHITECTURE.md), [Doctor Portal contract](docs/DOCTOR_PORTAL_ARCHITECTURE.md), [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).

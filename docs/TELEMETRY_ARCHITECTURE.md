@@ -7,7 +7,7 @@ The current frontend assumes an ESP32-C3 Mini, **one FSR** (`fsr-1`), a BME280 a
 | Input | Representation and limitations |
 | --- | --- |
 | Contact force variation | A channel list with a stable identifier, integer raw ADC counts and explicit uncalibrated status. The simulator assumes a 0–4095 count range. The electrical range on the actual board still needs confirmation. No conversion to physical force or pressure is applied. |
-| BME280 | Environmental temperature in °C, relative humidity in % RH and atmospheric pressure in hPa. Pressure is visible only in technical details. Sensor placement and ambient effects require testing. |
+| BME280 | Environmental temperature in °C, relative humidity in % RH and atmospheric pressure in hPa. Air pressure appears in patient technical details and in the Doctor Portal analytics workspace. Sensor placement and ambient effects require testing. |
 | MPU6050 | Acceleration X/Y/Z in m/s² and angular velocity X/Y/Z in rad/s. The movement card shows the Euclidean magnitude of acceleration, including gravity. The angular speed series shows the magnitude of angular velocity. Neither value identifies an activity or medical condition. |
 | Battery | Charge in percent or null. An optional Boolean indicates charging. No battery health estimate, time prediction or low-charge threshold is supplied. |
 
@@ -36,6 +36,16 @@ The 15-second freshness interval is an engineering display setting of three simu
 ### Future algorithm contracts
 
 `SensorClassification` allows normal, abnormal or unavailable for movement and FSR-related pressure classification. `OrientationEstimate` describes roll, pitch and yaw in degrees in an explicit reference frame. Available results require an evaluation timestamp and algorithm identity and version. The present simulator supplies unavailable results. MPU6050 angular velocity remains in rad/s. Any classification or orientation estimate requires the validated algorithm supplied by the hardware and algorithm team.
+
+## Doctor analytics history and statistics
+
+`/doctor/monitoring` reads a patient-and-device-scoped replay through the clinical workspace. The fixed provider's bounded series is shifted to end at the mapped patient's authorized observation time, matching the clinical profile. The historical demo injects deterministic missing sensor packets while preserving packet timestamps and connection state. Offline, unknown and unassigned demo devices supply their existing availability state without replacement samples. The patient portal keeps its separate shared live simulation.
+
+Preset intervals end at the latest recorded packet. Custom start and end are local wall times converted to UTC and applied inclusively, with a maximum elapsed span of seven days. The chart, table, statistics and export consume the same filtered packets. Missing channels and invalid values remain separate states, and both appear as gaps. Zero is valid. MPU6050 acceleration magnitude uses the Euclidean norm of three finite axes. Individual acceleration and gyroscope axes use separate series and summaries, and axes share a chart only when their units match.
+
+Each series reports the latest valid value and timestamp, minimum, maximum, arithmetic mean, median and sample standard deviation. Standard deviation uses the denominator `n - 1` and is unavailable for fewer than two valid values. An even-sized median averages the middle pair. Counts use one state per packet per selected series. A missing packet is represented only where the replay records a gap. Sensor-specific summaries exclude missing and invalid values and preserve the original precision internally.
+
+Packet age uses the shared 15-second engineering display setting. Connectivity, current packet channel availability, and the range's latest valid sample are separate concepts. The hardware adapter must eventually supply actual packet timestamps, calibration provenance and confirmed units. Physical force or pressure conversions, orientation, movement classification and clinical alert evaluation require validated inputs and algorithms.
 
 ## Validation and missing data
 

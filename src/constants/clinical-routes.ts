@@ -1,6 +1,6 @@
 export const clinicalSections = [
   { key: "patients", title: "Patients", description: "Search assigned patients and open their read-only clinical profiles." },
-  { key: "monitoring", title: "Monitoring", description: "Advanced clinical monitoring will arrive in a later phase." },
+  { key: "monitoring", title: "Monitoring", description: "Review simulated historical sensor analytics for authorized patients." },
   { key: "alerts", title: "Alerts", description: "Full alert management arrives in Phase 08G. Use the bell for notification previews." },
   { key: "appointments", title: "Appointments", description: "Appointment management will arrive in a later phase. The dashboard shows a read-only preview." },
   { key: "reports", title: "Reports", description: "Clinical report generation will arrive in a later phase." },
@@ -17,6 +17,10 @@ export function patientProfilePath(patientId: string) {
 
 export function patientViewPath(patientId: string) {
   return `/doctor/patient-view?patient=${encodeURIComponent(patientId)}`;
+}
+
+export function patientAnalyticsPath(patientId: string) {
+  return `/doctor/monitoring?patient=${encodeURIComponent(patientId)}`;
 }
 
 export function isClinicalPatientPath(path: string) {
