@@ -119,7 +119,7 @@ try {
 
   for (const label of ["Patients","Monitoring","Alerts","Appointments","Reports","Settings","Profile"]) {
     await link(label, nav).click();
-    await visible(heading("Coming soon"));
+    await visible(heading(label === "Patients" ? "Patient directory" : "Coming soon"));
     await visible(heading(label));
     await visible(bell(2));
   }

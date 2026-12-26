@@ -1,8 +1,16 @@
 # Doctor Portal architecture
 
-## Phase 08A dashboard and clinical shell
+## Dashboard and clinical shell
 
-`/doctor/sign-in` is the clinical entry point. The clinical route group owns the Doctor Portal layout, navigation, access screens and theme control. `/doctor/dashboard` shows authorized fictional previews. The desktop sidebar reflows into wrapped navigation on tablet and mobile. Patients, Monitoring, Alerts, Appointments, Reports, Settings and Profile have accessible coming-soon destinations. `/doctor/patient-view` shows only the identity fields of an assigned fictional patient after the relationship check. Both retain the active clinician identity. Clinical tools, patient mutations, general patient discovery and real notifications are future features.
+`/doctor/sign-in` is the clinical entry point. The clinical route group owns the Doctor Portal layout, navigation, access screens and theme control. `/doctor/dashboard` shows authorized fictional previews. The desktop sidebar reflows into wrapped navigation on tablet and mobile. Patients opens the Phase 08B directory. Monitoring, Alerts, Appointments, Reports, Settings and Profile show planned availability. `/doctor/patient-view` shows an assigned fictional patient's identity fields after a dedicated relationship check and retains the active clinician identity.
+
+### Phase 08B patient directory and profiles
+
+`/doctor/patients` reads directory entries from the same session workspace as the dashboard. Counts reflect authorized rows before search or filters. Search uses case-insensitive names and reference IDs. Filters combine connectivity, unresolved alert category and cast-record availability. The fixtures have no treatment status. The latest permitted activity or observation determines recent activity. Upcoming follow-up sorting puts unscheduled rows last and uses name and ID to break ties. The table reflows into labelled cards at narrower container widths. Directory and dashboard demo controls share the workspace's loading, empty and error states.
+
+`/doctor/patients/[patientId]` reads a patient-scoped projection after checking the active demo session and care relationship. An identifier with insufficient access and an unknown identifier show the same generic result. Directory and dashboard profile links use internal patient IDs. The workspace adapter checks the current authentication adapter session on every clinical read. Account switching, sign-out, expiry and reset discard the scoped workspace.
+
+The clinical profile reuses the Smart Wallet baseline medical fixtures and manually recorded vital signs. The scheduled appointment and any follow-up date recorded in the treatment record are shown as separate sources. The fixed telemetry provider supplies a sample for the explicitly mapped demo patient and device. Other profiles show their connectivity state and omit sensor values where none are available. Alert cards use the same authorized recipient and resolution checks as the dashboard. Acknowledged unresolved alerts remain visible. Monitoring is a read-only summary. Records and symptoms, the full clinical timeline, and clinical editing belong to later phases.
 
 | Phase 08 area | Intended capability |
 | --- | --- |

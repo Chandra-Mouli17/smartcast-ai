@@ -1,4 +1,8 @@
-import type { HistoryEntry, OrthopaedicTreatment, VitalMeasurement } from "../../types/medical-profile.ts";
+import type { HistoryEntry, OrthopaedicTreatment, PersonalDetails, VitalMeasurement } from "../../types/medical-profile.ts";
+
+export const sampleMedicalIdentity = {
+  birthDate: "1994-05-17", bloodGroup: "O+",
+} satisfies Pick<PersonalDetails, "birthDate" | "bloodGroup">;
 
 export const sampleHistory: HistoryEntry[] = [
   { id: "fixture-h1", kind: "history", name: "Childhood asthma", notes: "Reported during a previous visit.", source: "Patient-reported" },

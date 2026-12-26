@@ -1,0 +1,98 @@
+import { samplePatientReference } from "../data/mock/accounts.ts";
+import { clinicalTreatment } from "../data/mock/clinical-dashboard.ts";
+import { sampleMedicalIdentity } from "../data/mock/medical-profile.ts";
+import { DEMO_DEVICE_ID } from "../data/mock/telemetry.ts";
+import type { DashboardData, PatientPreview } from "../types/clinical-dashboard.ts";
+import type { ClinicalPatientProfile, ClinicalTreatment, DirectoryPatient } from "../types/clinical-patient.ts";
+import type { PatientPermission } from "../types/portal-access.ts";
+import type { SensorReading } from "../types/telemetry.ts";
+import { calculateAge, medicalProfileFixture } from "./medical-profile.ts";
+import { createTelemetryProvider } from "./telemetry-stream.ts";
+
+type PatientAccess = (permission: PatientPermission, patientId: string) => boolean;
+
+function permittedMedical(patient: PatientPreview, allowed: PatientAccess) {
+  if (!allowed("medical.read", patient.patientId)) return null;
+  return medicalProfileFixture({ reference: patient.patientId, name: patient.name, phone: "", emergencyPhone: "" });
+}
+
+function permittedTreatment(patientId: string, allowed: PatientAccess): ClinicalTreatment | null {
+  return allowed("treatment.read", patientId) ? clinicalTreatment(patientId) : null;
+}
+
+function directoryPatient(patient: PatientPreview, data: DashboardData, allowed: PatientAccess): DirectoryPatient {
+  const { patientId } = patient;
+  const treatment = permittedTreatment(patientId, allowed);
+  const birthDate = patientId === samplePatientReference && allowed("medical.read", patientId) ? sampleMedicalIdentity.birthDate : "";
+  const lastActivity = data.activity.find(item => item.patientId === patientId)?.at ?? null;
+  const observedAt = allowed("telemetry.read", patientId) ? patient.observedAt : null;
+  return {
+    ...patient, observedAt, cast: treatment?.castType ?? null,
+    device: allowed("telemetry.read", patientId) ? patient.device : "Unknown",
+    age: calculateAge(birthDate, new Date(data.asOf)),
+    lastActivityAt: (lastActivity ?? "") > (observedAt ?? "") ? lastActivity : observedAt,
+    nextFollowUp: data.followUps.find(item => item.patientId === patientId && item.startsAt >= data.asOf) ?? null,
+    unresolved: data.alerts.filter(item => item.patientId === patientId && !item.resolved).map(item => item.severity),
+  };
+}
+
+/** Input rows have already passed the clinical policy and source-specific ownership checks. */
+export function projectDirectory(data: DashboardData, allowed: PatientAccess) {
+  return data.patients.filter(patient => allowed("patients.read", patient.patientId))
+    .map(patient => directoryPatient(patient, data, allowed));
+}
+
+export function projectPatient(patientId: string, data: DashboardData, allowed: PatientAccess, readLatest: () => SensorReading | null):
+  ClinicalPatientProfile | null {
+  if (!allowed("patients.read", patientId)) return null;
+  const row = data.patients.find(patient => patient.patientId === patientId);
+  if (!row) return null;
+  const medical = permittedMedical(row, allowed);
+  const treatment = permittedTreatment(patientId, allowed);
+  let device: ClinicalPatientProfile["device"] = null;
+  if (allowed("telemetry.read", patientId)) {
+    const deviceId = clinicalTreatment(patientId)?.deviceId ?? null;
+    const sample = patientId === samplePatientReference && deviceId === DEMO_DEVICE_ID ? readLatest() : null;
+    const latest = sample && sample.deviceId === deviceId ? sample : null;
+    device = { id: deviceId, latest, previous: latest !== null && row.device !== "Connected" };
+  }
+  return {
+    patient: directoryPatient(row, data, allowed), relationship: "Active care relationship",
+    bloodGroup: medical?.personal.bloodGroup ?? "",
+    medical: medical ? { history: medical.history, emergency: medical.emergency, vitals: medical.vitals } : null,
+    treatment, device, alerts: data.alerts.filter(item => item.patientId === patientId),
+    activity: data.activity.filter(item => item.patientId === patientId),
+  };
+}
+
+export function createClinicalSampleReader() {
+  const provider = createTelemetryProvider({ fixed: true });
+  return () => {
+    if (provider.getSnapshot() === undefined) provider.subscribe(() => {})();
+    return provider.getSnapshot()?.at(-1) ?? null;
+  };
+}
+
+export const directoryDefaults = { search: "", connectivity: "", alerts: "", treatment: "", sort: "recent" };
+export type DirectoryFilters = typeof directoryDefaults;
+export const alertCategories = ["critical", "warning", "informational", "technical"] as const;
+
+export function filterDirectory(patients: readonly DirectoryPatient[], filters: DirectoryFilters) {
+  const term = filters.search.trim().toLowerCase();
+  return patients.filter(patient =>
+    (patient.name.toLowerCase().includes(term) || patient.patientId.toLowerCase().includes(term))
+    && (!filters.connectivity || patient.device === filters.connectivity)
+    && (!filters.treatment || (patient.cast ? "recorded" : "missing") === filters.treatment)
+    && (!filters.alerts || (filters.alerts === "none" ? patient.unresolved.length === 0
+      : filters.alerts === "any" ? patient.unresolved.length > 0
+        : patient.unresolved.some(category => category === filters.alerts))),
+  ).sort((a, b) => {
+    const byName = a.name.localeCompare(b.name) || a.patientId.localeCompare(b.patientId);
+    if (filters.sort === "name") return byName;
+    if (filters.sort === "follow-up") {
+      if (!a.nextFollowUp || !b.nextFollowUp) return Number(!a.nextFollowUp) - Number(!b.nextFollowUp) || byName;
+      return a.nextFollowUp.startsAt.localeCompare(b.nextFollowUp.startsAt) || byName;
+    }
+    return (b.lastActivityAt ?? "").localeCompare(a.lastActivityAt ?? "") || byName;
+  });
+}

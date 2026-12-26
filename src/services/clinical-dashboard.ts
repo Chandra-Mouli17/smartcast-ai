@@ -1,6 +1,7 @@
 import { clinicalFixtures } from "../data/mock/clinical-dashboard.ts";
 import { careRelationships } from "../data/mock/portal-accounts.ts";
 import { authorize, authorizeAlert } from "./portal-access.ts";
+import { createClinicalSampleReader, projectDirectory, projectPatient } from "./clinical-patients.ts";
 import type { DashboardData, DashboardMode, DashboardSnapshot } from "../types/clinical-dashboard.ts";
 import type { CareRelationship, PatientPermission, PortalSession } from "../types/portal-access.ts";
 
@@ -11,8 +12,8 @@ function localDay(date: Date) {
 }
 
 export function createClinicalDashboard(session: PortalSession | null, {
-  now = () => new Date(), delay = 350, relationships = careRelationships,
-}: { now?: () => Date; delay?: number; relationships?: readonly CareRelationship[] } = {}) {
+  now = () => new Date(), delay = 350, relationships = careRelationships, isCurrent = () => true,
+}: { now?: () => Date; delay?: number; relationships?: readonly CareRelationship[]; isCurrent?: () => boolean } = {}) {
   const anchor = now();
   const fixtures = clinicalFixtures(anchor);
   const read = new Set<string>();
@@ -21,12 +22,15 @@ export function createClinicalDashboard(session: PortalSession | null, {
   let snapshot: DashboardSnapshot = { status: "loading", mode: active };
   let timer: ReturnType<typeof setTimeout> | undefined;
   const denied: DashboardSnapshot = { status: "denied", mode: "sample" };
-  const canEnter = () => authorize(session, { permission: "doctor.enter" }, relationships, now().getTime()) === "allowed";
+  const canEnter = () => isCurrent() && authorize(session, { permission: "doctor.enter" }, relationships, now().getTime()) === "allowed";
+  const readLatest = createClinicalSampleReader();
+  const allows = (permission: PatientPermission, patientId: string, clock = now()) =>
+    authorize(session, { permission, patientId, surface: "clinical" }, relationships, clock.getTime()) === "allowed";
 
-  function project(): DashboardData {
+  function project(mode = active, target?: string): DashboardData {
     const clock = now();
     const allowed = (permission: PatientPermission, patientId: string) =>
-      active === "sample" && authorize(session, { permission, patientId, surface: "clinical" }, relationships, clock.getTime()) === "allowed";
+      mode === "sample" && (target === undefined || target === patientId) && allows(permission, patientId, clock);
     const patients = fixtures.patients.filter(row => allowed("patients.read", row.patientId))
       .sort((a, b) => (b.observedAt ?? "").localeCompare(a.observedAt ?? ""));
     const alerts = fixtures.alerts.filter(row => allowed("alerts.read", row.patientId)
@@ -64,6 +68,9 @@ export function createClinicalDashboard(session: PortalSession | null, {
 
   return {
     snapshot: () => canEnter() ? snapshot : denied,
+    directory: () => canEnter() && snapshot.status === "ready" ? projectDirectory(project(), allows) : [],
+    patientProfile: (patientId: string) => canEnter() && allows("patients.read", patientId)
+      ? projectPatient(patientId, project("sample", patientId), allows, readLatest) : null,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => { listeners.delete(listener); };

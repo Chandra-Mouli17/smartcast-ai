@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Activity, CalendarDays, CircleAlert, UsersRound } from "lucide-react";
 import { Button, Card, ErrorState, Select, Spinner, StatusBadge } from "@/components/ui/primitives";
+import { patientProfilePath } from "@/constants/clinical-routes";
+import { samplePatientReference } from "@/data/mock/accounts";
 import { connectivityLabels } from "@/services/clinical-dashboard";
 import type { DashboardAlert, DashboardData, DashboardMode } from "@/types/clinical-dashboard";
 import { clinicianName, useClinicalDashboard } from "./clinical-workspace";
@@ -14,9 +16,10 @@ function Timestamp({ value }: { value: string }) {
   return <time dateTime={value}>{dateTime.format(new Date(value))}</time>;
 }
 
-export function AlertPreview({ alert, patientName }: {
-  alert: DashboardAlert & { resolved: boolean }; patientName: string;
+export function AlertPreview({ alert, patientName, headingLevel = 3 }: {
+  alert: DashboardAlert & { resolved: boolean }; patientName: string; headingLevel?: 3 | 4;
 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h4";
   const critical = alert.severity === "critical" && !alert.resolved;
   return <div className="clinical-alert" data-critical={critical || undefined}>
     <div className="clinical-alert-label">
@@ -24,7 +27,7 @@ export function AlertPreview({ alert, patientName }: {
       <StatusBadge tone={critical ? "danger" : "neutral"}>{alert.severity[0]?.toUpperCase()}{alert.severity.slice(1)}</StatusBadge>
       {alert.resolved && <span>Resolved</span>}
     </div>
-    <h3 tabIndex={-1}>{alert.description}</h3>
+    <Heading tabIndex={-1}>{alert.description}</Heading>
     <p className="muted">{patientName} · <Timestamp value={alert.createdAt} /></p>
     <p>{alert.acknowledgment.status === "acknowledged" ? "Acknowledged" : "Not acknowledged"} ·
       {alert.review.status === "in-review" ? " In review" : alert.review.status === "reviewed" ? " Reviewed" : " Awaiting review"}</p>
@@ -60,13 +63,12 @@ function DashboardSections({ data }: { data: DashboardData }) {
       ))}</ul> : <p className="muted">No unresolved alerts in this view.</p>}
     </Card>
     <Card className="clinical-section" id="recent-patients">
-      <div className="clinical-section-heading"><h2>Recent patients</h2><Link href="/doctor/patients">Directory preview</Link></div>
+      <div className="clinical-section-heading"><h2>Recent patients</h2><Link href="/doctor/patients">Patient directory</Link></div>
       {data.patients.length ? <div className="clinical-table" role="region" aria-label="Recent patient overview" tabIndex={0}>
         <table>
           <thead><tr><th scope="col">Patient</th><th scope="col">Treatment</th><th scope="col">Device</th><th scope="col">Latest observation</th><th scope="col">Review</th></tr></thead>
           <tbody>{data.patients.map(patient => <tr key={patient.patientId}>
-            <th scope="row"><Link href={"/doctor/patient-view?patient=" + patient.patientId}
-              aria-label={patient.patientId === "DEMO-P001" ? "Open assigned sample" : `Open Patient View for ${patient.name}`}>{patient.name}</Link>
+            <th scope="row"><Link href={patientProfilePath(patient.patientId)} prefetch={false}>{patient.name}</Link>
               <span className="muted">{patient.patientId}</span></th>
             <td>{patient.cast ?? "Unavailable"}</td><td>{patient.device}</td>
             <td>{patient.observedAt ? <Timestamp value={patient.observedAt} /> : "Unavailable"}</td>
@@ -74,6 +76,10 @@ function DashboardSections({ data }: { data: DashboardData }) {
           </tr>)}</tbody>
         </table>
       </div> : <p className="muted">No assigned patients in this view.</p>}
+      {data.patients.some(patient => patient.patientId === samplePatientReference) &&
+        <div className="clinical-section-heading"><p className="muted">Patient View preview</p>
+          <Link href={"/doctor/patient-view?patient=" + samplePatientReference} prefetch={false}>Open assigned sample</Link>
+        </div>}
     </Card>
     <div className="clinical-columns">
       <Card className="clinical-section">

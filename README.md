@@ -89,7 +89,11 @@ Sign out from Profile or the doctor dashboard to try returning in the same tab. 
 
 ## Explore the clinical dashboard
 
-Sign in at [Doctor Portal](http://127.0.0.1:3000/doctor/sign-in) with the verified fictional fixture. [Clinical dashboard](http://127.0.0.1:3000/doctor/dashboard) shows assigned patients, device status, priority alerts, follow-ups and activity. The bell opens notification previews. Marking a preview read affects only the unread count for the current session. **Dashboard demo options** shows an empty dataset or recoverable error. Other clinical destinations show their planned availability.
+Sign in with the verified fictional doctor fixture. The clinical dashboard shows assigned patients, device status, priority alerts, follow-ups and activity. Recent patient names open clinical profiles. The bell opens notification previews. Marking a preview read affects only the unread count for the current session. [Doctor Portal](http://127.0.0.1:3000/doctor/sign-in), [Clinical dashboard](http://127.0.0.1:3000/doctor/dashboard)
+
+Search the patient directory by name or reference, filter by device, alerts or whether a cast is recorded, and sort the results. Read-only profiles show medical information, manually recorded vital signs, cast and treatment, follow-ups, available simulated telemetry and patient-specific unresolved alerts. The dashboard and directory demo options simulate loading, empty and retry states. Records, symptoms and the full clinical timeline are previews. [Patient directory](http://127.0.0.1:3000/doctor/patients)
+
+Run `npm run test:patient-directory` with Chrome against either local server. Set `PATIENT_DIRECTORY_SCREENSHOTS=1` to capture evidence in the ignored `artifacts/phase-08b/` directory. Profile routes use internal fictional patient IDs, and access enforcement runs in the browser for this demonstration. Real records require server authorization, relationship checks and database RLS.
 
 ## Architecture and boundaries
 

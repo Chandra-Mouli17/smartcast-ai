@@ -2,7 +2,7 @@ import type {
   EmergencyContact, HistoryDraft, HistoryEntry, HistoryKind, HistoryStatus, PatientMedicalProfile,
   PersonalDetails, VitalKind, VitalMeasurement, WalletIdentity,
 } from "../types/medical-profile.ts";
-import { sampleHistory, sampleTreatment, sampleVitals } from "../data/mock/medical-profile.ts";
+import { sampleHistory, sampleMedicalIdentity, sampleTreatment, sampleVitals } from "../data/mock/medical-profile.ts";
 import { samplePatientReference, samples } from "../data/mock/accounts.ts";
 
 export const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
@@ -91,12 +91,16 @@ function makeProfile(identity: WalletIdentity, populated: boolean): PatientMedic
   }
   return {
     reference: identity.reference, registeredPhone: identity.phone,
-    personal: { name: identity.name, birthDate: populated ? "1994-05-17" : "", gender: "", bloodGroup: populated ? "O+" : "" },
+    personal: { name: identity.name, gender: "", ...(populated ? sampleMedicalIdentity : { birthDate: "", bloodGroup: "" }) },
     emergency: populated ? { name: "Sam Sample", relationship: "Sibling", phone: "+910000000008" }
       : { name: "", relationship: "", phone: identity.emergencyPhone },
     history, vitals: populated ? sampleVitals.map(reading => ({ ...reading })) : [],
     treatment: populated ? { ...sampleTreatment } : null,
   };
+}
+
+export function medicalProfileFixture(identity: WalletIdentity) {
+  return makeProfile(identity, identity.reference === example.reference);
 }
 
 function shortText(value: string, limit: number) {
@@ -114,7 +118,7 @@ function positiveNumber(input: string, label: string) {
 }
 
 export function createMedicalProfileService(identity = example, now = () => new Date()): MedicalProfileService {
-  const sample = makeProfile(identity, identity.reference === example.reference);
+  const sample = medicalProfileFixture(identity);
   const missing = makeProfile(identity, false);
   let snapshot: WalletSnapshot = { status: "ready", scenario: "sample", profile: sample };
   let serial = 0;

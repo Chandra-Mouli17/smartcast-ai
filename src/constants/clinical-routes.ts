@@ -1,5 +1,5 @@
 export const clinicalSections = [
-  { key: "patients", title: "Patients", description: "The patient directory and clinical profiles arrive in Phase 08B." },
+  { key: "patients", title: "Patients", description: "Search assigned patients and open their read-only clinical profiles." },
   { key: "monitoring", title: "Monitoring", description: "Advanced clinical monitoring will arrive in a later phase." },
   { key: "alerts", title: "Alerts", description: "Full alert management arrives in Phase 08G. Use the bell for notification previews." },
   { key: "appointments", title: "Appointments", description: "Appointment management will arrive in a later phase. The dashboard shows a read-only preview." },
@@ -10,3 +10,11 @@ export const clinicalSections = [
 export const clinicalRoutes = clinicalSections.map(section => ({
   href: `/doctor/${section.key}` as const, title: section.title, group: "doctor" as const, description: section.description,
 }));
+
+export function patientProfilePath(patientId: string) {
+  return `/doctor/patients/${encodeURIComponent(patientId)}`;
+}
+
+export function isClinicalPatientPath(path: string) {
+  return /^\/doctor\/patients\/[^/]+$/.test(path);
+}

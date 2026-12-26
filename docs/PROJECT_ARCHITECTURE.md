@@ -1,5 +1,9 @@
 # Project architecture
 
+## Clinical patient routes
+
+The Doctor Portal route group includes `/doctor/patients` and `/doctor/patients/[patientId]`. Route modules pass control to the client clinical workspace, where the fictional session lives. Directory filtering and patient-specific projections live in the clinical patient service. The workspace reuses authorized dashboard sources, Smart Wallet baseline medical fixtures and the fixed telemetry provider. Shared UI primitives and the Doctor Portal shell provide the responsive layout, theme and keyboard interaction. [Doctor Portal architecture](DOCTOR_PORTAL_ARCHITECTURE.md), [Security architecture](SECURITY_ARCHITECTURE.md)
+
 ## Request and data flow
 
 `App Router page → sensor-service factory → SensorService interface → simulated adapter → deterministic fixtures`

@@ -9,6 +9,7 @@ import { ThemeMenu } from "@/components/layout/theme-menu";
 import { Button, Card, StatusBadge } from "@/components/ui/primitives";
 import { ClinicalWorkspace } from "./clinical-workspace";
 import { routes } from "@/constants/routes";
+import { isClinicalPatientPath } from "@/constants/clinical-routes";
 import { careRelationships, demoPatient } from "@/data/mock/portal-accounts";
 import { SessionControls, useDemo } from "@/features/auth/session";
 import { authorize } from "@/services/portal-access";
@@ -56,7 +57,8 @@ export function PatientAccessMessage({ expired }: { expired: boolean }) {
 
 export function DoctorLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const title = routes.find(route => route.href === path)?.title ?? "Doctor dashboard";
+  const title = isClinicalPatientPath(path) ? "Clinical patient profile"
+    : routes.find(route => route.href === path)?.title ?? "Doctor dashboard";
   const { access, sessionExpired } = useDemo();
   const decision = authorize(access, { permission: "doctor.enter" });
   const actor = access?.actor;

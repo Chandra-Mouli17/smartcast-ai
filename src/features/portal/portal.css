@@ -25,6 +25,7 @@
 .clinical-shell {
   display: grid;
   grid-template-columns: 13.5rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   grid-template-areas: "header header" "nav main";
   min-height: 100vh;
   overflow-wrap: anywhere;
@@ -93,7 +94,7 @@
 .clinical-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: .65rem; margin-top: 2rem; }
 .clinical-footer p { flex-basis: 100%; }
 @media (max-width: 63.999rem) {
-  .clinical-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "nav" "main"; }
+  .clinical-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "header" "nav" "main"; }
   .clinical-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--border); padding: .45rem .85rem; }
   .clinical-sidebar nav { display: flex; flex-wrap: wrap; }
   .clinical-sidebar :is(a,button) { padding-inline: .5rem; }

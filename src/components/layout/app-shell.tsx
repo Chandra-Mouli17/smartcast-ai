@@ -13,6 +13,7 @@ import {
   Info, ChevronDown, SunMoon,
 } from "lucide-react";
 import { patientRoutes, routes } from "@/constants/routes";
+import { isClinicalPatientPath } from "@/constants/clinical-routes";
 import { IconButton } from "@/components/ui/primitives";
 import { ThemeSelector } from "@/components/ui/theme-selector";
 
@@ -47,7 +48,7 @@ export function AppShell({children}: {children: ReactNode}) {
 
   const route = routes.find(item => item.href === path);
   if (route?.group === "public") return <AuthFrame>{children}</AuthFrame>;
-  if (route?.group === "doctor") return children;
+  if (route?.group === "doctor" || isClinicalPatientPath(path)) return children;
   const patient = route?.group === "patient" || route?.group === "shared" || route?.group === "wallet";
   if (patient && (sessionExpired || (access && (access.actor.role !== "patient" || access.actor.status !== "active")))) {
     return <PatientAccessMessage expired={sessionExpired} />;

@@ -1,5 +1,36 @@
 # Development progress
 
+## Phase 08B — Patient Directory and Clinical Profiles
+
+`/doctor/patients` now lists authorized patients with case-insensitive name and reference search, device and unresolved alert filters, a cast-record filter, and sorting by name, recent activity or upcoming follow-up. Result counts use the authorized dataset. The clinical layout shows a table or compact labelled cards according to available width. Directory and dashboard demo controls share the simulated workspace state and retry restores the last working scenario.
+
+Recent patient links on the dashboard open `/doctor/patients/[patientId]`. The profile contains read-only identity, medical history, emergency contact, manually recorded vital signs, cast and treatment information, follow-ups, recent activity, a fixed sensor summary and patient-specific unresolved alerts. The assigned-sample Patient View is still available from the dashboard. The existing fixtures contain no treatment status or treatment instructions. Profiles display those fields as missing. Patients without an available sample show connectivity and missing readings.
+
+The workspace verifies the current demo session and checks the care relationship and resource permissions before returning clinical data. Unknown and inaccessible profile routes show the same denial. Direct requests without a demo session return the generic sign-in gate. Clinical metadata stays in memory. Profile navigation uses the internal fictional patient ID in the same-origin URL. Real-record access requires server authorization, resource ownership checks, database RLS and an audit trail.
+
+Records and symptoms, full clinical timeline, treatment editing and alert workflows remain future phases. The telemetry and clinical information are fictional. Physical hardware and physical phones and tablets, browser engines other than Chrome's Chromium, assistive technology, accessibility conformance, medical accuracy and clinical safety remain unverified.
+
+### Verification
+
+Tests ran on Windows with Node 24.14.0, npm 11.9.0 and Chrome 159.0.8154.113. Browser checks used local development and production builds. The design system gallery and its suite run in development.
+
+| Check | Development | Production |
+| --- | --- | --- |
+| Smoke routes and custom 404 | 38/38 | 38/38 |
+| Patient directory and clinical profiles | 14/14 directory and 14/14 profile layouts, plus workflow and privacy checks | 14/14 directory and 14/14 profile layouts, plus workflow and privacy checks |
+| Doctor Dashboard and notification panel | 14/14 each | 14/14 each |
+| Portal security | 84/84 layouts and authorization workflows | 84/84 layouts and authorization workflows |
+| Design system | 112/112 layouts and interaction checks | Development-only gallery |
+| Landing, authentication, device, monitoring, Wallet, medical records and symptom diary | All suites passed | All suites passed |
+
+`npm run verify` passed TypeScript, ESLint with zero warnings, 73 unit tests including six Phase 08B tests, and the Next.js production build with 34 static pages generated. The dynamic profile remained a request-time route.
+
+The dedicated suite checked 360, 390, 430, 768, 1280, 1366 and 1920px in Light and Dark, and 200% text at 360px and 1366px. It also checked System theme, keyboard focus, mobile navigation clearance, direct URL denial, session expiry and switching, and clinical data exclusions from storage and request payloads. The production run caught a legacy Patient View prefetch, which was disabled. The rerun passed without browser warnings or errors.
+
+Visually reviewed 18 production screenshots in the Git-ignored `artifacts/phase-08b/` directory. They cover desktop, mobile and tablet, filtered results and no matches, the clinical profile and its sections, empty data, error and retry, and unauthorized access.
+
+Next phase: Phase 08C — Advanced Sensor Analytics.
+
 ## Phase 08A — Doctor Portal Foundation and Clinical Dashboard
 
 The Doctor Portal now provides an independent responsive clinical
@@ -334,10 +365,10 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 07B | Medical records and document management | Complete, simulated only |
 | 07C | Symptom diary and Wallet integration | Complete, simulated only |
 | 07D | Security architecture and portal separation | Simulated foundation |
-| 08 | Doctor portal | Placeholder only |
+| 08 | Doctor portal | 08A dashboard and 08B patient directory and profiles complete in simulation |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 07D |
+| 11 | Testing and optimisation | Regression checks through Phase 08B |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -348,4 +379,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Await Phase 07D review before starting Phase 08A.
+- Phase 08C awaits authorization before implementation begins.

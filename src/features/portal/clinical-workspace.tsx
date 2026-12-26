@@ -7,7 +7,7 @@ import { Activity, Bell, CalendarDays, ClipboardList, LayoutDashboard, Settings,
 import { Brand } from "@/components/layout/brand";
 import { ThemeMenu } from "@/components/layout/theme-menu";
 import { Button, IconButton, StatusBadge } from "@/components/ui/primitives";
-import { clinicalRoutes } from "@/constants/clinical-routes";
+import { clinicalRoutes, isClinicalPatientPath } from "@/constants/clinical-routes";
 import { samples } from "@/data/mock/accounts";
 import { useDemo } from "@/features/auth/session";
 import { createClinicalDashboard } from "@/services/clinical-dashboard";
@@ -59,9 +59,9 @@ const icons = [UsersRound, Activity, Bell, CalendarDays, ClipboardList, Settings
 export function ClinicalWorkspace({ access, title, path, children }: {
   access: PortalSession; title: string; path: string; children: ReactNode;
 }) {
-  const { service: auth, setSession, reset } = useDemo();
+  const { service: auth, session, setSession, reset } = useDemo();
   const router = useRouter();
-  const [service] = useState(() => createClinicalDashboard(access));
+  const [service] = useState(() => createClinicalDashboard(access, { isCurrent: () => auth.resolveSession(session) === access }));
   useEffect(() => { service.open("sample"); return service.dispose; }, [service]);
 
   return <Context.Provider value={service}>
@@ -92,7 +92,8 @@ export function ClinicalWorkspace({ access, title, path, children }: {
           </Link>
           {clinicalRoutes.map(({ href, title: label }, index) => {
             const Icon = icons[index] ?? Settings;
-            return <Link key={href} href={href} aria-current={path === href ? "page" : undefined} data-secondary={index >= 5 || undefined}>
+            const current = path === href ? "page" : href === "/doctor/patients" && isClinicalPatientPath(path) ? "location" : undefined;
+            return <Link key={href} href={href} aria-current={current} data-secondary={index >= 5 || undefined}>
               <Icon aria-hidden="true" />{label}
             </Link>;
           })}

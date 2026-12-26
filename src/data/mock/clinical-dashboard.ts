@@ -1,22 +1,42 @@
-import { sampleDoctors } from "./portal-accounts.ts";
+import { demoPatient, sampleDoctors } from "./portal-accounts.ts";
+import { samplePatientReference } from "./accounts.ts";
+import { sampleTreatment } from "./medical-profile.ts";
 import type { ClinicalActivity, DashboardAlert, FollowUp, PatientPreview } from "../../types/clinical-dashboard.ts";
+
+const clinicalTreatments = {
+  [samplePatientReference]: sampleTreatment,
+  "DEMO-P104": { castType: "Below-knee cast", deviceId: "fixture-DEMO-P104" },
+  "DEMO-P105": { castType: "Forearm splint", deviceId: "fixture-DEMO-P105" },
+} as const;
+
+export function clinicalTreatment(patientId: string) {
+  return Object.hasOwn(clinicalTreatments, patientId) ? clinicalTreatments[patientId as keyof typeof clinicalTreatments] : null;
+}
+
+const patientRows = [
+  { patientId: samplePatientReference, device: "Connected", minutes: -15, review: "Review pending" },
+  { patientId: "DEMO-P104", device: "Offline", minutes: -90, review: "Review pending" },
+  { patientId: "DEMO-P105", device: "Unknown", minutes: null, review: "Reviewed" },
+  { patientId: "DEMO-P106", device: "No device assigned", minutes: null, review: "Reviewed" },
+  { patientId: "DEMO-P101", device: "Connected", minutes: -5, review: "Review pending" },
+  { patientId: "DEMO-P103", device: "Connected", minutes: -6, review: "Review pending" },
+] as const;
 
 export function clinicalFixtures(now: Date) {
   const at = (offset: number) => new Date(now.getTime() + offset * 60_000).toISOString();
   const tomorrow = new Date(now);
   tomorrow.setDate(tomorrow.getDate() + 1);
   tomorrow.setHours(10, 30, 0, 0);
-  const patients: PatientPreview[] = [
-    { patientId: "DEMO-P001", name: "Ari Sample", cast: "Short arm cast", device: "Connected", observedAt: at(-15), review: "Review pending" },
-    { patientId: "DEMO-P104", name: "Dev Sample", cast: "Below-knee cast", device: "Offline", observedAt: at(-90), review: "Review pending" },
-    { patientId: "DEMO-P105", name: "Uma Sample", cast: "Forearm splint", device: "Unknown", observedAt: null, review: "Reviewed" },
-    { patientId: "DEMO-P106", name: "Noor Sample", cast: null, device: "No device assigned", observedAt: null, review: "Reviewed" },
-    { patientId: "DEMO-P101", name: "Ren Sample", cast: null, device: "Connected", observedAt: at(-5), review: "Review pending" },
-    { patientId: "DEMO-P103", name: "Lee Sample", cast: null, device: "Connected", observedAt: at(-6), review: "Review pending" },
-  ];
+  const patients: PatientPreview[] = patientRows.flatMap(({ patientId, device, minutes, review }) => {
+    const identity = demoPatient(patientId);
+    return identity ? [{ patientId, name: identity.name, device,
+      cast: clinicalTreatment(patientId)?.castType ?? null,
+      observedAt: minutes === null ? null : at(minutes), review }] : [];
+  });
   const actorId = sampleDoctors[0].id;
   const alert = (id: string, patientId: string, description: string, severity: DashboardAlert["severity"], offset: number): DashboardAlert => ({
-    id, patientId, description, severity, deviceId: "fixture-" + patientId, source: "clinician",
+    id, patientId, description, severity, deviceId: clinicalTreatment(patientId)?.deviceId ?? "fixture-" + patientId,
+    source: severity === "technical" ? "device-service" : "clinician",
     createdAt: at(offset), observations: [], recipients: [{ accountId: actorId, audience: "doctor", delivery: [] }],
     acknowledgment: { status: "unacknowledged" }, review: { status: "pending" }, escalations: [], resolutions: [],
   });

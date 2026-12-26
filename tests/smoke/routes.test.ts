@@ -61,3 +61,13 @@ test("unknown route returns HTTP 404 and the custom not-found page", async () =>
   assert.equal(response.status, 404);
   assert.match(await response.text(), /Page not found/);
 });
+
+for (const id of ["DEMO-P001", "DEMO-P101", "unknown"]) {
+  test(`GET /doctor/patients/${id} returns the generic clinical gate`, async () => {
+    const response = await fetch(new URL(`/doctor/patients/${id}`, origin), { signal: AbortSignal.timeout(60000) });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /Doctor sign-in required/);
+    assert.doesNotMatch(html, /Ari Sample|Ren Sample|Distal radius fracture|Adhesive tape/);
+  });
+}
