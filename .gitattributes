@@ -1,0 +1,4 @@
+# Keep bundled document samples byte-for-byte across checkouts.
+/public/wallet-samples/*.pdf binary
+/public/wallet-samples/*.jpg binary
+/public/wallet-samples/*.png binary

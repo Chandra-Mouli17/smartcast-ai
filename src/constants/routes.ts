@@ -13,6 +13,7 @@ export const routes = [
   { href: "/patient/wallet/medical-history", title: "Medical history", group: "wallet", description: "Review and update patient-reported history." },
   { href: "/patient/wallet/vital-signs", title: "Vital signs", group: "wallet", description: "View and enter fictional vital signs." },
   { href: "/patient/wallet/treatment", title: "Cast & Treatment", group: "wallet", description: "Review the cast, care team and follow-up." },
+  { href: "/patient/wallet/medical-records", title: "Medical records", group: "wallet", description: "Browse and manage fictional medical documents." },
   { href: "/patient/profile", title: "Profile", group: "patient", description: "Manage account, language and appearance preferences." },
   { href: "/doctor/dashboard", title: "Doctor dashboard", group: "doctor", description: "Assigned patients will appear here after secure clinician sign-in and assignment." },
   { href: "/notifications", title: "Notifications", group: "shared", description: "Preview a recent simulated device update." },

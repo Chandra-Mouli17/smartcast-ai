@@ -26,4 +26,18 @@ Patients may edit personal details and emergency contacts, report history, and a
 
 A future backend adapter must enforce authenticated identities, patient-to-clinician relationships, consent where applicable, database RLS, audit trails and validation on the server. Keep account changes in secured account management. Store measurements and treatment events with author, source and timestamps. Evaluate data retention, consent and handling of sensitive records before accepting real information.
 
-Phase 07B covers medical records and documents, including upload, prescriptions and appropriate access and sharing. Phase 07C covers symptom diary, treatment timeline and integration.
+## Phase 07B medical records
+
+`MedicalDocument` holds the document date, added timestamp, category, optional provider and notes, source and optional typed attachment. The list sorts by document date descending and then by added time. Search is case-insensitive across title, category and provider. Detail selection and filters stay inside the Medical Records screen.
+
+`MedicalRecordService` owns a client-side snapshot per demo session and uses deterministic example documents. The default sample account and public preview show five fictional fixtures. Other signed-in identities start with an empty list. The empty-list demo has independent temporary records. The default and empty datasets survive client navigation and clear when the session adapter is replaced on sign-in, sign-out, reset or reload. Clinician-issued fixtures are read-only at both the interface and service layers.
+
+The add form chooses a file from a fixed catalog. It validates format and a decimal 10 MB limit, simulates progress with cancellable timers and adds metadata only after success. It does not open a local file picker. A one-time failure can be armed from **Records demo options** and retried with the form values intact. The PDF preview is a static render of the bundled PDF. The image previews and download files are served directly by the local app, without a metadata query or upload endpoint. Explicit sample downloads may remain on the user's device. Git treats the PDF, JPG and PNG samples as binary.
+
+### Future secure document handling
+
+Use private object storage with access controlled by the server. Authorise list, preview, upload, update, download, share and removal separately against the authenticated identity, patient ownership, clinician relationship and patient consent. Enforce tenant separation and database RLS. Issue scoped, short-lived transfer URLs only after authorisation, with retention and revocation rules.
+
+Check both format signatures and MIME type on the server, enforce size and quota limits, sanitise metadata, use generated object keys, and quarantine uploads until validation and malware scanning finish. Serve previews from controlled origins with safe response headers. Keep original files and revisions separate from user edits. Audit access, transfers, changes and sharing with actor, patient relationship, timestamp and outcome. Keep sensitive values out of URLs, analytics and logs.
+
+Phase 07C covers symptom diary, treatment timeline and integration.

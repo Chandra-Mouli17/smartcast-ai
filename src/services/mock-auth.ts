@@ -1,4 +1,4 @@
-import { samples } from "../data/mock/accounts.ts";
+import { samplePatientReference, samples } from "../data/mock/accounts.ts";
 import { DEMO_DEVICE_ID } from "../data/mock/telemetry.ts";
 import { validateDoctor, validatePatient, validatePin } from "../lib/auth.ts";
 import type { AuthService, Challenge, Purpose } from "../types/auth.ts";
@@ -10,7 +10,7 @@ type Pending = Request & Challenge & { demoCode: string };
 export function createMockAuth(now = Date.now): AuthService {
   const phone = "+91" + samples.patient;
   const patients = new Map([[phone, { pin: samples.pin, paired: true,
-    identity: { phone, name: samples.profile.name, emergencyPhone: "", reference: "DEMO-P001" },
+    identity: { phone, name: samples.profile.name, emergencyPhone: "", reference: samplePatientReference },
   }]]);
   let patientSerial = 1;
   const doctors = new Set(["+91" + samples.doctor]);

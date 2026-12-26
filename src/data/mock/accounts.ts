@@ -1,4 +1,5 @@
 // Public test fixtures. Never populate these with personal data.
+export const samplePatientReference = "DEMO-P001";
 export const samples = {
   patient: "0000000001",
   doctor: "0000000002",

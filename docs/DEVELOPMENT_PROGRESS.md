@@ -1,5 +1,31 @@
 # Development progress
 
+## Phase 07B — Medical Records and Document Management
+
+Smart Wallet links to [Medical records](http://127.0.0.1:3000/patient/wallet/medical-records). The list has five fictional defaults, five categories, case-insensitive search and newest-first sorting. Patient-added records support metadata editing and confirmed removal. The add workflow uses fixed bundled samples with simulated progress, cancellation and retry. Clinician-issued examples are read-only. The original master handover is preserved.
+
+The restored PDF had Windows line-ending conversion that shifted its cross-reference table. The original bytes were recovered and a strict parse verified the cross-reference table without repair. The rendered page matches the bundled preview, the JPG and PNG decode successfully, and the staged asset hashes match the working files. Binary attributes now protect the samples from Git line-ending conversion.
+
+The first production browser run reported unused device CSS preloads on the Wallet flow. Device links inside Wallet now fetch their route styles on navigation. The browser assertions continue to fail on console warnings and errors.
+
+### Verification on 26 December 2026
+
+| Check | Result |
+| --- | --- |
+| Strict TypeScript, ESLint, unit tests and build | Passed, zero lint warnings, 41/41 unit tests including 12 medical-record tests, 23/23 pages generated |
+| Route smoke tests | 24/24 per build |
+| Design-system browser regression | 112/112 development layouts |
+| Landing, authentication and device browser regressions | 10/10, 100/100 and 28/28 layouts per build |
+| Monitoring browser regression | 14/14 layouts and 16/16 chart choices per build |
+| Phase 07A Wallet regression | 70/70 layouts per build |
+| Medical Records browser suite | 56/56 layouts per build across Wallet overview, records list, detail and add form. Search, all five filters, previews, downloads, upload progress, cancellation, retry, edit, removal confirmation, default protections and session lifecycle passed. |
+
+Chrome tested 360, 390, 430, 768, 1280, 1366 and 1920 pixels in Light and Dark. Checks included 200% text enlargement, focus restoration, dialog keyboard behaviour, touch target heights, mobile bottom navigation clearance, visible focus and persisted System theme. Final Medical Records runs reported no browser errors or warnings. Downloads matched the bundled assets byte for byte. Storage checks during and after an active demo found only allowed appearance or language preferences. HTTP requests stayed on the local origin, used GET and contained no entered document metadata.
+
+Sixteen production screenshots are stored in `artifacts/phase-07b/` outside Git. Physical devices, other browser engines, assistive technology and full accessibility conformance remain unverified.
+
+See [Smart Wallet architecture](SMART_WALLET_ARCHITECTURE.md#phase-07b-medical-records) for the session model, sample-file limits and future authenticated storage requirements.
+
 ## Phase 07A — Patient Medical Profile and Smart Wallet Foundation
 
 Smart Wallet has four detail screens for patient information, history, manually recorded vital signs, and cast treatment. The fictional patient can edit personal and emergency contact details, update patient-reported history and enter measurements. Clinician-recorded data is read-only. Profile data lives in a separate in-memory service and its temporary changes clear on session reset, sign-out or reload. The [Smart Wallet architecture](SMART_WALLET_ARCHITECTURE.md) covers roles, privacy and the backend boundary.
@@ -176,12 +202,12 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 05 | Patient dashboard and battery monitoring | Complete, simulated only |
 | 06 | Real-time sensor monitoring | Complete, simulated only |
 | 07A | Patient medical profile and Smart Wallet foundation | Complete, simulated only |
-| 07B | Medical records and document management | Pending review |
+| 07B | Medical records and document management | Complete, simulated only |
 | 07C | Symptom diary, treatment timeline and integration | Pending review |
 | 08 | Doctor portal | Placeholder only |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 06 |
+| 11 | Testing and optimisation | Regression checks through Phase 07B |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -192,4 +218,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Await Phase 07A review before starting Phase 07B, Phase 07C or Phase 08.
+- Await Phase 07B review before starting Phase 07C or Phase 08.

@@ -3,7 +3,7 @@ import type {
   PersonalDetails, VitalKind, VitalMeasurement, WalletIdentity,
 } from "../types/medical-profile.ts";
 import { sampleHistory, sampleTreatment, sampleVitals } from "../data/mock/medical-profile.ts";
-import { samples } from "../data/mock/accounts.ts";
+import { samplePatientReference, samples } from "../data/mock/accounts.ts";
 
 export const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 export const historyLabels: Record<HistoryKind, string> = {
@@ -77,7 +77,7 @@ export function calculateBmi(profile: PatientMedicalProfile, today: Date) {
 }
 
 const example: WalletIdentity = {
-  reference: "DEMO-P001", name: samples.profile.name, phone: "+91" + samples.patient, emergencyPhone: "",
+  reference: samplePatientReference, name: samples.profile.name, phone: "+91" + samples.patient, emergencyPhone: "",
 };
 
 function makeProfile(identity: WalletIdentity, populated: boolean): PatientMedicalProfile {

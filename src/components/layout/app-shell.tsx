@@ -16,8 +16,8 @@ import { ThemeSelector } from "@/components/ui/theme-selector";
 
 const icons = { Home: House, Monitoring: Activity, Battery: BatteryMedium, "Smart Wallet": Wallet, Profile: UserRound };
 
-export function PageHeader({ title, patient, collapsed, toggle }: {
-  title: string; patient: boolean; collapsed: boolean; toggle: () => void;
+export function PageHeader({ title, patient, collapsed, toggle, wallet }: {
+  title: string; patient: boolean; collapsed: boolean; toggle: () => void; wallet: boolean;
 }) {
   return <header className="topbar">
     <div className="bar-inner">
@@ -28,7 +28,7 @@ export function PageHeader({ title, patient, collapsed, toggle }: {
       <h1>{title}</h1>
       <div className="bar-tools">
         <span className="demo-label">Demo mode</span>
-        {patient && <Link className="icon-button bell" aria-label="Notifications" href="/notifications">
+        {patient && <Link className="icon-button bell" aria-label="Notifications" href="/notifications" prefetch={wallet ? false : null}>
           <Bell aria-hidden="true" />
         </Link>}
         {!patient && <Link className="icon-button" aria-label="Patient preview" href="/patient/dashboard"><House aria-hidden="true" /></Link>}
@@ -45,6 +45,7 @@ export function AppShell({children}: {children: ReactNode}) {
   const route = routes.find(item => item.href === path);
   if (route?.group === "public") return <AuthFrame>{children}</AuthFrame>;
   const patient = route?.group === "patient" || route?.group === "shared" || route?.group === "wallet";
+  const wallet = path === "/patient/wallet" || route?.group === "wallet";
   const title = route?.title ??
     (path === "/design-system" && process.env.NODE_ENV === "development" ? "Design system" : "Page not found");
   return <div className={patient ? "shell" + (collapsed ? " collapsed" : "") : "standalone"}>
@@ -55,7 +56,8 @@ export function AppShell({children}: {children: ReactNode}) {
         {patientRoutes.map(item => {
           const Icon = icons[item.title];
           const active = item.href === path || (item.href === "/patient/wallet" && route?.group === "wallet");
-          return <Link key={item.href} href={item.href} prefetch={item.href === "/patient/wallet" ? false : null}
+          const devicePage = item.href === "/patient/dashboard" || item.href === "/patient/monitoring" || item.href === "/patient/battery";
+          return <Link key={item.href} href={item.href} prefetch={item.href === "/patient/wallet" || (wallet && devicePage) ? false : null}
             aria-current={item.href === path ? "page" : active ? "location" : undefined}
             title={item.title}><Icon aria-hidden="true" /><span>{item.title}</span></Link>;
         })}
@@ -66,7 +68,7 @@ export function AppShell({children}: {children: ReactNode}) {
       </div>
     </aside>}
     <div className="workspace">
-      <PageHeader title={title} patient={patient} collapsed={collapsed} toggle={() => setCollapsed(!collapsed)} />
+      <PageHeader title={title} patient={patient} wallet={wallet} collapsed={collapsed} toggle={() => setCollapsed(!collapsed)} />
       <main id="main-content" tabIndex={-1}>
         {children}
         {!patient && <div className="standalone-theme"><ThemeSelector /></div>}

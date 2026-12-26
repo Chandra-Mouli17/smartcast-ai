@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Activity, ArrowLeft, ChevronRight, ClipboardList, HeartPulse } from "lucide-react";
+import { Activity, ArrowLeft, ChevronRight, ClipboardList, FolderOpen, HeartPulse } from "lucide-react";
 import { Button, Card, ErrorState, Select, Spinner } from "@/components/ui/primitives";
 import { useDemo } from "@/features/auth/session";
 import { calculateAge, type WalletScenario } from "@/services/medical-profile";
@@ -22,6 +22,7 @@ function Overview({ profile, today }: { profile: PatientMedicalProfile; today: D
     { path: "medical-history", title: "Medical history", subtitle: "Conditions, allergies, medications and past care", icon: ClipboardList },
     { path: "vital-signs", title: "Vital signs", subtitle: "View or add recorded measurements", icon: HeartPulse },
     { path: "treatment", title: "Cast & Treatment", subtitle: "Injury, cast and follow-up details", icon: Activity },
+    { path: "medical-records", title: "Medical records", subtitle: "Prescriptions, X-rays and reports", icon: FolderOpen },
   ];
   return <>
     <Card className="wallet-identity wallet-section">
@@ -32,7 +33,7 @@ function Overview({ profile, today }: { profile: PatientMedicalProfile; today: D
       <Link className="btn outline" href={walletPath + "/patient-details"}>View patient details</Link>
     </Card>
     <nav aria-label="Smart Wallet sections" className="wallet-links">
-      {sections.map(({ path, title, subtitle, icon: Icon }) => <Link className="wallet-row card" key={path} href={walletPath + "/" + path}>
+      {sections.map(({ path, title, subtitle, icon: Icon }) => <Link className="wallet-row card" key={path} href={walletPath + "/" + path} prefetch={path === "medical-records" ? false : null}>
         <span className="wallet-icon"><Icon aria-hidden="true" /></span>
         <span><strong>{title}</strong><span className="muted">{subtitle}</span></span>
         <ChevronRight aria-hidden="true" />

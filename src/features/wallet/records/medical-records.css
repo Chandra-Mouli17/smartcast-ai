@@ -1,0 +1,70 @@
+.record-toolbar {
+  display: grid;
+  gap: .75rem;
+  align-items: end;
+  min-width: 0;
+}
+
+.record-toolbar > *,
+.record-form-fields { min-width: 0; }
+
+.record-panel { padding: 0; }
+.record-count { padding: .875rem 1rem; font-size: .875rem; }
+
+.record-list li { border-top: 1px solid var(--border); }
+
+.record-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .75rem;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: .85rem 1rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.record-row:hover { background: var(--soft); }
+.record-row:focus-visible { outline-offset: -3px; }
+.record-list li:last-child .record-row { border-radius: 0 0 var(--radius-panel) var(--radius-panel); }
+
+.record-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .75rem;
+  font-size: .875rem;
+}
+
+.record-empty,
+.record-form-fields,
+.record-dialog {
+  display: grid;
+  gap: .8rem;
+}
+
+.record-empty { padding: 1rem; border-top: 1px solid var(--border); }
+.record-empty h3 { font-weight: 650; }
+
+.record-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.record-dialog:not([open]) { display: none; }
+.record-dialog { max-inline-size: min(30rem, calc(100vw - 2rem)); overflow-wrap: anywhere; }
+.record-dialog h2 { font-size: 1.2rem; font-weight: 680; }
+
+@media (min-width: 48rem) {
+  .record-toolbar { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; }
+}
+
+@container (width < 20rem) {
+  .record-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .record-row { padding-inline: .6rem; gap: .45rem; }
+  .record-labels { display: grid; gap: .15rem; }
+  .record-row .wallet-icon { width: 1.65rem; height: 1.65rem; }
+}

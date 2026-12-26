@@ -33,7 +33,7 @@ npm run test:smoke
 
 For another local port, set `$env:SMOKE_BASE_URL='http://127.0.0.1:3001'`. Smoke tests only allow loopback targets. To preview a production build, stop the dev server and run `npm start` after `npm run build`.
 
-With Chrome installed, run `npm run test:browser` against the development server for the design system. Run `npm run test:landing` for the public page, `npm run test:auth` for onboarding, `npm run test:device` for the dashboard and `npm run test:monitoring` for live simulation and charts. These four also work against a local production build. All use Playwright Core. Run `npm run test:wallet` against either build for medical profile interactions and privacy. Set `WALLET_SCREENSHOTS=1` against the production build to capture the Wallet screens. Screenshot directories under `artifacts/` stay outside Git.
+With Chrome installed, run `npm run test:browser` against the development server for the design system. Run `npm run test:landing` for the public page, `npm run test:auth` for onboarding, `npm run test:device` for the dashboard and `npm run test:monitoring` for live simulation and charts. These four also work against a local production build. All use Playwright Core. Run `npm run test:wallet` against either build for medical profile interactions and privacy. Set `WALLET_SCREENSHOTS=1` against the production build to capture the Wallet screens. Run `npm run test:medical-records` against either build for document workflows, file downloads and privacy. Set `WALLET_SCREENSHOTS=1` against the production build to capture Phase 07B evidence. Screenshot directories under `artifacts/` stay outside Git.
 
 ## Routes
 
@@ -41,7 +41,7 @@ With Chrome installed, run `npm run test:browser` against the development server
 | --- | --- |
 | Public | `/`, `/login`, `/register`, `/verify-otp`, `/setup-pin`, `/onboarding` |
 | Patient demonstrations | `/patient/dashboard`, `/patient/monitoring`, `/patient/battery`, `/patient/wallet`, `/patient/profile` |
-| Smart Wallet details | `/patient/wallet/patient-details`, `/patient/wallet/medical-history`, `/patient/wallet/vital-signs`, `/patient/wallet/treatment` |
+| Smart Wallet details | `/patient/wallet/patient-details`, `/patient/wallet/medical-history`, `/patient/wallet/vital-signs`, `/patient/wallet/treatment`, `/patient/wallet/medical-records` |
 | Doctor demonstration | `/doctor/dashboard` |
 | Shared | `/notifications`, `/settings` |
 | Development only | `/design-system` |
@@ -66,7 +66,9 @@ For repeatable checks, open [fixed Monitoring](http://127.0.0.1:3000/patient/mon
 
 [Open Smart Wallet](http://127.0.0.1:3000/patient/wallet) to view the fictional patient details, medical history, vital signs and cast treatment. Open **Wallet demo options** for missing information or a simulated failure and retry. Patient-entered data stays in memory until the demo resets, the account changes or signs out, or the page reloads. The vital signs use their own manual-entry service.
 
-See [Smart Wallet architecture](docs/SMART_WALLET_ARCHITECTURE.md) for the date, source and permission model.
+[Open Medical records](http://127.0.0.1:3000/patient/wallet/medical-records) to search, filter and preview fictional documents. **Add Document** accepts only the bundled PDF, JPG and PNG samples. The records view includes demo options for an empty list, a simulated service failure and a one-time upload failure. Clinician-issued examples are read-only. Downloading a sample explicitly saves a fictional file to your device.
+
+See [Smart Wallet architecture](docs/SMART_WALLET_ARCHITECTURE.md) for the date, source, document and permission models.
 
 ## Try the sign-in demo
 
