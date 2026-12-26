@@ -29,6 +29,7 @@
     "test:doctor-analytics": "node tests/browser/doctor-analytics.mjs",
     "test:clinical-review": "node tests/browser/clinical-review.mjs",
     "test:clinical-treatment": "node tests/browser/clinical-treatment.mjs",
+    "test:clinical-timeline": "node tests/browser/clinical-timeline-patient-view.mjs",
     "verify": "npm run type-check && npm run lint && npm test && npm run build"
   },
   "dependencies": {

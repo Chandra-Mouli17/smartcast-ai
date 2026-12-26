@@ -4,10 +4,18 @@ import { freshnessLabels, sampleTime } from "@/services/device";
 import { alertCategories } from "@/services/clinical-patients";
 import type { Connectivity } from "@/types/clinical-dashboard";
 import type { AlertSeverity } from "@/types/clinical-alert";
-import type { TelemetryFreshness } from "@/types/telemetry";
+import type { TelemetryFreshness, Vector3 } from "@/types/telemetry";
 
 export const missing = "Not recorded";
 export const categoryName = (category: AlertSeverity) => category.charAt(0).toUpperCase() + category.slice(1);
+
+export function measurement(value: number | null | undefined, unit: string) {
+  return value == null ? missing : `${value} ${unit}`;
+}
+
+export function vector(value: Vector3 | null | undefined, unit: string) {
+  return value ? `X ${value.x}, Y ${value.y}, Z ${value.z} ${unit}` : missing;
+}
 
 const dateOnly = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
 

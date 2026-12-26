@@ -25,3 +25,13 @@
 .care-form :is(textarea,input,select) { max-width:100% }
 .care-form .review-fields > .field { align-content:end }
 .care-form > .review-actions { margin-top:.15rem }
+.timeline-group { min-width:0 }
+.timeline-group h3 { margin-block:.1rem .55rem }
+.timeline-group ol { display:grid; gap:.45rem; border-inline-start:2px solid var(--border); padding-inline-start:.65rem }
+.timeline-item { padding:.15rem .85rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-control); overflow-wrap:anywhere }
+.timeline-item > summary { display:flex; gap:.65rem; align-items:center }
+.timeline-item > summary svg { flex:none; color:var(--action) }
+.timeline-item > summary span span { display:block; font-size:.875rem; font-weight:400 }
+.timeline-item > summary::after { content:""; margin-inline-start:auto; border:solid var(--muted); border-width:0 2px 2px 0; width:.45rem; height:.45rem; transform:rotate(45deg); flex:none }
+.timeline-item[open] > summary::after { transform:rotate(225deg) }
+.timeline-item > .review-card { padding-block:.4rem .8rem }

@@ -7,7 +7,7 @@ const permissions: Record<PortalRole, readonly Permission[]> = {
   doctor: ["doctor.enter", "patients.read", "medical.read", "records.read", "diary.read", "telemetry.read",
     "observations.create", "treatment.read", "treatment.manage", "followup.read", "followup.manage",
     "alerts.read", "alerts.receive", "alerts.acknowledge", "patient-view.read", "notes.read", "notes.create",
-    "notes.draft", "notes.finalize", "notes.amend", "cast-events.create"],
+    "notes.draft", "notes.finalize", "notes.amend", "cast-events.create", "timeline.read"],
   admin: ["doctors.verify", "accounts.govern", "relationships.manage", "devices.register", "audit.review"],
 };
 

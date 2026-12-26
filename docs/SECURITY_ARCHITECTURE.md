@@ -32,6 +32,12 @@ Reads and writes recheck the adapter-resolved clinician, current session, active
 
 Clinical data and action records are kept in memory for the clinician session. Expiry, sign-out, account replacement and demo reset clear the workspace. Unsaved forms prompt before closing the editor, following a portal link, or unloading the page. Patient View excludes clinician mutations and draft access. A production system requires server-side authorization, durable versioned transactions, database RLS, an auditable identity source and independently governed patient visibility.
 
+### Phase 08F timeline and read-only Patient View
+
+The timeline gate requires an active verified clinician, a known patient with an active relationship, and explicit patient and timeline permissions. The existing care, review, alert recipient and follow-up checks still apply before the aggregator receives source data. Patient View uses an independent read allowlist with no timeline, internal notes, alerts or mutation grants. Its service returns patient-facing baseline details and bounded mapped telemetry. It neither creates an authenticated patient session nor calls patient write operations.
+
+The routes carry the fictional patient reference only. Filters and clinical content stay in memory, and a fresh page starts without a clinician session. Production requires server-enforced source and relationship checks, resource ownership, database RLS, durable event attribution and an explicit patient visibility policy.
+
 ```mermaid
 flowchart LR
   Public["Public website"]

@@ -73,7 +73,7 @@ for (const id of ["DEMO-P001", "DEMO-P101", "unknown"]) {
 }
 
 for (const id of ["DEMO-P001", "DEMO-P103", "unknown"]) {
-  for (const section of ["medical-records", "symptoms", "clinical-notes", "treatment"]) {
+  for (const section of ["medical-records", "symptoms", "clinical-notes", "treatment", "timeline"]) {
     const path = `/doctor/patients/${id}/${section}`;
     test(`GET ${path} renders the generic gate without record data`, async () => {
       const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(60000) });
@@ -84,3 +84,11 @@ for (const id of ["DEMO-P001", "DEMO-P103", "unknown"]) {
     });
   }
 }
+
+test("a direct Patient View selector remains behind the generic clinical gate", async () => {
+  const response = await fetch(new URL("/doctor/patient-view?patient=DEMO-P001", origin), { signal: AbortSignal.timeout(60000) });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /Doctor sign-in required/);
+  assert.doesNotMatch(html, /Ari Sample|Adhesive tape|Read-only Patient View/);
+});

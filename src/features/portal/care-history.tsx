@@ -3,8 +3,13 @@ import { sampleDoctors } from "@/data/mock/portal-accounts";
 import type { ClinicalAuditEvent } from "@/types/clinical-care";
 import { ClinicalTime } from "./patient-display";
 
+export function clinicianDisplayName(id: string) {
+  return id === sampleDoctors[0].id ? samples.professional.name : null;
+}
+
 export function clinicianLabel(id: string) {
-  return id === sampleDoctors[0].id ? `${samples.professional.name} (${id})` : id;
+  const name = clinicianDisplayName(id);
+  return name ? `${name} (${id})` : id;
 }
 
 export function CareAudit({ events }: { events: readonly ClinicalAuditEvent[] }) {

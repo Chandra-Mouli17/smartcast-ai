@@ -4,27 +4,18 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Card, StatusBadge } from "@/components/ui/primitives";
-import { patientAnalyticsPath, patientCarePath, patientReviewPath, patientViewPath } from "@/constants/clinical-routes";
+import { patientAnalyticsPath, patientCarePath, patientReviewPath, patientTimelinePath, patientViewPath } from "@/constants/clinical-routes";
 import { useDemo } from "@/features/auth/session";
 import type { ClinicalPatientProfile } from "@/types/clinical-patient";
-import type { Vector3 } from "@/types/telemetry";
 import { useClinicalDashboard } from "./clinical-workspace";
 import { AlertPreview } from "./dashboard";
-import { ClinicalTime, DeviceStatus, FreshnessStatus, missing, PatientDate, PatientDetail as Detail, UnresolvedSummary } from "./patient-display";
+import { ClinicalTime, DeviceStatus, FreshnessStatus, measurement, missing, PatientDate, PatientDetail as Detail, UnresolvedSummary, vector } from "./patient-display";
 
 function Disclosure({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return <details id={id} className="card clinical-disclosure">
     <summary>{title}</summary>
     <div className="clinical-section">{children}</div>
   </details>;
-}
-
-function measurement(value: number | null | undefined, unit: string) {
-  return value == null ? missing : `${value} ${unit}`;
-}
-
-function vector(value: Vector3 | null | undefined, unit: string) {
-  return value ? `X ${value.x}, Y ${value.y}, Z ${value.z} ${unit}` : missing;
 }
 
 function Monitoring({ device, patient }: Pick<ClinicalPatientProfile, "device" | "patient">) {
@@ -136,7 +127,8 @@ export function ClinicalProfile({ patientId }: { patientId: string }) {
           {service.care.can(patientId, "treatment.read") &&
             <Link className="patient-jump" href={patientCarePath(patientId, "treatment")} prefetch={false}>Treatment management</Link>}
         </div>
-        <p id="clinical-timeline">The clinical timeline is planned.</p>
+        {service.canReadTimeline(patientId) &&
+          <Link className="patient-jump" href={patientTimelinePath(patientId)} prefetch={false}>Clinical timeline</Link>}
       </Disclosure>
     </div>
   </div>;

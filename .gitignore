@@ -18,6 +18,7 @@ artifacts/phase-08b1/
 artifacts/phase-08c/
 artifacts/phase-08d/
 artifacts/phase-08e/
+artifacts/phase-08f/
 *.tsbuildinfo
 *.log
 .env*

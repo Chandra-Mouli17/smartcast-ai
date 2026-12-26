@@ -48,6 +48,10 @@
 .clinical-disclosure > .clinical-section { padding-block: .4rem .75rem; }
 .patient-information-link { justify-self: start; text-align: center; }
 .patient-links { display: flex; flex-wrap: wrap; gap: .25rem 1.15rem; }
+.patient-view-banner { position:sticky; inset-block-start:0; z-index:2; display:flex; align-items:center; gap:.6rem; padding:.65rem .85rem; color:var(--action); background:var(--surface); border:1px solid var(--border); border-inline-start:3px solid var(--action); border-radius:var(--radius-control); }
+.patient-view-banner svg { flex:none }
+.read-only-patient .patient-section { scroll-margin-block-start:4.5rem; overflow-wrap:anywhere }
+.patient-view-list details[open] { padding-block-end:.5rem }
 
 @container (width < 52rem) {
   .overview-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }

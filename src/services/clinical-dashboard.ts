@@ -3,13 +3,15 @@ import { samplePatientReference } from "../data/mock/accounts.ts";
 import { DEMO_DEVICE_ID } from "../data/mock/telemetry.ts";
 import { careRelationships } from "../data/mock/portal-accounts.ts";
 import { authorize, authorizeAlert } from "./portal-access.ts";
-import { createClinicalSampleReader, projectDirectory, projectPatient, projectPatientView } from "./clinical-patients.ts";
+import { createClinicalSampleReader, projectClinicalDevice, projectDirectory, projectPatient, projectPatientView } from "./clinical-patients.ts";
 import type { DashboardData, DashboardMode, DashboardSnapshot } from "../types/clinical-dashboard.ts";
+import type { AuthorizedPatientView } from "../types/clinical-patient.ts";
 import type { CareRelationship, PatientPermission, PortalSession } from "../types/portal-access.ts";
 import type { AnalyticsRead, AnalyticsScenario, AnalyticsSelection } from "../types/doctor-analytics.ts";
 import { analyticsCsv, analyticsDevice, analyzeTelemetry } from "./doctor-analytics.ts";
 import { createClinicalReview } from "./clinical-review.ts";
 import { createClinicalCare } from "./clinical-care.ts";
+import { aggregateTimeline } from "./clinical-timeline.ts";
 
 export const connectivityLabels = ["Connected", "Offline", "Unknown", "No device assigned"] as const;
 
@@ -73,14 +75,25 @@ export function createClinicalDashboard(session: PortalSession | null, {
   }
 
   const canReadAnalytics = (patientId: string) => canEnter() && allows("patients.read", patientId) && allows("telemetry.read", patientId);
+  const subject = (id: string) => fixtures.patients.find(patient => patient.patientId === id);
+  const allowsPatientView = (permission: PatientPermission, patientId: string) => authorize(session, {
+    permission, patientId, surface: "patient-view",
+  }, relationships, now().getTime()) === "allowed";
   const review = createClinicalReview((patientId, permission) => {
     if (!canEnter() || !allows("patients.read", patientId) || !allows(permission, patientId)) return undefined;
-    const row = fixtures.patients.find(patient => patient.patientId === patientId);
+    const row = subject(patientId);
+    return row && { patientId, name: row.name };
+  }, anchor);
+  const patientReview = createClinicalReview((patientId, permission) => {
+    if (!canEnter() || !allowsPatientView("patient-view.read", patientId) || !allowsPatientView(permission, patientId)) return undefined;
+    const row = subject(patientId);
     return row && { patientId, name: row.name };
   }, anchor);
   const care = createClinicalCare((patientId, permission) =>
     allows("patients.read", patientId) && allows(permission, patientId) &&
-    fixtures.patients.some(row => row.patientId === patientId) ? session?.actor.id ?? null : null, canEnter, now);
+    subject(patientId) ? session?.actor.id ?? null : null, canEnter, now);
+  const canReadTimeline = (id: string) =>
+    canEnter() && allows("patients.read", id) && allows("timeline.read", id) && !!subject(id);
 
   function readAnalytics(patientId: string, scenario: AnalyticsScenario): AnalyticsRead {
     if (!canReadAnalytics(patientId)) return { status: "denied" };
@@ -104,6 +117,22 @@ export function createClinicalDashboard(session: PortalSession | null, {
     readAnalytics,
     review,
     care,
+    canReadTimeline,
+    timeline(patientId: string) {
+      if (!canReadTimeline(patientId)) return null;
+      const patient = subject(patientId)!;
+      const { alerts, followUps } = project("sample", patientId);
+      const notes = care.notes(patientId);
+      const treatment = care.treatment(patientId);
+      const records = review.records(patientId);
+      const symptoms = review.symptoms(patientId);
+      return { patientId, name: patient.name, authorId: session!.actor.id, events: aggregateTimeline(patientId, {
+        notes: notes?.rows ?? [], revisions: treatment?.history ?? [], cast: treatment?.events ?? [],
+        baseline: treatment ? clinicalTreatment(patientId) : null, alerts, followUps,
+        records: records.status === "ready" ? records.rows : [],
+        symptoms: symptoms.status === "ready" ? symptoms.rows : [],
+      }) };
+    },
     reviewTelemetry(patientId: string): AnalyticsRead {
       return review.canReviewSymptoms(patientId) ? readAnalytics(patientId, "sample") : { status: "denied" };
     },
@@ -113,12 +142,26 @@ export function createClinicalDashboard(session: PortalSession | null, {
       const result = analyzeTelemetry(read.device, selection);
       return "rows" in result && result.rows.length ? analyticsCsv(result) : null;
     },
-    patientView: (patientId: string) => {
-      if (!canEnter()) return null;
+    patientView: (patientId: string): AuthorizedPatientView | null => {
+      if (!canEnter() || !allowsPatientView("patient-view.read", patientId)) return null;
+      const row = subject(patientId);
+      if (!row) return null;
       const clock = now();
-      return projectPatientView(patientId, (permission, resourceId) => authorize(session, {
-        permission, patientId: resourceId, surface: "patient-view",
-      }, relationships, clock.getTime()) === "allowed", fixtures.followUps, clock);
+      const view = projectPatientView(patientId, allowsPatientView, fixtures.followUps, clock);
+      if (!view) return null;
+      const records = patientReview.records(patientId);
+      const symptoms = patientReview.symptoms(patientId);
+      const reading = allowsPatientView("telemetry.read", patientId) ? projectClinicalDevice(row, clock.getTime(), telemetry.latest) : null;
+      const sample = reading?.latest ?? null;
+      const device = reading && { freshness: reading.freshness, previous: reading.previous, connectivity: row.device,
+        observedAt: row.observedAt, latest: sample && { source: sample.source, recordedAt: sample.recordedAt,
+          fsr: sample.fsr, environment: sample.environment, motion: sample.motion,
+          battery: sample.battery, connectivity: sample.connectivity },
+        history: sample ? telemetry.history(sample.recordedAt, 4).filter(packet => packet.deviceId === reading.id)
+          .map(({ recordedAt, battery }) => ({ recordedAt, battery })) : [] };
+      return { ...view, reviewerId: session!.actor.id, device, symptoms: symptoms.status === "ready" ? symptoms.rows : null,
+        records: records.status === "ready" ? records.rows.map(({ id, title, category, documentDate, provider, source, addedAt, notes }) =>
+          ({ id, title, category, documentDate, provider, source, addedAt, notes })) : null };
     },
     subscribe(listener: () => void) {
       listeners.add(listener);

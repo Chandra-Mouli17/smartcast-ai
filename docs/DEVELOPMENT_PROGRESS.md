@@ -1,5 +1,21 @@
 # Development progress
 
+## Phase 08F — Clinical Timeline and Read-only Patient View
+
+The patient profile links to a timeline that groups authorized clinical events from finalized notes, amendments, treatment revisions, cast documentation, patient diary observations, record metadata, existing alert fixtures, treatment baseline dates and scheduled follow-ups. Stable source-derived IDs keep repeated navigation free of duplicates. Occurrence and recording times retain their source precision. Date-only and undated events remain distinct, and summary details keep note bodies, audit metadata and document attachments in their respective workspaces.
+
+Patient View extends the existing selector and generic access gate. It keeps the doctor signed in and shows a persistent read-only banner, patient-facing Home, Monitoring, Battery, Smart Wallet and Profile, and permitted medical information, vital signs, treatment, record metadata, diary and follow-up sections. The projection uses authorized baseline fixtures and the existing scoped telemetry provider. Clinical session changes are visible in the timeline and stay out of the patient-facing baseline.
+
+Real backend integration requires independently enforced source permissions, relationship and ownership checks, database RLS, durable event attribution and a governed patient visibility policy. Physical hardware, physical mobile devices, other browser engines, assistive technology, accessibility conformance and medical validation remain unverified.
+
+### Verification
+
+The starting checkpoint was `9ab2686` on local and remote `main`. Both Phase 08E test files were committed and the baseline smoke suite passed 50/50. Phase 08F added four generic access-gate smoke checks and five unit tests for source aggregation, ordering, filtering, session workflows, Patient View permissions and cleanup.
+
+TypeScript and ESLint passed, all 102 unit tests passed, and production generated 34/34 static pages. Smoke passed 54/54 in development and production. Chrome passed 14/14 Timeline and 14/14 Patient View layouts per build in Light and Dark at 360, 390, 430, 768, 1280, 1366 and 1920px. It also checked System theme, 200% text, keyboard focus, clearance, source navigation, session updates, authorization, storage and outgoing request privacy.
+
+All 14 existing development browser suites and all 13 applicable production browser suites passed, including the Phase 08E treatment suite. A development-only CSS preload warning and a separate analytics timing failure cleared on rerun. The development-only design system passed 112/112 layouts and the production route returned 404. The production Phase 08F suite captured 29 ignored screenshots in `artifacts/phase-08f/`. Representative mobile and desktop views, action states and Patient View sections were visually reviewed.
+
 ## Phase 08E — Clinical Notes & Treatment Management
 
 The patient profile links to `/doctor/patients/[patientId]/clinical-notes` and `/doctor/patients/[patientId]/treatment`. Clinical notes support structured author-entered fields, search and category and status filters. Saved draft edits preserve previous versions. Finalization and discard require confirmation. Corrections are separately attributed amendments and retain the finalized original.
@@ -456,10 +472,10 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 07B | Medical records and document management | Complete, simulated only |
 | 07C | Symptom diary and Wallet integration | Complete, simulated only |
 | 07D | Security architecture and portal separation | Simulated foundation |
-| 08 | Doctor portal | Dashboard, directory, profiles, sensor analytics, record and symptom review, clinical notes and treatment management complete in simulation |
+| 08 | Doctor portal | Dashboard, directory, profiles, sensor analytics, record and symptom review, clinical notes, treatment management, timeline and read-only Patient View complete in simulation |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 08E |
+| 11 | Testing and optimisation | Regression checks through Phase 08F |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -470,4 +486,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Phase 08F awaits authorization before implementation begins.
+- Phase 08G awaits authorization before implementation begins.

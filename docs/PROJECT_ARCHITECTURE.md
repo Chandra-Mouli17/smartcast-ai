@@ -20,6 +20,8 @@ Clinical record and symptom review routes share the existing Wallet fixtures and
 
 `createClinicalCare` provides clinician-session notes, treatment revisions, cast events and a typed audit stream to the two patient-scoped authoring routes. It reuses the treatment baseline, validates commands against the clinical policy, and returns cloned read projections. Clinical authoring payloads stay in memory and are never routed through Patient View or the patient Wallet.
 
+`createClinicalDashboard` authorizes individual sources before supplying them to the pure clinical timeline aggregator. Its separate Patient View projection resolves the same clinician session on the read-only policy surface and composes permitted baseline Wallet and mapped telemetry data.
+
 ## Directory responsibilities
 
 | Path | Purpose |

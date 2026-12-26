@@ -103,6 +103,8 @@ Run `npm run test:clinical-review` with Chrome for the medical records and sympt
 
 **More clinical tools** also opens Clinical Notes and Treatment Management for the authorized fictional patient. Run `npm run test:clinical-treatment` with Chrome. Set `CLINICAL_TREATMENT_SCREENSHOTS=1` to capture evidence under `artifacts/phase-08e/`. Drafts, confirmed treatment revisions, cast events and the simulated action history end with the clinician session.
 
+**Clinical timeline** in the same menu groups authorized baseline and session events by date. **View complete patient information** opens the read-only patient-facing Home, Monitoring, Battery, Smart Wallet and Profile under the clinician's active account. Run `npm run test:clinical-timeline` against a local build with Chrome. Set `CLINICAL_TIMELINE_SCREENSHOTS=1` to capture evidence under `artifacts/phase-08f/`.
+
 See [security architecture](docs/SECURITY_ARCHITECTURE.md), [Doctor Portal contract](docs/DOCTOR_PORTAL_ARCHITECTURE.md), [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).

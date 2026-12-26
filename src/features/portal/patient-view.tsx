@@ -6,10 +6,11 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card, StatusBadge } from "@/components/ui/primitives";
 import { patientProfilePath } from "@/constants/clinical-routes";
-import { useDemo } from "@/features/auth/session";
 import { historyKinds, historyLabels, historyStatuses, latestVital, vitalKinds, vitalLabels } from "@/services/medical-profile";
 import type { AuthorizedPatientView } from "@/types/clinical-patient";
+import { clinicianDisplayName } from "./care-history";
 import { useClinicalDashboard } from "./clinical-workspace";
+import { PatientBattery, PatientDeviceStatus, PatientDiary, PatientMonitoring, PatientRecords } from "./patient-view-details";
 import { ClinicalTime, missing, PatientDate as DateOnly, PatientDetail as Detail } from "./patient-display";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -44,7 +45,7 @@ function MedicalInformation({ medical }: Pick<AuthorizedPatientView, "medical">)
           <Detail label="Phone">{medical.emergency.phone || missing}</Detail>
         </dl>
       </div>
-      <div><h4>Manually recorded vital signs</h4>
+      <div className="patient-section" id="manual-vitals" tabIndex={-1}><h4>Manually recorded vital signs</h4>
         <dl className="patient-fields">
           {vitalKinds.map(kind => {
             const record = latestVital(medical.vitals, kind);
@@ -76,18 +77,22 @@ function CastTreatment({ treatment, nextFollowUp }: Pick<AuthorizedPatientView, 
       <Detail label="Treatment status">{missing}</Detail>
       <Detail label="Treatment instructions">{missing}</Detail>
       <Detail label="Recorded treatment notes">{treatment?.notes}</Detail>
-      <Detail label="Follow-up date in treatment record"><DateOnly value={treatment?.followUp} /></Detail>
-      <Detail label="Next scheduled follow-up"><div className="patient-value">
-        <strong>{nextFollowUp?.type ?? "None scheduled"}</strong>
-        {nextFollowUp && <span>{nextFollowUp.status} · <ClinicalTime value={nextFollowUp.startsAt} /></span>}
-      </div></Detail>
     </dl>
+    <div className="clinical-section patient-section" id="follow-up-information" tabIndex={-1}>
+      <h4>Follow-up information</h4>
+      <dl className="patient-fields">
+        <Detail label="Follow-up date in treatment record"><DateOnly value={treatment?.followUp} /></Detail>
+        <Detail label="Next scheduled follow-up"><div className="patient-value">
+          <strong>{nextFollowUp?.type ?? "None scheduled"}</strong>
+          {nextFollowUp && <span>{nextFollowUp.status} · <ClinicalTime value={nextFollowUp.startsAt} /></span>}
+        </div></Detail>
+      </dl>
+    </div>
   </Section>;
 }
 
 export function PatientView() {
   const requested = useSearchParams().getAll("patient");
-  const { access } = useDemo();
   const { service } = useClinicalDashboard();
   const view = requested.length === 1 ? service.patientView(requested[0] ?? "") : null;
   if (!view) return <Card className="portal-card">
@@ -95,29 +100,61 @@ export function PatientView() {
     <h2>Access denied</h2><p>An active care relationship is required for this Patient View.</p>
     <Link className="btn outline" href="/doctor/dashboard">Return to clinical home</Link>
   </Card>;
-  return <div className="clinical-patients">
-    <div className="patient-links">
-      <Link className="portal-back" href={patientProfilePath(view.patientId) + "#patient-overview"} prefetch={false}><ArrowLeft size={18} aria-hidden="true" />Back to patient overview</Link>
-      <Link className="portal-back" href="/doctor/dashboard">Back to clinical home</Link>
+  const reviewer = clinicianDisplayName(view.reviewerId);
+  return <div className="clinical-patients read-only-patient">
+    <div className="patient-view-banner">
+      <ShieldCheck size={20} aria-hidden="true" /><strong>Read-only Patient View</strong>
     </div>
     <Card className="patient-identity">
       <div className="clinical-intro">
         <div><h2>{view.name}</h2><p className="muted">{view.patientId}</p></div>
         <div className="patient-badges"><StatusBadge tone="info">Read-only</StatusBadge><StatusBadge>Simulated data</StatusBadge></div>
       </div>
+      <p>Reviewing clinician {reviewer ? <>{reviewer} (<span>{view.reviewerId}</span>)</> : <span>{view.reviewerId}</span>}</p>
+      <p className="muted">Fictional patient-facing baseline. Clinical work saved in this doctor session stays in the clinical workspace.</p>
+      <div className="patient-links">
+        <Link className="portal-back" href={patientProfilePath(view.patientId) + "#patient-overview"} prefetch={false}><ArrowLeft size={18} aria-hidden="true" />Back to patient overview</Link>
+        <Link className="portal-back" href="/doctor/dashboard" title="Exit Patient View">Back to clinical home</Link>
+      </div>
+    </Card>
+    <nav aria-label="Patient View sections" className="patient-section-nav">
+      {([["patient-home", "Home"], ["patient-monitoring", "Monitoring"], ["patient-battery", "Battery"],
+        ["patient-wallet", "Smart Wallet"], ["patient-details", "Profile"]] as const).map(([id, title]) =>
+        <a key={id} className="btn outline" href={`#${id}`}>{title}</a>)}
+    </nav>
+    <Section id="patient-home" title="Patient Home">
+      <PatientDeviceStatus device={view.device} />
       <dl className="patient-fields">
-        <Detail label="Signed-in clinician">{access?.actor.id}</Detail>
+        <Detail label="Cast type">{view.treatment?.castType}</Detail>
+        <Detail label="Next scheduled follow-up">{view.nextFollowUp ? <ClinicalTime value={view.nextFollowUp.startsAt} /> : "None scheduled"}</Detail>
+      </dl>
+    </Section>
+    <Section id="patient-monitoring" title="Monitoring"><PatientMonitoring device={view.device} /></Section>
+    <Section id="patient-battery" title="Battery"><PatientBattery device={view.device} /></Section>
+    <Section id="patient-wallet" title="Smart Wallet">
+      <nav aria-label="Smart Wallet sections" className="patient-section-nav">
+        <a className="btn outline" href="#patient-details">Patient details</a>
+        <a className="btn outline" href="#medical-information">Medical information</a>
+        <a className="btn outline" href="#manual-vitals">Vital signs</a>
+        <a className="btn outline" href="#cast-treatment">Cast &amp; treatment</a>
+        <a className="btn outline" href="#patient-records">Medical records</a>
+        <a className="btn outline" href="#patient-symptoms">Symptom diary</a>
+        <a className="btn outline" href="#follow-up-information">Follow-up information</a>
+      </nav>
+    </Section>
+    <MedicalInformation medical={view.medical} />
+    <CastTreatment treatment={view.treatment} nextFollowUp={view.nextFollowUp} />
+    <Section id="patient-records" title="Medical records"><PatientRecords records={view.records} /></Section>
+    <Section id="patient-symptoms" title="Symptom diary"><PatientDiary symptoms={view.symptoms} /></Section>
+    <Section id="patient-details" title="Patient Profile">
+      <dl className="patient-fields">
+        <Detail label="Patient name">{view.name}</Detail>
+        <Detail label="Patient reference">{view.patientId}</Detail>
         <Detail label="Age">{view.age === null ? missing : `${view.age} years`}</Detail>
         <Detail label="Date of birth"><DateOnly value={view.medical?.personal.birthDate} /></Detail>
         <Detail label="Gender">{view.medical?.personal.gender || missing}</Detail>
         <Detail label="Blood group">{view.medical?.personal.bloodGroup || missing}</Detail>
       </dl>
-    </Card>
-    <nav aria-label="Patient information sections" className="patient-section-nav">
-      <a className="btn outline" href="#medical-information">Medical information</a>
-      <a className="btn outline" href="#cast-treatment">Cast &amp; treatment</a>
-    </nav>
-    <MedicalInformation medical={view.medical} />
-    <CastTreatment treatment={view.treatment} nextFollowUp={view.nextFollowUp} />
+    </Section>
   </div>;
 }

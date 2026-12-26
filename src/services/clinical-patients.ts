@@ -39,6 +39,15 @@ export function projectDirectory(data: DashboardData, allowed: PatientAccess) {
     .map(patient => directoryPatient(patient, data, allowed));
 }
 
+export function projectClinicalDevice(row: PatientPreview, now: number, readLatest: (recordedAt: string) => SensorReading | null) {
+  const id = clinicalTreatment(row.patientId)?.deviceId ?? null;
+  const sample = row.patientId === samplePatientReference && id === DEMO_DEVICE_ID && row.observedAt
+    ? readLatest(row.observedAt) : null;
+  const latest = sample && sample.deviceId === id ? sample : null;
+  const freshness = telemetryFreshness(latest, now);
+  return { id, latest, freshness, previous: latest !== null && (row.device !== "Connected" || freshness === "stale") };
+}
+
 export function projectPatient(patientId: string, data: DashboardData, allowed: PatientAccess, readLatest: (recordedAt: string) => SensorReading | null):
   ClinicalPatientProfile | null {
   if (!allowed("patients.read", patientId)) return null;
@@ -46,15 +55,7 @@ export function projectPatient(patientId: string, data: DashboardData, allowed: 
   if (!row) return null;
   const demographics = patientId === samplePatientReference && allowed("medical.read", patientId) ? sampleMedicalIdentity : null;
   const treatment = permittedTreatment(patientId, allowed);
-  let device: ClinicalPatientProfile["device"] = null;
-  if (allowed("telemetry.read", patientId)) {
-    const deviceId = clinicalTreatment(patientId)?.deviceId ?? null;
-    const sample = patientId === samplePatientReference && deviceId === DEMO_DEVICE_ID && row.observedAt
-      ? readLatest(row.observedAt) : null;
-    const latest = sample && sample.deviceId === deviceId ? sample : null;
-    const freshness = telemetryFreshness(latest, Date.parse(data.asOf));
-    device = { id: deviceId, latest, freshness, previous: latest !== null && (row.device !== "Connected" || freshness === "stale") };
-  }
+  const device = allowed("telemetry.read", patientId) ? projectClinicalDevice(row, Date.parse(data.asOf), readLatest) : null;
   return {
     patient: directoryPatient(row, data, allowed), relationship: "Active care relationship",
     gender: demographics?.gender ?? "",
@@ -68,7 +69,7 @@ export function projectPatient(patientId: string, data: DashboardData, allowed: 
 }
 
 export function projectPatientView(patientId: string, allowed: PatientAccess, followUps: readonly FollowUp[], now: Date):
-  AuthorizedPatientView | null {
+  Omit<AuthorizedPatientView, "records" | "symptoms" | "device" | "reviewerId"> | null {
   if (!allowed("patient-view.read", patientId)) return null;
   const identity = demoPatient(patientId);
   if (!identity) return null;
@@ -106,12 +107,12 @@ export function createClinicalSampleReader() {
       const sample = packets().at(-1);
       return sample ? shift(sample, Date.parse(recordedAt) - Date.parse(sample.recordedAt)) : null;
     },
-    history(recordedAt: string) {
+    history(recordedAt: string, limit?: number) {
       const rows = packets();
       const last = rows.at(-1);
       if (!last) return [];
       const offset = Date.parse(recordedAt) - Date.parse(last.recordedAt);
-      return rows.map(sample => shift(sample, offset));
+      return (limit === undefined ? rows : rows.slice(-limit)).map(sample => shift(sample, offset));
     },
   };
 }
