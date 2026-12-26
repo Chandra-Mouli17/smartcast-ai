@@ -11,6 +11,10 @@ export function parseRole(role: string | string[] | undefined): Role | null {
   return role === "doctor" || role === "patient" ? role : null;
 }
 
+export function signInPath(role: Role) {
+  return role === "patient" ? "/patient/sign-in" : "/doctor/sign-in";
+}
+
 export function dashboard(role: Role) {
   return role === "patient" ? "/patient/dashboard" : "/doctor/dashboard";
 }

@@ -34,7 +34,7 @@ Server Components read the sensor service and pass serializable values to presen
 
 ## Authentication simulation
 
-Each mounted root `DemoProvider` owns one `AuthService` instance and an optional demo session. Its in-memory adapter supports returning sign-in across client navigation. It stores neither forms nor credentials on a server. `AuthFrame` holds unfinished onboarding state only while visiting the authentication routes. The flow uses route replacement for dependent steps and explicit Back controls. Missing prerequisites lead to a restart screen. Direct dashboard access remains public.
+Each mounted root `DemoProvider` owns one `AuthService` instance and an optional demo session. Its in-memory adapter supports returning sign-in across client navigation. It stores neither forms nor credentials on a server. `AuthFrame` holds unfinished onboarding state only while visiting the authentication routes. The flow uses route replacement for dependent steps and explicit Back controls. Missing prerequisites lead to a restart screen. The public patient preview remains available. The clinical route group renders its own layout and requires a verified demo account. See [Security architecture](SECURITY_ARCHITECTURE.md).
 
 Pairing maps the demo code to the same fictional device used by the telemetry service. Skipping pairing hides samples until the user explicitly previews a paired device. Profile continues to report the account's pairing choice. The greeting uses Ari from the fictional profile fixture. The demo account retains the entered name and emergency phone as identity defaults for Smart Wallet. The legacy onboarding age remains an onboarding input only. See [authentication flows](AUTHENTICATION_FLOW.md) for state lifetimes and walkthroughs.
 
@@ -50,7 +50,7 @@ The symptom diary has a separate typed session adapter and one nested Wallet rou
 
 Server route components call `readDevice()` for a deterministic server snapshot. After hydration the shared provider uses the browser clock and an initial synthetic history. Active subscribers share one five-second timer. Fixed mode retains the historical fixtures without running a timer. See [telemetry architecture](TELEMETRY_ARCHITECTURE.md) for the provider contract, test mode, range selection, validation and future ESP32-C3 Mini integration.
 
-The in-memory demo provider keeps an optional scenario override separate from the authentication context. Only components using the device context need to respond when it changes. Without an override, a patient who skipped pairing sees an unpaired state. The public preview defaults to connected. Signing in or out, resetting or reloading clears overrides. Choosing a scenario never changes the account. The selector is under **Demo pages** in the patient footer.
+The in-memory demo provider keeps an optional scenario override separate from the authentication context. Only components using the device context need to respond when it changes. Without an override, a patient who skipped pairing sees an unpaired state. The public preview defaults to connected. Signing in or out, expiry, reset and reload clear overrides and replace the simulator for the new session scope. Choosing a scenario never changes the account. The selector is under **Demo pages** in the patient footer.
 
 `deviceSnapshot` in `src/services/device.ts` combines server history and the selected scenario. Its discriminated result carries pairing and status. Only states with readings expose a non-null latest sample and history. Timestamps are stored in UTC and shown in local time after hydration. Staleness is an explicit test case, with no inferred freshness interval.
 
@@ -87,7 +87,7 @@ A future API adapter must authorise the patient and device relationship on the s
 
 The app works with no environment file. Only `NEXT_PUBLIC_DATA_SOURCE=simulated` is accepted. `.env*`, private keys, logs, generated output and dependencies are ignored; `.env.example` is the sole environment template exception.
 
-All routes are public. Portal names convey navigation only. Before any real patient data is introduced, implement authentication, server-side role/relationship checks, database RLS, consent controls and audit logging. Supabase and FastAPI are future integrations.
+AppShell handles the public authentication frame and patient shell. The nested doctor layout handles the clinical navigation and checks the resolved demo identity. Client-only policy controls provide a fictional demonstration. Server authentication, role and relationship checks, database RLS, consent controls and audit logging are required for real records.
 
 Basic response headers prevent MIME sniffing and framing and restrict unused device permissions. Robots metadata and `public/robots.txt` discourage indexing; they are not access controls. A production CSP, operational security review and deployment configuration belong to later integration work; no compiler/security checks are disabled.
 

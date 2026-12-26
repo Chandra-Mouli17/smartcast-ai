@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { signInPath } from "@/lib/auth";
 import { ArrowRight, Stethoscope, UserRound } from "lucide-react";
 
 const portals = [
@@ -9,7 +10,7 @@ const portals = [
 export function PortalLinks() {
   return <div className="portal-links">
     {portals.map(({ role, name, icon: Icon }) => (
-      <Link key={role} href={`/login?role=${role}`} className="btn outline">
+      <Link key={role} href={signInPath(role)} className="btn outline">
         <Icon aria-hidden="true" />{name}<ArrowRight aria-hidden="true" />
       </Link>
     ))}

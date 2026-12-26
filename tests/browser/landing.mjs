@@ -125,11 +125,12 @@ try {
     await page.goto("/");
     await link("Get Started").click();
     await link(name).click();
-    await page.waitForURL("**/login?role=" + role);
+    await page.waitForURL("**/" + role + "/sign-in");
     await page.getByRole("heading", {name}).waitFor();
     await link("Explore " + role + " demo").click();
     await page.waitForURL("**/" + role + "/dashboard");
     assert.equal(await patientNav.count(), role === "patient" ? 1 : 0);
+    if (role === "doctor") await page.getByRole("heading", { name: "Doctor sign-in required" }).waitFor();
   }
   await page.goto("/login?role=unknown");
   await page.getByRole("heading", {name:"Choose your portal"}).waitFor();

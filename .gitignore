@@ -11,6 +11,7 @@ artifacts/phase-06/
 artifacts/phase-07a/
 artifacts/phase-07b/
 artifacts/phase-07c/
+artifacts/phase-07d/
 *.tsbuildinfo
 *.log
 .env*

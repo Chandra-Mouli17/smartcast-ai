@@ -21,9 +21,13 @@ for (const route of routes) {
       assert.match(html, /Smarter Cast/);
       assert.match(html, /does not provide a medical diagnosis/);
       assert.doesNotMatch(html, /id="primary-nav"/);
-      for (const role of ["patient","doctor"]) assert.ok(html.includes(`href="/login?role=${role}"`));
+      for (const role of ["patient","doctor"]) assert.ok(html.includes(`href="/${role}/sign-in"`));
     }
     if (route.href === "/login") assert.match(html, /Choose your portal/);
+    if (route.group === "doctor") {
+      assert.match(html, /Doctor sign-in required/);
+      assert.doesNotMatch(html, /id="primary-nav"/);
+    }
     if (route.href === "/register") assert.match(html, /Choose your language/);
     if (["/verify-otp", "/setup-pin", "/onboarding"].includes(route.href)) {
       assert.match(html, /Start a new demo/);
@@ -41,7 +45,7 @@ for (const [path, heading] of [
   ["/login?role=patient", "Patient Portal"],
   ["/login?role=doctor", "Doctor Portal"],
   ["/login?role=unknown", "Choose your portal"],
-  ["/register?role=doctor", "Doctor registration"],
+  ["/register?role=doctor", "Doctor access request"],
 ] as const) {
   test(`GET ${path} selects the expected demo`, async () => {
     const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(60000) });

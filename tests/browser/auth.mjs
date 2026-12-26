@@ -177,8 +177,8 @@ try {
     await link("Switch to doctor");
     await heading("Doctor Portal");
     await layouts("doctor-login",mode);
-    await link("Register as a doctor");
-    await heading("Doctor registration");
+    await link("Request doctor access");
+    await heading("Doctor access request");
     await layouts("doctor",mode);
   }
 
@@ -220,8 +220,8 @@ try {
 
   await page.goto("/login?role=patient");
   await link("Switch to doctor");
-  await link("Register as a doctor");
-  await heading("Doctor registration");
+  await link("Request doctor access");
+  await heading("Doctor access request");
   await click("Continue");
   await expectError("four fields");
   await click("Fill sample profile");
@@ -234,6 +234,7 @@ try {
   await heading("Review requested");
   await click("Open doctor demo");
   await heading("Doctor dashboard");
+  await heading("Access denied");
   await page.getByText(/Demo request pending/).waitFor();
   await privacy();
   await click("Sign out");
@@ -243,6 +244,8 @@ try {
   await otp("123456");
   await click("Verify code");
   await heading("Doctor dashboard");
+  await heading("Access denied");
+  await page.getByText(/Demo request pending/).waitFor();
 
   await page.goto("/register");
   await page.getByRole("radio",{name:/Malayalam/,checked:true}).waitFor();

@@ -1,0 +1,7 @@
+import { Login } from "@/features/auth/entry";
+
+export const metadata = { title: "Patient Portal" };
+
+export default function Page() {
+  return <Login role="patient" />;
+}

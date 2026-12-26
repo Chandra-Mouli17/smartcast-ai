@@ -1,0 +1,23 @@
+.portal-frame main {
+  width: min(100%, 49rem);
+  display: grid;
+  gap: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.portal-frame h1 { font-size: 1.75rem; font-weight: 680; }
+.portal-card { display: grid; gap: .875rem; min-width: 0; }
+.portal-card h2 { margin: 0; font-size: 1.25rem; font-weight: 660; }
+.portal-icon { color: var(--action); width: 1.75rem; height: 1.75rem; }
+.portal-tools, .portal-actions, .portal-nav, .portal-back {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.portal-tools { justify-content: flex-end; }
+.portal-card .btn { width: fit-content; max-width: 100%; text-align: center; white-space: normal; }
+.portal-back { width: fit-content; min-height: 44px; color: var(--action); font-weight: 600; }
+.portal-details { display: grid; gap: .65rem; }
+.portal-details dt { color: var(--muted); font-size: .875rem; }
+.portal-frame footer { text-align: center; padding: 1rem; color: var(--muted); font-size: .875rem; }
+@container (width < 22rem) { .portal-frame h1 { font-size: 1.35rem; } }

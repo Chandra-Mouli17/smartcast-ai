@@ -1,5 +1,32 @@
 # Development progress
 
+## Phase 07D — Security Architecture and Portal Separation
+
+Patient and doctor sign-in have distinct entry routes. The clinical route group owns its navigation, access screens and a minimal verified-doctor placeholder. The Patient Portal preserves the public fictional preview and five-item navigation. Clinical accounts cannot use the Patient Portal as a patient.
+
+The mock identity adapter issues one demo session at a time. Switching accounts, signing out, expiring or resetting replaces the medical and telemetry service instances. A doctor application remains pending. Deny-by-default policy covers role permissions, account status, doctor verification, resource ownership and active care relationships. The read-only Patient View shows only the assigned fictional patient's identity projection, while retaining the clinician account. Alert types model delivery, acknowledgment, clinical review, escalation and resolution without sending notifications.
+
+The production browser run identified an unused dashboard CSS preload from the sign-in page. The Explore link now loads the route styles on navigation. Browser tests still assert that the new security flow emits no errors or warnings.
+
+### Verification on 26 December 2026
+
+| Check | Result |
+| --- | --- |
+| Strict TypeScript, ESLint and production build | Passed, zero lint warnings and 27/27 pages generated |
+| Unit tests | 61/61 passed, including 10 new portal access tests |
+| Route smoke tests | 28/28 per build, including direct clinical routes and the custom 404 |
+| Security architecture browser suite | 84/84 layouts per build with no browser warnings or errors |
+| Design-system browser regression | 112/112 development layouts |
+| Landing, authentication and device browser regressions | 10/10, 100/100 and 28/28 layouts per build |
+| Monitoring browser regression | 14/14 layouts and 16/16 chart selections per build |
+| Wallet, Medical Records and Symptom Diary | 70/70, 56/56 and 56/56 layouts per build |
+
+Chrome tested 360, 390, 430, 768, 1280, 1366 and 1920 pixels in Light and Dark. Checks exercised keyboard focus, touch targets, 200% text enlargement and horizontal overflow. The security suite verified direct access, assigned and unassigned patients, pending and revoked links, verified, pending and suspended accounts, expiry, sign-out, reset and account switching. It verified that temporary diary data stayed within its session and did not appear in persistence or outgoing requests.
+
+Twenty-four production captures are in `artifacts/phase-07d/`, excluded from Git. Browser verification used desktop Chrome and simulated viewport sizes. Other browser engines, physical devices, assistive technology and full accessibility conformance remain unverified.
+
+Simulated access controls do not establish production security. See [Security architecture](SECURITY_ARCHITECTURE.md) and [Doctor Portal architecture](DOCTOR_PORTAL_ARCHITECTURE.md) for the proposed backend and unresolved decisions.
+
 ## Phase 07C — Symptom Diary and Wallet Integration
 
 [Symptom diary](http://127.0.0.1:3000/patient/wallet/symptom-diary) is the final Wallet navigation entry. The diary supports optional pain scores, multiple symptoms, explicit absence of symptoms, notes, and local observation times. History offers 7-day, 30-day and all-entry views with edit and confirmed deletion. The chart shows recorded scores as individual points from 0 to 10, with a chronological data table that marks unscored observations.
@@ -228,18 +255,19 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 07A | Patient medical profile and Smart Wallet foundation | Complete, simulated only |
 | 07B | Medical records and document management | Complete, simulated only |
 | 07C | Symptom diary and Wallet integration | Complete, simulated only |
+| 07D | Security architecture and portal separation | Simulated foundation |
 | 08 | Doctor portal | Placeholder only |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 07C |
+| 11 | Testing and optimisation | Regression checks through Phase 07D |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
 
-- Demonstration routes are publicly accessible; no role-based protection is claimed.
+- The public patient preview uses fictional data. Clinical pages use simulated browser authorization. Production protection requires server enforcement.
 - No real records, live device data, production authentication, medical algorithm or validated clinical thresholds.
 - English interface only. Malayalam, Tamil, Hindi and Telugu are selectable preferences awaiting translation.
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Await Phase 07C review before starting Phase 08.
+- Await Phase 07D review before starting Phase 08A.

@@ -1,0 +1,78 @@
+# SmartCast AI security architecture
+
+## Phase 07D and the target system
+
+The current repository serves one Next.js application and a shared design system. Patient navigation stays within the patient shell. Protected-demo clinician pages use the nested `/doctor/(clinical)` layout. Both portals share the identity demo adapter. The Admin Portal is a future interface with a defined governance permission boundary.
+
+**Simulated access controls do not establish production security.** Demo sessions, policy inputs, sample identities and bundled data are visible to the browser. Direct clinician URLs serve a generic sign-in screen before any authorized demo content is shown. The patient preview remains public for fictional data. Client checks, route names, robots settings and unlinked pages provide no protection for real records.
+
+```mermaid
+flowchart LR
+  Public["Public website"]
+  Patient["Patient Portal"]
+  Doctor["Doctor Portal"]
+  Admin["Future Admin Portal"]
+  Identity["Proposed Supabase Auth"]
+  BFF["Portal servers / BFF"]
+  API["Medical API and authorization"]
+  DB["Private PostgreSQL with RLS"]
+  Files["Private document storage"]
+  Audit["Security audit trail"]
+  Public --> Patient
+  Public --> Doctor
+  Patient --> BFF
+  Doctor --> BFF
+  Admin --> BFF
+  BFF <--> Identity
+  BFF --> API
+  API --> DB
+  API --> Files
+  API --> Audit
+```
+
+Possible future hosts include `smartcastai.com`, `patient.smartcastai.com`, `doctor.smartcastai.com`, `admin.smartcastai.com` and `api.smartcastai.com`. These names are illustrative. Keep one codebase initially. Independent deployments can reuse the domain contracts and UI while giving each portal its own same-origin server and host-scoped session.
+
+## Sign-in, verification and session lifecycle
+
+- `/patient/sign-in` preserves the simulated PIN and patient registration flow. `/doctor/sign-in` uses a clinical demo phone challenge. `/login` chooses a portal. The old role query remains a UI shortcut. It cannot assign a role.
+- Doctor access requests create a pending demo applicant only. Approved, pending and suspended accounts are pre-seeded. The mock issues an object registered to one adapter instance, resolves it against private in-memory state, and accepts only the current unexpired reference. This is a simulation and uses publicly documented fixtures.
+- Demo sessions expire after 30 minutes. A fresh sign-in invalidates the prior instance. Sign-out, explicit demo reset and expiry clear session-scoped medical services, in-progress workspace data and the telemetry simulator. Reload restores only fictional fixtures. Preferences may stay in browser storage. No demo medical state or session is stored in browser persistence.
+- Future doctor onboarding follows invitation or application, identity and professional credential verification, approval by an authorized administrator, backend role assignment, mandatory MFA enrollment, and clinical access. Suspension or revocation removes access and closes clinical subscriptions. Pending or suspended status alone does not authorize anything. See [Supabase Auth MFA](https://supabase.com/docs/guides/auth/auth-mfa).
+
+## Permission and relationship policy
+
+| Capability | Patient | Doctor | Admin |
+| --- | --- | --- | --- |
+| Medical information and telemetry | Own approved resources | Active assigned patient, within scope | None by default |
+| Medical records and symptom diary | Read and manage permitted own entries | Review assigned patient entries | None by default |
+| Treatment and follow-up | View instructions and dates shared with the patient | View and manage assigned patient information | None by default |
+| Patient directory and clinical observations | None | Assigned patients only, create attributed observations | None by default |
+| Clinical alerts | Patient-appropriate alerts explicitly addressed to the patient | Review and acknowledge assigned alerts when addressed | None by default |
+| Read-only Patient View | Own patient portal separately | Scoped read-only projection using clinician identity | None by default |
+| Governance | None | None by virtue of being a clinician | Doctor verification, account governance, care relationship administration, device registration and audit review |
+
+`authorize` denies by default. It takes an identity-adapter-resolved session, explicit action, requested surface, a patient identifier derived from the resource owner, and care relationships. Session validity, trusted role, active account, clinician verification, permission and patient association all matter. A patient must own the resource. A doctor must have exactly one applicable active relationship. Pending, revoked, missing or ambiguous relationships deny. In production the API must resolve the owner from storage before authorization, including linked objects such as device packets, documents, alerts and attachments. Caller-supplied IDs select a resource only.
+
+The demo checks pending, active and revoked links against fictional patients. The only exposed sample link points to the assigned patient. Future linking candidates include patient-approved invitations with explicit scope and revocation, and verified clinical enrollment with documented patient consent. The exact workflow and exceptions require owner approval.
+
+## Proposed production contract
+
+- Centralize identity in the proposed Supabase Auth service. Portal servers establish sessions and verify identity on every protected request using the established provider SDK. Validate token signature, issuer, intended audience and expiry against server configuration. Load current account and role assignments from trusted server data. Enforce doctor MFA assurance for clinical access and every sensitive API operation. See [Supabase JWTs](https://supabase.com/docs/guides/auth/jwts) and [server authentication](https://supabase.com/docs/guides/auth/server-side/creating-a-client).
+- Use HTTPS/TLS for portal, API and storage traffic. Prefer opaque portal session handles in host-only, Secure, HttpOnly cookies with an appropriate SameSite policy, narrow scope and no parent-domain sharing. Store provider credentials on the server. Define idle and absolute expiry, rotation on authentication and privilege changes, server-side revocation, refresh error handling and logout. Reevaluate relationship and account state after role, consent or assignment changes. Invalidate caches, streams and outstanding authorizations according to the revocation policy. See [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+- Prefer same-origin browser endpoints per portal. For cookie-authenticated mutations, require an anti-CSRF token and verify the request origin before processing. Keep GET read-only. If a browser-to-API cross-origin exception is approved, enumerate exact trusted origins, methods and headers. Credentialed responses require an explicit origin and must never use a wildcard. CORS is independent of authentication and authorization. See [OWASP CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+- Send every medical-data operation through a backend authorization service. Validate inputs and allowed fields, deny unexpected actions or relationships, return minimal authorized results, and use private/no-store response and cache policies for sensitive data. Apply per-account and request-class rate limits, validation and out-of-scope denial to sign-in, invitations, reads, uploads, mutations and alert actions.
+- Store medical metadata in private PostgreSQL. Use least-privilege database access and row-level security as defense in depth. Private document storage requires explicit authorization for file creation, preview and retrieval, narrow short-lived transfer grants, validated file types and sizes, quarantine and an approved revocation model. Keep database secrets and privileged provider credentials in server-only secret management. See [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) and [storage buckets](https://supabase.com/docs/guides/storage/buckets/fundamentals).
+- Record access decisions, verification approvals, role changes, relationship grants/revocations, document access and clinical actions with actor, resource reference, action, outcome, server time and correlation ID. Restrict audit access and retention. Avoid putting medical content, session secrets or sensitive document metadata in logs, analytics, notification previews or URL paths.
+
+## Threat model and decisions to approve
+
+| Threat | Planned production control |
+| --- | --- |
+| Untrusted role hints or unauthorized role changes | Server-owned roles, explicit permissions and audited administrator approvals |
+| Access to unrelated patient data | Ownership and current relationship checks per action, RLS, and filtered results |
+| Stolen session, stale credentials or suspended access | Short-lived and revocable sessions, MFA, rate limits, and server checks on sensitive operations |
+| Cross-origin actions or browser injection | Same-origin routing, CSRF checks, output encoding, a restrictive content policy and dependency review |
+| Overexposed documents or alert previews | Private storage, minimized notification payloads, delivery-time recipient checks and minimal response bodies |
+| Overprivileged admins or service accounts | Separate governance permissions, least-privilege identities, audit trail and reviewed exceptional access |
+
+Before handling any real records, approve the portal deployment topology, enrollment and consent model, administrator approval process, MFA factors and recovery, session lifetimes and revocation strategy, document transfer and retention policies, and independent backend security verification. Clinical alert rules, staffing, escalation timing and governance remain separate approval decisions. See [Doctor Portal architecture](DOCTOR_PORTAL_ARCHITECTURE.md).

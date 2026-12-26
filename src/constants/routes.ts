@@ -1,6 +1,8 @@
 export const routes = [
   { href: "/", title: "SmartCast AI", group: "public", description: "Explore the research prototype and choose a portal or patient demo." },
   { href: "/login", title: "Login", group: "public", description: "Try patient or doctor sign-in with a fictional account." },
+  { href: "/patient/sign-in", title: "Patient Portal", group: "public", description: "Sign in to a fictional patient account." },
+  { href: "/doctor/sign-in", title: "Doctor Portal", group: "public", description: "Enter the separate clinical sign-in demo." },
   { href: "/register", title: "Register", group: "public", description: "Start a patient or doctor demonstration." },
   { href: "/verify-otp", title: "Verify phone number", group: "public", description: "Enter the simulated code shown on screen. No SMS is sent." },
   { href: "/setup-pin", title: "Set up PIN", group: "public", description: "Create or reset a four-digit demo PIN." },
@@ -16,7 +18,8 @@ export const routes = [
   { href: "/patient/wallet/medical-records", title: "Medical records", group: "wallet", description: "Browse and manage fictional medical documents." },
   { href: "/patient/wallet/symptom-diary", title: "Symptom diary", group: "wallet", description: "Record and review fictional symptoms over time." },
   { href: "/patient/profile", title: "Profile", group: "patient", description: "Manage account, language and appearance preferences." },
-  { href: "/doctor/dashboard", title: "Doctor dashboard", group: "doctor", description: "Assigned patients will appear here after secure clinician sign-in and assignment." },
+  { href: "/doctor/dashboard", title: "Doctor dashboard", group: "doctor", description: "Verify the clinical demo portal boundary." },
+  { href: "/doctor/patient-view", title: "Patient View", group: "doctor", description: "Open a relationship-scoped read-only clinical preview." },
   { href: "/notifications", title: "Notifications", group: "shared", description: "Preview a recent simulated device update." },
   { href: "/settings", title: "Settings", group: "shared", description: "Review preferences for this browser." },
 ] as const;

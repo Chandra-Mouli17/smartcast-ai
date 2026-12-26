@@ -1,15 +1,15 @@
 # Authentication and onboarding demo
 
-Phase 04 demonstrates frontend interactions with fictional data. Both dashboards are public. **Explore Demo** at `/` opens `/patient/dashboard` directly. No action sends SMS, checks credentials with a real provider, retrieves patient records, contacts a reviewer or searches for hardware. Use only the sample data, including when testing recovery.
+The sign-in demo uses fictional accounts. The Patient Portal supports public preview. The independent clinical layout requires a verified demo doctor account. **Explore Demo** at `/` opens `/patient/dashboard` directly. No action sends SMS, checks credentials with a real provider, retrieves patient records, contacts a reviewer or searches for hardware. Use only the sample data, including when testing recovery.
 
 ## Routes and test data
 
 | Entry point | Try it with India (+91) |
 | --- | --- |
 | `/login` | Choose Patient or Doctor. Missing, unknown and repeated role hints show the chooser. |
-| `/login?role=patient` | Use `0000000001` and the default PIN `2468`. Choose **Forgot PIN?** for recovery. |
+| `/patient/sign-in` | Use `0000000001` and the default PIN `2468`. Choose **Forgot PIN?** for recovery. |
 | `/register` or `/register?role=patient` | Use `0000000003` and a new four-digit fictional PIN. Patient is the default registration flow. |
-| `/login?role=doctor` | Use `0000000002` and the displayed six-digit code. |
+| `/doctor/sign-in` | Use `0000000002` for verified, `0000000005` for pending or `0000000006` for suspended, with the displayed code. |
 | `/register?role=doctor` | Choose **Fill sample profile**, then use `0000000004`. |
 
 The numbers are strings with leading zeros. The selector also offers +1, +44 and +971 with simplified demo length checks. **Fill example** selects the appropriate +91 fixture. Role switches change the form only.
@@ -28,12 +28,12 @@ For recovery, start from patient sign-in, choose **Forgot PIN?**, verify a known
 
 ## Doctor walkthrough
 
-Supply a fictional name, professional registration number, hospital or clinic and specialisation. Verify the sample number on `/verify-otp` and choose **Verify and request review**. The status shown on `/onboarding` remains pending. Open `/doctor/dashboard` to see the public demonstration with no assigned patients. Sign out there and use the same number with a fresh demo code to return. Neither the form nor the phone step establishes clinical credentials.
+For an access request, supply fictional details and verify the sample number on `/verify-otp`. **Verify and request review** creates a pending applicant. Pending and suspended accounts see Access denied on the clinical dashboard. Only the seeded verified demo account can open the assigned fictional Patient View. Both old sign-in query links remain supported. See [Security architecture](SECURITY_ARCHITECTURE.md).
 
 ## State and integration boundary
 
 - `src/types/auth.ts` defines the asynchronous service contract. `src/services/mock-auth.ts` creates one in-memory implementation per mounted demo provider. The hard-coded examples in `src/data/mock/accounts.ts` are public. Demonstration codes and one-use, purpose-specific verification results are predictable and provide no security.
-- Form values live in React state. The mock validates the profile and retains the phone, demo PIN, pairing flag, fictional account reference, name and emergency phone for patient sign-in, or phone membership for doctor sign-in. Sign-out clears the active session and outstanding challenge or verification result. Completed mock accounts stay in memory for a return visit within that document. Sign-out discards Wallet edits and restores the account defaults on the next sign-in.
+- Form values live in React state. The mock validates the profile and retains the phone, demo PIN, pairing flag, fictional account reference, name and emergency phone for patient sign-in, or phone membership for doctor sign-in. The adapter resolves only the current issued demo session. It expires after 30 minutes. Sign-out clears the active session and outstanding challenge or verification result. Completed mock accounts stay in memory for a return visit within that document. Sign-out discards Wallet edits and restores the account defaults on the next sign-in.
 - **Reset demo** or a page reload restores the initial fixtures and clears unfinished steps. Direct entry to verification, PIN setup or onboarding without prerequisites offers a restart. App storage is limited to `smartcast.theme` and `smartcast.language`. No credentials or profiles belong in browser storage, URLs, logs or analytics.
 - A future Supabase Auth and FastAPI implementation must replace mock identity, OTP and session handling. Remove displayed codes and fixture shortcuts. Enforce verification, expiry, attempt limits, secure PIN hashing and verification, rate limiting, recovery and stronger verification on the backend. Define session revocation and authenticated API operations before using real data.
 - Server authorisation must check roles, professional verification, patient relationships and consent, with database RLS and auditing. Real pairing requires authenticated device ownership verification and backend authorisation. Never trust a role query, client state, displayed status or typed device ID as evidence of access.

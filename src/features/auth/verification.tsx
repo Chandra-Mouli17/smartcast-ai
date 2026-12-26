@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, MessageSquareText, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
-import { dashboard, validatePin } from "@/lib/auth";
+import { dashboard, signInPath, validatePin } from "@/lib/auth";
 import type { Challenge } from "@/types/auth";
 import { AuthForm, PinField, Restart, Screen, useTask } from "./controls";
 import { useFlow, type Flow, type Phone } from "./flow";
@@ -35,9 +35,9 @@ function CodeForm({flow, challenge, phone}: {flow: Flow; challenge: Challenge; p
   }, [expired]);
 
   function changeNumber() {
-    if (doctorLogin) return go(null, "/login?role=doctor");
+    if (doctorLogin) return go(null, signInPath("doctor"));
     const next = { purpose, phone, ...(professional && {professional}) };
-    go(next, recovery ? "/login?role=patient" : "/register?role=" + purpose);
+    go(next, recovery ? signInPath("patient") : "/register?role=" + purpose);
   }
 
   async function verify() {
@@ -48,7 +48,7 @@ function CodeForm({flow, challenge, phone}: {flow: Flow; challenge: Challenge; p
       setSession(session);
       router.replace(dashboard(session.role));
     } else if (purpose === "doctor" && professional) {
-      const session = await service.registerDoctor(proof, professional);
+      const session = await service.requestDoctorAccess(proof, professional);
       setSession(session);
       go({purpose, pending:true}, "/onboarding");
     } else go({ purpose, proof, phone }, "/setup-pin");
@@ -84,7 +84,7 @@ export function PinSetup() {
   const [done, setDone] = useState(false);
   const task = useTask();
   if (done) return <Screen title="Demo PIN updated" icon={CircleCheck} subtitle="Use your new PIN until you refresh or reset this demo.">
-    <Button onClick={() => go(null,"/login?role=patient")}>Return to sign in</Button>
+    <Button onClick={() => go(null,signInPath("patient"))}>Return to sign in</Button>
   </Screen>;
   if (!flow?.proof || (flow.purpose !== "patient" && flow.purpose !== "recovery")) return <Restart />;
   const {purpose, phone, proof} = flow;
@@ -100,7 +100,7 @@ export function PinSetup() {
     setConfirm("");
   }
   return <Screen title={recovery ? "Reset your PIN" : "Create your PIN"} icon={KeyRound} step={recovery ? [3,3] : [4,6]}
-    back={() => go({purpose,...(phone && {phone})},recovery ? "/login?role=patient" : "/register?role=patient")}
+    back={() => go({purpose,...(phone && {phone})},recovery ? signInPath("patient") : "/register?role=patient")}
     subtitle="Choose four digits only for this demo. Never reuse a real PIN.">
     <AuthForm task={task} action={save} label={recovery ? "Reset PIN" : "Continue"}>
       <PinField label="New PIN" value={pin} change={setPin} />

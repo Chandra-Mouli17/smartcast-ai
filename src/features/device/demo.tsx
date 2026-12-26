@@ -46,5 +46,5 @@ export function DeviceControls() {
 
 export function ExploreLink({children, className}: {children: ReactNode; className: string}) {
   const {select} = useDeviceDemo();
-  return <Link className={className} href="/patient/dashboard" onNavigate={() => select("connected")}>{children}</Link>;
+  return <Link className={className} href="/patient/dashboard" prefetch={false} onNavigate={() => select("connected")}>{children}</Link>;
 }

@@ -33,7 +33,7 @@ npm run test:smoke
 
 For another local port, set `$env:SMOKE_BASE_URL='http://127.0.0.1:3001'`. Smoke tests only allow loopback targets. To preview a production build, stop the dev server and run `npm start` after `npm run build`.
 
-With Chrome installed, run `npm run test:browser` against the development server for the design system. Run `npm run test:landing` for the public page, `npm run test:auth` for onboarding, `npm run test:device` for the dashboard and `npm run test:monitoring` for live simulation and charts. These four also work against a local production build. All use Playwright Core. Run `npm run test:wallet` against either build for medical profile interactions and privacy. Set `WALLET_SCREENSHOTS=1` against the production build to capture the Wallet screens. Run `npm run test:medical-records` against either build for document workflows, file downloads and privacy. Set `WALLET_SCREENSHOTS=1` against the production build to capture Phase 07B evidence. Run `npm run test:symptom-diary` against either build for diary workflows and privacy. The same `WALLET_SCREENSHOTS=1` setting captures Phase 07C evidence. Screenshot directories under `artifacts/` stay outside Git.
+With Chrome installed, run `npm run test:browser` against the development server for the design system. Run `npm run test:landing` for the public page, `npm run test:auth` for onboarding, `npm run test:device` for the dashboard and `npm run test:monitoring` for live simulation and charts. These four also work against a local production build. All use Playwright Core. Run `npm run test:wallet` against either build for medical profile interactions and privacy. Set `WALLET_SCREENSHOTS=1` against the production build to capture the Wallet screens. Run `npm run test:medical-records` against either build for document workflows, file downloads and privacy. Set `WALLET_SCREENSHOTS=1` against the production build to capture Phase 07B evidence. Run `npm run test:symptom-diary` against either build for diary workflows and privacy. The same `WALLET_SCREENSHOTS=1` setting captures Phase 07C evidence. Run `npm run test:security` against either build to check the simulated portal and relationship boundaries. Set `SECURITY_SCREENSHOTS=1` against production to capture Phase 07D. Screenshot directories under `artifacts/` stay outside Git.
 
 ## Routes
 
@@ -42,15 +42,16 @@ With Chrome installed, run `npm run test:browser` against the development server
 | Public | `/`, `/login`, `/register`, `/verify-otp`, `/setup-pin`, `/onboarding` |
 | Patient demonstrations | `/patient/dashboard`, `/patient/monitoring`, `/patient/battery`, `/patient/wallet`, `/patient/profile` |
 | Smart Wallet details | `/patient/wallet/patient-details`, `/patient/wallet/medical-history`, `/patient/wallet/vital-signs`, `/patient/wallet/treatment`, `/patient/wallet/medical-records`, `/patient/wallet/symptom-diary` |
-| Doctor demonstration | `/doctor/dashboard` |
+| Portal sign-in | `/patient/sign-in`, `/doctor/sign-in` |
+| Doctor demonstration | `/doctor/dashboard`, `/doctor/patient-view` |
 | Shared | `/notifications`, `/settings` |
 | Development only | `/design-system` |
 
-At `/`, Get Started jumps to the portal choices. Sign In opens `/login`. Choosing a role displays the corresponding public preview at `/login?role=patient` or `/login?role=doctor`. Explore Demo opens the simulated patient dashboard directly.
+At `/`, Get Started jumps to the portal choices. Sign In opens `/login`. Choosing a portal opens its dedicated sign-in page. The original role-query links remain available. Explore Demo opens the simulated patient dashboard directly.
 
 Patient navigation follows Home → Monitoring → Battery → Smart Wallet → Profile. Open the header bell for notifications or Profile for account, language and appearance. Light, Dark and System preferences persist locally. See the [design system](docs/DESIGN_SYSTEM.md) for tokens, breakpoints, components and accessibility guidance.
 
-All portal routes are public demonstrations. Unknown paths return a custom HTTP 404 page.
+The patient preview is public. Doctor pages use fictional accounts and simulated access controls. These checks do not establish production security. Unknown paths return a custom HTTP 404 page.
 
 ## Explore simulated telemetry
 
@@ -76,18 +77,19 @@ See [Smart Wallet architecture](docs/SMART_WALLET_ARCHITECTURE.md) for the date,
 
 Use fictional data only. Select **Fill example** on the sign-in screen or use the numbers below with India (+91).
 
-| Portal | Returning demo number | Sign-in | New registration number |
+| Portal | Returning demo number | Sign-in | Registration or request number |
 | --- | --- | --- | --- |
 | Patient | `0000000001` | Default PIN `2468` | `0000000003` |
-| Doctor | `0000000002` | On-screen code `123456` | `0000000004` |
+| Doctor, verified demo | `0000000002` | On-screen code `123456` | `0000000004` for a pending request |
+| Doctor, pending or suspended demo | `0000000005` or `0000000006` | On-screen code `123456` | — |
 
-Start patient registration at `/register` or doctor registration at `/register?role=doctor`. Use the displayed code, built-in sample profiles and device code `SC-DEMO-01`. Pairing can be skipped. A doctor review always stays pending. No SMS, real credentials, patient records or hardware are involved.
+Start patient registration at `/register` and use the built-in sample profile and device code `SC-DEMO-01`. Pairing can be skipped. **Request doctor access** opens a pending fictional review at `/register?role=doctor`. Only the pre-seeded verified claimant can open the clinical placeholder and the assigned sample in read-only Patient View.
 
 Sign out from Profile or the doctor dashboard to try returning in the same tab. Reload or choose **Reset demo** to restore the fictional accounts. The app saves only appearance and language preferences. The interface remains in English. See the [authentication walkthrough](docs/AUTHENTICATION_FLOW.md) for recovery, error cases and backend requirements.
 
 ## Architecture and boundaries
 
-See [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
+See [security architecture](docs/SECURITY_ARCHITECTURE.md), [Doctor Portal contract](docs/DOCTOR_PORTAL_ARCHITECTURE.md), [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).
 

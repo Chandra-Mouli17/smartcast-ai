@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { Brand } from "./brand";
+import { PatientAccessMessage } from "@/features/portal/portal";
+import { useDemo } from "@/features/auth/session";
 import { AuthFrame } from "@/features/auth/flow";
 import { DeviceControls } from "@/features/device/demo";
 import { usePathname } from "next/navigation";
@@ -39,12 +41,17 @@ export function PageHeader({ title, patient, collapsed, toggle, wallet }: {
 
 export function AppShell({children}: {children: ReactNode}) {
   const path = usePathname();
+  const { access, sessionExpired } = useDemo();
   const [collapsed, setCollapsed] = useState(false);
   if (path === "/") return children;
 
   const route = routes.find(item => item.href === path);
   if (route?.group === "public") return <AuthFrame>{children}</AuthFrame>;
+  if (route?.group === "doctor") return children;
   const patient = route?.group === "patient" || route?.group === "shared" || route?.group === "wallet";
+  if (patient && (sessionExpired || (access && (access.actor.role !== "patient" || access.actor.status !== "active")))) {
+    return <PatientAccessMessage expired={sessionExpired} />;
+  }
   const wallet = path === "/patient/wallet" || route?.group === "wallet";
   const title = route?.title ??
     (path === "/design-system" && process.env.NODE_ENV === "development" ? "Design system" : "Page not found");
@@ -82,7 +89,7 @@ export function AppShell({children}: {children: ReactNode}) {
           <summary>Demo pages <ChevronDown aria-hidden="true" /></summary>
           <div>
             <Link href="/patient/dashboard">Patient preview</Link>
-            {routes.filter(item => item.group === "doctor" || item.href === "/login" || item.href === "/register")
+            {routes.filter(item => item.href === "/doctor/dashboard" || item.href === "/login" || item.href === "/register")
               .map(item => <Link key={item.href} href={item.href}>{item.title}</Link>)}
             {process.env.NODE_ENV === "development" && <Link href="/design-system">Design system</Link>}
           </div>
