@@ -7,6 +7,7 @@ import type { AuthService, Session } from "@/types/auth";
 import { Button } from "@/components/ui/primitives";
 import type { DeviceMode } from "@/types/telemetry";
 import { DeviceDemo } from "@/features/device/demo";
+import { createTelemetryProvider } from "@/services/telemetry-stream";
 
 interface DemoContext {
   service: AuthService;
@@ -19,22 +20,30 @@ const Demo = createContext<DemoContext | null>(null);
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [service, setService] = useState(() => createMockAuth());
   const [session, updateSession] = useState<Session | null>(null);
-  const [scenario, select] = useState<DeviceMode | null>(null);
+  const [source] = useState(() => createTelemetryProvider({
+    fixed:typeof window !== "undefined" && new URLSearchParams(window.location.search).get("simulation") === "fixed",
+  }));
+  const [scenario, setScenario] = useState<DeviceMode | null>(null);
+  function select(next:DeviceMode) {
+    source.setMode(next);
+    setScenario(next);
+  }
   const auth = useMemo(() => {
     function setSession(next: Session | null) {
       updateSession(next);
-      select(null);
+      source.setMode(next?.role === "patient" && !next.paired ? "unpaired" : "connected");
+      setScenario(null);
     }
     function reset() {
       setService(createMockAuth());
       setSession(null);
     }
     return { service, session, setSession, reset };
-  }, [service, session]);
+  }, [service, session, source]);
   const skipped = session?.role === "patient" && !session.paired;
   const mode = scenario ?? (skipped ? "unpaired" : "connected");
   return <Demo.Provider value={auth}>
-    <DeviceDemo.Provider value={{mode,select,skipped}}>{children}</DeviceDemo.Provider>
+    <DeviceDemo.Provider value={{mode,select,skipped,source}}>{children}</DeviceDemo.Provider>
   </Demo.Provider>;
 }
 

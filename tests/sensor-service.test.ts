@@ -3,14 +3,15 @@ import test from "node:test";
 import { DEMO_DEVICE_ID } from "../src/data/mock/telemetry.ts";
 import { simulatedSensorService as service } from "../src/services/simulated-sensor-service.ts";
 
-test("latest sample contains four unique FSR channels and explicitly simulated units", async () => {
+test("latest sample uses one uncalibrated FSR and explicitly simulated units", async () => {
   const reading = await service.getLatest(DEMO_DEVICE_ID);
   assert.equal(reading.source, "simulated");
-  assert.deepEqual(reading.fsr.map((sensor) => sensor.sensorId), ["fsr-1", "fsr-2", "fsr-3", "fsr-4"]);
+  assert.deepEqual(reading.fsr.map((sensor) => sensor.sensorId), ["fsr-1"]);
+  assert.equal(reading.fsr[0]?.rawAdc,1025);
   for (const sensor of reading.fsr) {
     assert.equal(sensor.unit, "count");
     assert.equal(sensor.calibration, "uncalibrated");
-    assert.ok(Number.isInteger(sensor.rawAdc) && sensor.rawAdc >= 0 && sensor.rawAdc <= 4095);
+    assert.ok(sensor.rawAdc !== null && Number.isInteger(sensor.rawAdc) && sensor.rawAdc >= 0 && sensor.rawAdc <= 4095);
   }
   assert.equal(reading.environment.temperatureCelsius, 29.3);
   assert.equal(reading.environment.relativeHumidityPercent, 58);

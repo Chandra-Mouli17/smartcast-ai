@@ -1,21 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { Select } from "@/components/ui/primitives";
 import { deviceSnapshot } from "@/services/device";
-import type { DeviceHistory, DeviceMode } from "@/types/telemetry";
+import type { DeviceHistory, DeviceMode, TelemetryProvider } from "@/types/telemetry";
 
 const scenarios = {
   connected:"Connected", disconnected:"Disconnected", connecting:"Connecting",
   unpaired:"Device not paired", loading:"Loading", unavailable:"Data unavailable",
   error:"Error", stale:"Stale telemetry", "missing-charge":"Missing charge", charging:"Charging",
+  "missing-sensors":"Missing sensor data", partial:"Partial sensor failure", paused:"Paused simulation",
 } satisfies Record<DeviceMode,string>;
 
 export const DeviceDemo = createContext<{
   mode: DeviceMode;
   select: (mode: DeviceMode) => void;
   skipped: boolean;
+  source: TelemetryProvider;
 } | null>(null);
 
 export function useDeviceDemo() {
@@ -25,7 +27,14 @@ export function useDeviceDemo() {
 }
 
 export function useDevice(history: DeviceHistory) {
-  return deviceSnapshot(history,useDeviceDemo().mode);
+  const {source,mode} = useDeviceDemo();
+  const current = useSyncExternalStore(source.subscribe,source.getSnapshot,()=>undefined);
+  return deviceSnapshot(current === undefined ? history : current,mode);
+}
+
+const noSubscription = () => () => {};
+export function useLocalTime() {
+  return useSyncExternalStore(noSubscription,()=>true,()=>false);
 }
 
 export function DeviceControls() {

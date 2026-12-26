@@ -1,0 +1,81 @@
+.stream-bar,.stream-state,.stream-live,.sensor-choice > span:first-child,.trend-header,.periods {
+  display:flex; align-items:center; gap:.625rem;
+}
+.stream-bar,.stream-state,.trend-header { flex-wrap:wrap }
+.stream-bar { gap:.75rem 1.5rem }
+.stream-bar > div:first-child { margin-right:auto }
+.stream-bar .btn { font-size:.9rem; padding:.625rem 1rem }
+.stream-bar .device-update { margin-top:.25rem; font-size:.875rem }
+.stream-state { gap:1.25rem }
+.stream-live { color:var(--action); font-weight:660 }
+.stream-live::before {
+  content:""; width:.6rem; height:.6rem; border-radius:50%; background:var(--brand);
+  box-shadow:0 0 0 4px var(--soft); margin-left:.25rem;
+}
+.sensor-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem }
+.sensor-choice { text-align:left; padding:clamp(1rem,1.6vw,1.5rem); display:flex; flex-direction:column; gap:.375rem }
+.sensor-choice:hover { border-color:var(--brand) }
+.sensor-choice[aria-pressed=true] { background:var(--hero-start); border-color:var(--action); box-shadow:inset 0 0 0 1px var(--action) }
+.sensor-choice > span:first-child { font-size:.9375rem; font-weight:570; letter-spacing:-.02em }
+.sensor-choice svg { color:var(--action) }
+.sensor-choice strong { font-size:clamp(1.625rem,2.3vw,2.125rem); letter-spacing:-.045em; line-height:1.4; margin-top:.45rem; font-variant-numeric:tabular-nums }
+.sensor-choice strong small { font-size:.9375rem; font-weight:550; letter-spacing:-.02em; color:var(--muted) }
+.sensor-choice .missing-value { font-size:1.125rem }
+.sensor-caption,.trend-header p { font-size:.875rem; color:var(--muted) }
+.trend-header { justify-content:space-between; gap:.75rem }
+.trend-header p { flex-basis:100% }
+.periods { border-radius:var(--radius-control); background:var(--canvas); padding:.25rem; gap:.125rem }
+.periods button {
+  min-height:2.75rem; min-width:2.75rem; flex:auto; padding:.375rem .875rem;
+  font-size:.875rem; color:var(--muted); border-radius:.625rem; font-weight:580;
+}
+.periods button:hover { color:var(--action) }
+.periods button[aria-pressed=true] { background:var(--soft); color:var(--action); box-shadow:var(--shadow-low); font-weight:680 }
+.trend .chart { height:clamp(13rem,24vh,17rem); margin:1rem 0 .625rem }
+.trend .chart > p { display:grid; height:100%; place-items:center }
+.trend .table-wrap { max-height:18rem }
+.trend thead { position:sticky; top:0; background:var(--surface) }
+.technical { padding-block:.75rem }
+.technical .two-up { padding-block:1rem }
+.technical .card { background:var(--canvas); box-shadow:none; padding:1.25rem }
+.technical h2 { font-size:1.0625rem }
+.technical dt,.technical p + p { margin-top:.5rem }
+.technical dt { font-weight:600 }
+.technical dd { font-variant-numeric:tabular-nums }
+@container (width < 61rem) {
+  .sensor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem }
+  .sensor-choice { gap:.125rem }
+  .sensor-choice strong { margin-top:.25rem }
+  .stream-bar { gap:.75rem }
+  .stream-state { gap:.75rem }
+}
+@container (width < 46rem) {
+  .stream-bar { display:grid; grid-template-columns:1fr auto; gap:.5rem }
+  .stream-state { grid-column:1/-1; grid-row:2; font-size:.9rem }
+  .stream-bar .btn { padding-inline:.75rem; gap:.5rem }
+  .stream-bar .btn svg { width:1.125rem }
+  .stream-bar .device-update { font-size:.8125rem; gap:.375rem }
+  .trend-header,.periods { width:100% }
+  .trend-header h2 { font-size:1.125rem }
+  .periods button { padding-inline:.25rem; font-size:.8125rem }
+  .trend .chart { height:12rem; margin-left:-.5rem }
+  .technical .two-up { grid-template-columns:minmax(0,1fr) }
+}
+@container (width < 32rem) {
+  .sensor-grid { gap:.625rem }
+  .sensor-choice { padding:.875rem .75rem; border-radius:1rem }
+  .sensor-choice > span:first-child { font-size:.8125rem; gap:.375rem }
+  .sensor-choice svg { width:1rem }
+  .sensor-choice strong { font-size:1.5rem }
+  .sensor-choice strong small { font-size:.75rem }
+  .sensor-caption { font-size:.75rem }
+  .trend .card { padding:1rem }
+  .trend-header p { font-size:.8125rem }
+  .stream-bar .device-update svg { display:none }
+}
+@container (width < 22rem) {
+  .stream-bar,.sensor-grid { display:flex; flex-direction:column; align-items:stretch }
+  .periods { flex-wrap:wrap }
+  .periods button { flex-basis:45% }
+  .sensor-choice > span:first-child { flex-wrap:wrap }
+}

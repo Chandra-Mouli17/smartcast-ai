@@ -4,7 +4,7 @@
 
 `App Router page → sensor-service factory → SensorService interface → simulated adapter → deterministic fixtures`
 
-`Home, Battery, Monitoring and Notifications → readDevice → shared deviceSnapshot projection → presentation`
+`Server fixtures → hydration → shared TelemetryProvider → deviceSnapshot → Home, Battery, Monitoring and Notifications`
 
 Server Components read the sensor service and pass serializable values to presentation components. AppShell receives server-rendered children and selects the landing page, authentication frame, patient shell or standalone navigation. Interactive components, theme controls and the chart use client boundaries. Only theme and language preferences use browser storage. Navigation and route metadata share a typed route registry.
 
@@ -16,13 +16,13 @@ Server Components read the sensor service and pass serializable values to presen
 | `src/components/ui/` | Typed primitives, interactive patterns and theme selector |
 | `src/components/layout/` | Responsive app shell, page header and placeholder presentation |
 | `src/components/dashboard/` | Connectivity, battery and sensor indicators |
-| `src/components/charts/` | ChartContainer, temperature line and battery charge area charts |
+| `src/components/charts/` | ChartContainer, selectable sensor trends and battery charge chart |
 | `src/features/device/` | Patient home, battery, scenario controls, status and technical notification preview |
 | `src/features/monitoring/` | Domain-specific telemetry presentation |
 | `src/features/landing/` | Public content, compact header, scoped styles and reusable role links |
 | `src/features/auth/` | Portal forms, steps, transient session, recovery and pairing |
 | `src/lib/` | Environment validation, theme initialization, locale registry, role and form helpers |
-| `src/services/` | Sensor adapter selection and isolated mock authentication service |
+| `src/services/` | Sensor adapters, bounded telemetry simulator and isolated mock authentication service |
 | `src/types/` | Telemetry, profile, challenge, session and service contracts |
 | `src/constants/` | Typed route registry |
 | `src/data/mock/` | Fixed synthetic sensor and fictional account fixtures |
@@ -38,13 +38,13 @@ Each mounted root `DemoProvider` owns one `AuthService` instance and an optional
 
 Pairing maps the demo code to the same fictional device used by the telemetry service. Skipping pairing hides samples until the user explicitly previews a paired device. Profile continues to report the account's pairing choice. The greeting uses Ari from the fictional profile fixture. Entered profile details are discarded after registration. See [authentication flows](AUTHENTICATION_FLOW.md) for state lifetimes and walkthroughs.
 
-## Phase 05 device simulation
+## Shared device simulation
 
-Server route components call `readDevice()` once per render. The simulated adapter returns four chronological samples for `demo-cast-001`. The last entry supplies the device overview, monitoring metrics, most recent chart point and battery notification. There is no parallel latest request, interval, subscription, WebSocket or browser telemetry cache. These pages can be prerendered because the same fictional series is public.
+Server route components call `readDevice()` for a deterministic server snapshot. After hydration the shared provider uses the browser clock and an initial synthetic history. Active subscribers share one five-second timer. Fixed mode retains the historical fixtures without running a timer. See [telemetry architecture](TELEMETRY_ARCHITECTURE.md) for the provider contract, test mode, range selection, validation and future ESP32-C3 Mini integration.
 
 The in-memory demo provider keeps an optional scenario override separate from the authentication context. Only components using the device context need to respond when it changes. Without an override, a patient who skipped pairing sees an unpaired state. The public preview defaults to connected. Signing in or out, resetting or reloading clears overrides. Choosing a scenario never changes the account. The selector is under **Demo pages** in the patient footer.
 
-`deviceSnapshot` in `src/services/device.ts` combines server history and the selected scenario. Its discriminated result carries pairing and status. Only states with readings expose a non-null latest sample and history. The simulation represents a fixed point in time. Timestamps are displayed in UTC and never replaced with the browser clock. Staleness is an explicit test case, with no inferred freshness interval.
+`deviceSnapshot` in `src/services/device.ts` combines server history and the selected scenario. Its discriminated result carries pairing and status. Only states with readings expose a non-null latest sample and history. Timestamps are stored in UTC and shown in local time after hydration. Staleness is an explicit test case, with no inferred freshness interval.
 
 | Scenario | Display rule |
 | --- | --- |
@@ -57,14 +57,16 @@ The in-memory demo provider keeps an optional scenario override separate from th
 | Error | Failed read or simulated error. Offer a retry |
 | Missing charge | Keep earlier history, omit the gauge and charging label, show unavailable in the final table row |
 | Charging | Show a known charging flag alongside the sample percentage |
+| Missing sensors or partial failure | Keep available fields, mark missing channels and show the last valid time where available |
+| Paused simulation | Retain readings until resumed and mark missed updates in the history |
 
 The battery series uses the recorded charge directly. A null charge creates a gap and a recorded zero remains numeric. An absent charging flag is unknown. The gauge and chart express charge only. No low-charge threshold, battery health metric, remaining-time prediction or physical measurement circuit is assumed. The notification preview derives a single technical event from the same state. There is no notification queue, delivery or acknowledgement system.
 
 ## Sensor contract and units
 
-Every sample carries a synthetic device ID, a `source: simulated` discriminator, ISO 8601 UTC sample timestamp, and last-seen timestamp. Samples are fixed at 2026-01-01 10:00–10:03 UTC. Connection state is a simulated sample field, not a live connectivity check.
+Every sample carries a synthetic device ID, a `source: simulated` discriminator, ISO 8601 UTC sample timestamp, and last-seen timestamp. The original four fixed timestamps remain available in deterministic mode. Connection state is a simulated sample field, not a live connectivity check.
 
-- Four identified FSR channels expose raw ADC counts and explicit uncalibrated status. Fixtures assume 12-bit ADC counts (0–4095); this is a demo acquisition convention, not a confirmed ESP32 pin/range specification. Real acquisition and per-sensor calibration remain future work. Never interpret counts as Newtons or compartment pressure.
+- The current prototype has one FSR channel exposing uncalibrated raw ADC counts. This supersedes the earlier four-channel proposal in the unchanged handover. Fixtures assume 12-bit ADC counts (0–4095); this is a demo acquisition convention, not a confirmed ESP32 pin/range specification. Real acquisition and per-sensor calibration remain future work. Never interpret counts as Newtons or compartment pressure.
 - BME280 temperature uses °C, relative humidity uses % RH, and atmospheric pressure uses hPa. Atmospheric pressure is not limb compartment pressure.
 - MPU6050 three-axis acceleration uses m/s² and angular velocity uses rad/s. These are documented frontend SI conventions for scaled readings, not raw register values; a future ingestion adapter must convert validated hardware payloads accordingly. No motion algorithm is implemented.
 - Battery charge uses percent, plus charging state; it does not represent battery health.
@@ -83,4 +85,4 @@ Basic response headers prevent MIME sniffing and framing and restrict unused dev
 
 The [design system](DESIGN_SYSTEM.md) defines the palette, keyboard conventions and responsive shell. The same registry drives desktop, tablet and phone navigation in the order Home, Monitoring, Battery, Smart Wallet and Profile. Notifications and settings are secondary. The doctor demonstration uses a standalone header. The development component gallery returns a 404 in production.
 
-At `/`, AppShell passes through the public page, which renders its own landmarks and reuses the brand and theme preference. Its static content includes the existing local SVG. Only the header needs client interactions. The login page reads the optional role query at request time. Only single values of `patient` and `doctor` affect the selected preview. Missing, repeated or unknown values show the chooser. Never use the query as proof of identity or authorisation.
+At `/`, AppShell passes through the public page, which renders its own landmarks and reuses the brand and theme preference. Its static content includes the existing local SVG. The header and demo entry links use client interactions. The login page reads the optional role query at request time. Only single values of `patient` and `doctor` affect the selected preview. Missing, repeated or unknown values show the chooser. Never use the query as proof of identity or authorisation.

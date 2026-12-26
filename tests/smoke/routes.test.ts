@@ -30,7 +30,8 @@ for (const route of routes) {
     }
     if (route.href === "/patient/monitoring") {
       assert.match(html, /Simulated demonstration data/);
-      assert.match(html, /fsr-4/);
+      assert.match(html, /fsr-1/);
+      assert.doesNotMatch(html, /fsr-[234]/);
       assert.match(html, /ADC counts/);
     }
   });

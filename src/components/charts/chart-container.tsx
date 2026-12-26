@@ -1,12 +1,17 @@
 import { Card } from "@/components/ui/primitives";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-export function ChartContainer({title, children, table}: {title: string; children: ReactNode; table: ReactNode}) {
+export function ChartContainer({title, children, table, controls, empty}: {
+  title:string; children:ReactNode; table:ReactNode | (() => ReactNode); controls?:ReactNode; empty?:boolean;
+}) {
+  const [expanded,setExpanded] = useState(false);
   return <Card>
-    <h2>{title}</h2>
-    <div className="chart">{children}</div>
-    <details><summary>View data table</summary>
-      <div className="table-wrap" role="region" aria-label={title} tabIndex={0}>{table}</div>
-    </details>
+    {controls ? <div className="trend-header"><h2>{title}</h2>{controls}</div> : <h2>{title}</h2>}
+    <div className="chart">{empty ? <p className="muted">No readings available for this range.</p> : children}</div>
+    {!empty && <details onToggle={event=>setExpanded(event.currentTarget.open)}><summary>View data table</summary>
+      <div className="table-wrap" role="region" aria-label={title} tabIndex={0}>
+        {typeof table === "function" ? expanded && table() : table}
+      </div>
+    </details>}
   </Card>;
 }

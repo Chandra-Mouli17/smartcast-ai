@@ -89,13 +89,14 @@ try {
     await expectTheme(mode);
     await checkContrast();
     for (const destination of ["dashboard","monitoring","battery","wallet","profile","../settings","../notifications","../design-system"]) {
-      await page.goto("/patient/" + destination);
+      await page.goto("/patient/" + destination + (destination === "monitoring" ? "?simulation=fixed" : ""));
       await page.evaluate(() => document.fonts.ready);
       await expectTheme(mode);
       if (destination === "monitoring") {
         await page.locator(".recharts-line-curve").waitFor();
         await page.getByText("View data table").click();
-        assert.equal(await page.locator("tbody tr").count(), 4);
+        await page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 61);
+        assert.deepEqual((await page.locator("tbody td").allTextContents()).slice(-4),["29","29.1","29.2","29.3"]);
       }
       for (const [width,height] of sizes) {
         await page.setViewportSize({ width, height });

@@ -33,7 +33,7 @@ npm run test:smoke
 
 For another local port, set `$env:SMOKE_BASE_URL='http://127.0.0.1:3001'`. Smoke tests only allow loopback targets. To preview a production build, stop the dev server and run `npm start` after `npm run build`.
 
-With Chrome installed, run `npm run test:browser` against the development server for the design system, `npm run test:landing` for the public page, `npm run test:auth` for onboarding and `npm run test:device` for device states and charts. The last three also work against a local production build. All use Playwright Core. Screenshots in `artifacts/phase-02/` through `artifacts/phase-05/` stay outside Git.
+With Chrome installed, run `npm run test:browser` against the development server for the design system. Run `npm run test:landing` for the public page, `npm run test:auth` for onboarding, `npm run test:device` for the dashboard and `npm run test:monitoring` for live simulation and charts. These four also work against a local production build. All use Playwright Core. Screenshots in `artifacts/phase-02/` through `artifacts/phase-06/` stay outside Git.
 
 ## Routes
 
@@ -57,7 +57,9 @@ Open [Home](http://127.0.0.1:3000/patient/dashboard) to see the sample device, l
 
 Open **Demo pages** in the patient footer and change **Simulated device state**. The choice follows client navigation. Refreshing restores the public paired demo. Try **Disconnected**, **Stale telemetry** and **Missing charge** to see how previous and unavailable values are labelled. An account that skipped pairing can explore a sample device without changing its pairing status.
 
-The four samples are fixed at 10:00–10:03 UTC on 1 January 2026. The final recorded charge is 79%. The chart shows simulated charge only. Battery health, run time, charge time and hardware specifications remain unknown.
+The live demonstration updates every five seconds while a device view is open. Choose a sensor card and one of the four time ranges. Pause the simulation before switching pages to compare the same packet. Expand **Technical sensor details** for the FSR channel, motion axes and atmospheric pressure. The active ESP32-C3 Mini configuration uses one uncalibrated FSR. All history is synthetic. Timestamps display in the browser's local time zone.
+
+For repeatable checks, open [fixed Monitoring](http://127.0.0.1:3000/patient/monitoring?simulation=fixed). Its final four samples are fixed at 10:00–10:03 UTC on 1 January 2026, ending at 79% charge. See [telemetry architecture](docs/TELEMETRY_ARCHITECTURE.md) for sensor units, validation, data gaps, configuration and integration requirements.
 
 ## Try the sign-in demo
 
@@ -78,4 +80,4 @@ See [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress 
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).
 
-No production database, medical algorithms, live telemetry, notification delivery, translation engine or deployment is included.
+No production database, medical algorithms, physical telemetry, notification delivery, translation engine or deployment is included.

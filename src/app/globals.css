@@ -50,6 +50,19 @@
   table { width:100%; font-variant-numeric:tabular-nums }
   caption { padding-block:.75rem; text-align:left }
 }
+/* Leave the framework's development badge clear of navigation and headings. */
+html[data-development] .skip { left:4.25rem }
+html[data-development] .shell:not(.collapsed) .sidebar .brand { padding-left:2.625rem }
+html[data-development] .collapsed .sidebar .brand { margin-top:3rem }
+html[data-development] :is(.public-header,.auth-frame > header,.standalone .topbar) .brand { margin-left:2.75rem }
+@media (max-width:47.999rem) {
+  html[data-development] .shell .bar-inner { padding-left:4.125rem }
+  html[data-development] .bar-tools { gap:.5rem }
+}
+@media (max-width:24rem) {
+  html[data-development] .demo-label { display:none }
+  html[data-development] :is(.public-header,.auth-frame > header) .brand svg { display:none }
+}
 @media (prefers-reduced-motion:reduce) {
   *,*::after,*::before { transition-duration:0s !important; animation:none !important; scroll-behavior:auto !important }
 }

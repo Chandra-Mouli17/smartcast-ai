@@ -1,5 +1,6 @@
 import { BatteryCharging, BatteryMedium, Wifi, WifiOff, type LucideIcon } from "lucide-react";
-import { Card, StatusBadge } from "@/components/ui/primitives";
+import { StatusBadge } from "@/components/ui/primitives";
+import type { ReactNode } from "react";
 import type { SensorReading } from "@/types/telemetry";
 
 export function ConnectivityIndicator({ status }: SensorReading["connectivity"]) {
@@ -16,8 +17,13 @@ export function BatteryIndicator({chargePercent, charging}: SensorReading["batte
   return <span className="battery"><Icon aria-hidden="true" />{chargePercent}% {charging ? "charging" : "battery"}</span>;
 }
 
-export function SensorMetricCard({label, value, icon: Icon}: { label: string; value: string; icon: LucideIcon }) {
-  return <Card className="metric">
-    <h2><Icon aria-hidden="true" />{label}</h2><strong>{value}</strong>
-  </Card>;
+export function SensorMetricCard({label,value,unit,icon:Icon,selected,choose,children}: {
+  label:string; value:number | null; unit:string; icon:LucideIcon; selected:boolean; choose:()=>void; children:ReactNode;
+}) {
+  return <button type="button" className="card sensor-choice" aria-pressed={selected} onClick={choose}>
+    <span><Icon aria-hidden="true" />{label}</span>
+    {value === null ? <strong className="missing-value">Unavailable</strong> :
+      <strong>{value} <small>{unit}</small></strong>}
+    {children}
+  </button>;
 }

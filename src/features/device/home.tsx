@@ -14,10 +14,10 @@ export function HomeDevice({history,children}: {history: DeviceHistory; children
   const {latest,status} = device;
   const previous = status !== "connected";
   const metrics = [
-    {icon:Thermometer, label:"Temperature", value:latest.environment.temperatureCelsius + " °C"},
-    {icon:Droplets, label:"Relative humidity", value:latest.environment.relativeHumidityPercent + "% RH"},
-    {icon:Hand, label:"Contact force", value:latest.fsr.length + " sensors"},
-    {icon:Activity, label:"Motion data", value:"Available"},
+    {icon:Thermometer, label:"Temperature", value:latest.environment.temperatureCelsius === null ? "Unavailable" : latest.environment.temperatureCelsius + " °C"},
+    {icon:Droplets, label:"Relative humidity", value:latest.environment.relativeHumidityPercent === null ? "Unavailable" : latest.environment.relativeHumidityPercent + "% RH"},
+    {icon:Hand, label:"Contact force", value:latest.fsr[0]?.rawAdc == null ? "Unavailable" : "1 FSR sensor"},
+    {icon:Activity, label:"Motion data", value:latest.motion.accelerationMetersPerSecondSquared ? "Available" : "Unavailable"},
   ];
   return <>
     <DeviceNotice status={status} />

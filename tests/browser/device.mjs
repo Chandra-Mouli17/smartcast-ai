@@ -9,7 +9,7 @@ const page = await browser.newPage({baseURL:origin.href,reducedMotion:"reduce"})
 page.setDefaultTimeout(8000);
 const errors = [];
 page.on("pageerror", e => errors.push(e.message));
-page.on("console", m => { if (m.type() === "error") errors.push(m.text().slice(0,200)); });
+page.on("console", m => { if (m.type() === "error") errors.push(m.location().url+" "+m.text().slice(0,200)); });
 const nav = page.getByRole("navigation",{name:"Patient"});
 const main = page.getByRole("main");
 const meter = main.getByRole("meter",{name:"Battery charge"});
@@ -86,7 +86,7 @@ async function verifyState(route,mode) {
   } else {
     assert.match(await main.locator(".battery").innerText(),/^79%/);
     assert.match(content,/29\.3 °C/);
-    assert.match(content,/58% RH/);
+    assert.match(content,/58\s?% RH/);
   }
 }
 
@@ -95,7 +95,7 @@ try {
   for (const theme of ["light","dark"]) {
     await page.emulateMedia({colorScheme:theme});
     for (const route of ["dashboard","battery"]) {
-      await page.goto("/patient/"+route);
+      await page.goto("/patient/"+route+"?simulation=fixed");
       await nav.waitFor();
       if (route === "battery") await page.locator(".recharts-area-curve").waitFor();
       assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),theme);

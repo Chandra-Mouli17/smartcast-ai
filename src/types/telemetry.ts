@@ -1,10 +1,10 @@
 export type Vector3 = Readonly<{ x: number; y: number; z: number }>;
-export type FsrId = "fsr-1" | "fsr-2" | "fsr-3" | "fsr-4";
+export type FsrId = `fsr-${number}`;
 
 /** Uncalibrated ADC counts: never interpret these as compartment pressure. */
 export interface FsrReading {
   readonly sensorId: FsrId;
-  readonly rawAdc: number;
+  readonly rawAdc: number | null;
   readonly unit: "count";
   readonly calibration: "uncalibrated";
 }
@@ -14,16 +14,16 @@ export interface SensorReading {
   readonly source: "simulated";
   /** ISO 8601 UTC timestamp of the sample, not the page render. */
   readonly recordedAt: string;
-  readonly fsr: readonly [FsrReading, FsrReading, FsrReading, FsrReading];
+  readonly fsr: readonly FsrReading[];
   readonly environment: {
-    readonly temperatureCelsius: number;
-    readonly relativeHumidityPercent: number;
+    readonly temperatureCelsius: number | null;
+    readonly relativeHumidityPercent: number | null;
     /** BME280 atmospheric pressure, never intracompartmental pressure. */
-    readonly atmosphericPressureHpa: number;
+    readonly atmosphericPressureHpa: number | null;
   };
   readonly motion: {
-    readonly accelerationMetersPerSecondSquared: Vector3;
-    readonly angularVelocityRadiansPerSecond: Vector3;
+    readonly accelerationMetersPerSecondSquared: Vector3 | null;
+    readonly angularVelocityRadiansPerSecond: Vector3 | null;
   };
   readonly battery: {
     readonly chargePercent: number | null;
@@ -42,7 +42,8 @@ export interface SensorService {
 }
 
 export type DeviceMode = "connected" | "disconnected" | "connecting" | "unpaired" |
-  "loading" | "unavailable" | "error" | "stale" | "missing-charge" | "charging";
+  "loading" | "unavailable" | "error" | "stale" | "missing-charge" | "charging" |
+  "missing-sensors" | "partial" | "paused";
 
 export type DeviceHistory = readonly SensorReading[] | null;
 
@@ -51,7 +52,15 @@ export type DeviceSnapshot =
   | { paired: true; status: "loading" | "unavailable" | "error" | "connecting"; latest: null }
   | {
       paired: true;
-      status: "connected" | "disconnected" | "stale";
+      status: "connected" | "disconnected" | "stale" | "paused";
       latest: SensorReading;
       history: readonly SensorReading[];
     };
+
+export interface TelemetryProvider {
+  readonly fixed: boolean;
+  readonly intervalMs: number;
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): DeviceHistory | undefined;
+  setMode(mode: DeviceMode): void;
+}

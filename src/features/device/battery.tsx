@@ -5,9 +5,9 @@ import { Card } from "@/components/ui/primitives";
 import { ChartContainer } from "@/components/charts/chart-container";
 import { BatteryChart } from "@/components/charts/battery-chart";
 import { ConnectivityIndicator } from "@/components/dashboard/indicators";
-import { batterySeries } from "@/services/device";
+import { batterySeries, sampleTime } from "@/services/device";
 import type { DeviceHistory } from "@/types/telemetry";
-import { useDevice } from "./demo";
+import { useDevice, useDeviceDemo, useLocalTime } from "./demo";
 import { DeviceFallback, DeviceNotice, LastUpdate } from "./status";
 
 function ChargeGauge({value}: {value: number}) {
@@ -24,10 +24,12 @@ function ChargeGauge({value}: {value: number}) {
 
 export function BatteryView({history}: {history: DeviceHistory}) {
   const device = useDevice(history);
+  const {source} = useDeviceDemo();
+  const local = useLocalTime();
   if (!device.latest) return <DeviceFallback status={device.status} />;
   const {latest,status} = device;
   const {chargePercent,charging} = latest.battery;
-  const points = batterySeries(device.history);
+  const points = batterySeries(device.history.slice(source.fixed ? -4 : -12),local);
   const Icon = charging ? BatteryCharging : BatteryMedium;
   return <div className="stack battery-page">
     <DeviceNotice status={status} />
@@ -45,12 +47,12 @@ export function BatteryView({history}: {history: DeviceHistory}) {
       </div>
     </Card>
     {points.some(point => point.charge !== null) ?
-      <ChartContainer title="Simulated charge history (UTC)" table={
+      <ChartContainer title="Simulated charge history" table={
         <table>
-          <caption>Recorded battery charge</caption>
-          <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Charge (%)</th></tr></thead>
+          <caption>Simulated battery charge</caption>
+          <thead><tr><th scope="col">{local ? "Local time" : "Time (UTC)"}</th><th scope="col">Charge (%)</th></tr></thead>
           <tbody>{points.map(point => <tr key={point.recordedAt}>
-            <th scope="row"><time dateTime={point.recordedAt}>{point.recordedAt.slice(0,10)} {point.time}</time></th>
+            <th scope="row"><time dateTime={point.recordedAt}>{sampleTime(point.recordedAt,local)}</time></th>
             <td>{point.charge ?? "Unavailable"}</td>
           </tr>)}</tbody>
         </table>}>

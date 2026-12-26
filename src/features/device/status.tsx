@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Alert, Button, Card, EmptyState, ErrorState, Skeleton, Spinner } from "@/components/ui/primitives";
 import { sampleTime } from "@/services/device";
 import type { DeviceSnapshot } from "@/types/telemetry";
-import { useDeviceDemo } from "./demo";
+import { useDeviceDemo, useLocalTime } from "./demo";
 
 export type WithData = Extract<DeviceSnapshot, { history: unknown }>;
 
@@ -41,7 +41,7 @@ export function DeviceNotice({status}: {status: WithData["status"]}) {
       <span>Exploring a sample device. Your account is still unpaired.</span>
       <Button variant="outline" onClick={() => select("unpaired")}>Exit preview</Button>
     </div>}
-    {status !== "connected" && <Alert tone="warning">
+    {status === "paused" ? <Alert>Simulation paused. Showing previous readings.</Alert> : status !== "connected" && <Alert tone="warning">
       <strong>{status === "disconnected" ? "Device disconnected." : "Stale telemetry."}</strong>{" "}
       Showing previous readings only. No newer update is available.
     </Alert>}
@@ -49,20 +49,22 @@ export function DeviceNotice({status}: {status: WithData["status"]}) {
 }
 
 export function LastUpdate({at}: {at: string}) {
-  return <p className="device-update"><Clock3 aria-hidden="true" /><span>Last update <time dateTime={at}>{sampleTime(at)}</time></span></p>;
+  const local = useLocalTime();
+  return <p className="device-update"><Clock3 aria-hidden="true" /><span>Last update <time dateTime={at}>{sampleTime(at,local)}</time></span></p>;
 }
 
 export function DeviceEvent({device}: {device: WithData}) {
   const {latest,status} = device;
+  const local = useLocalTime();
   const disconnected = status === "disconnected";
   const Icon = disconnected ? WifiOff : Bell;
   const charge = latest.battery.chargePercent;
-  const text = disconnected ? "Device disconnected" : status === "stale" ? "Device update delayed" :
+  const text = disconnected ? "Device disconnected" : status === "stale" ? "Device update delayed" : status === "paused" ? "Simulation paused" :
     charge === null ? "Charge reading unavailable" : "Battery charge updated to " + charge + "%";
   return <div className="device-event">
     <Icon aria-hidden="true" />
     <span>{text}</span>
     <span className="muted">Simulated {status === "connected" &&
-      <time dateTime={latest.recordedAt}>{latest.recordedAt.slice(11,16)} UTC</time>}</span>
+      <time dateTime={latest.recordedAt}>{sampleTime(latest.recordedAt,local)}</time>}</span>
   </div>;
 }

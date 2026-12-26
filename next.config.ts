@@ -2,8 +2,11 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   reactStrictMode: true,
-  devIndicators: false,
+  devIndicators: { position:"top-left" },
   poweredByHeader: false,
+  async rewrites() {
+    return [{source:"/favicon.ico",destination:"/icon.svg"}];
+  },
   async headers() {
     return [{
       source: "/:path*",

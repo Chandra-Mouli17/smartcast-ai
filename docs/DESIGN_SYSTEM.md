@@ -4,7 +4,7 @@ Use the local [component showcase](http://127.0.0.1:3000/design-system) during d
 
 ## Visual tokens
 
-The palette in `src/lib/theme.ts` provides light and dark values as CSS custom properties. Map utility colors through Tailwind's `@theme inline` in `src/app/globals.css`. Use semantic variables in component CSS. Keep new color combinations in the same palette and test both modes.
+The palette in `public/theme.css` provides light and dark values as CSS custom properties. Map utility colors through Tailwind's `@theme inline` in `src/app/globals.css`. Use semantic variables in component CSS. Keep new color combinations in the same palette and test both modes.
 
 | Token | Light | Dark | Purpose |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ The palette in `src/lib/theme.ts` provides light and dark values as CSS custom p
 
 ## Theme and interaction
 
-The root layout includes a default stylesheet with an OS media query. A small head script reads `smartcast.theme` before paint and applies an explicit palette through an adopted stylesheet. System clears that override. The React selector subscribes to local and cross-tab changes. Blocked storage permits in-memory switching. The public preview requires no credentials. Keep any future CSP compatible with this fixed script through a nonce or hash.
+The root layout uses React preinit to load the native light-dark() palette with an OS media query. Next Script runs the theme bootstrap before interaction. It reads `smartcast.theme` and applies the preferred colour scheme via an adopted stylesheet. System clears that override. The React selector subscribes to local and cross-tab changes. Blocked storage permits in-memory switching. The public preview requires no credentials. Keep any future CSP compatible with this fixed script through a nonce or hash.
 
 Keep static presentation on the server. Use the smallest interactive client boundary that owns browser state. Share the following typed components.
 
@@ -35,11 +35,13 @@ Keep static presentation on the server. Use the smallest interactive client boun
 | ui/theme-selector | ThemeSelector |
 | layout/app-shell | AppShell, PageHeader |
 | dashboard/indicators | SensorMetricCard, ConnectivityIndicator, BatteryIndicator |
-| charts | ChartContainer, TemperatureChart, BatteryChart |
+| charts | ChartContainer, SensorChart, BatteryChart |
 
 Use buttons for actions and links for destinations. Keep field labels visible. Tabs support arrows, Home and End. Use native modal focus management and an auto popover for disclosure links. Use Tab to visit links and Escape to dismiss. Keep essential information visible outside tooltips. Pair skeletons with a loading announcement. Use a named progress value, timestamps, units and chart tables. Label simulated values and keep clinical interpretation outside these components.
 
 ## Navigation and responsive rules
+
+Monitoring uses four keyboard-operable sensor buttons and one detailed chart. The selected button has an inset outline and pressed state. Use the range controls to change the time window and expand the chart table for text values. Keep units visible, show interruptions as gaps and label local display times. Run `npm run test:monitoring` to regenerate the Phase 06 captures.
 
 The [public page](http://127.0.0.1:3000/) has its own header, main and footer. Use the shared brand, theme selector and link button styles. Below 48rem of available width the header uses a compact navigation popover. Both popovers support Escape and outside dismissal. Public sections use container queries so enlarged text also triggers reflow. Keep the device concept label, planned hardware wording and simulated demo distinction visible.
 

@@ -1,5 +1,39 @@
 # Development progress
 
+## Phase 06 — Real-time sensor monitoring
+
+The current ESP32-C3 Mini prototype uses **one uncalibrated FSR**. The original handover and earlier milestones describe the former four-channel plan and remain intact. The [telemetry architecture](TELEMETRY_ARCHITECTURE.md) describes the current configuration, simulation, calibration boundaries and future API work.
+
+Home, Monitoring, Battery and the notification preview share a five-second simulation. Monitoring supports temperature, relative humidity, FSR counts, acceleration magnitude and angular speed. The technical disclosure shows both motion vectors, the atmospheric measurement and device details. The history picker spans 1 hour, 6 hours, 24 hours or 7 days. Data gaps, unpaired accounts, paused simulation, missing sensors and retained readings are labelled. Display time follows the browser after hydration. Exact UTC fixtures remain available with `?simulation=fixed`.
+
+### Development issue investigation
+
+The local Next development log recorded two related errors on patient routes. Before hydration, a style marked `data-mobile-first-css-rewritten="1"` appeared in the head ahead of the layout's theme style. React matched rewritten app or font CSS against the expected palette text. Recovery then tried to render the layout's raw bootstrap script on the client, which React flagged as non-executable. Inserting a marked style before hydration in Chrome reproduced both errors. The logs do not identify the specific software that inserted the style.
+
+The palette now loads as a static CSS resource through React preinit, preserving native light-dark() behaviour when overriding the system preference. Next Script handles the bootstrap with beforeInteractive. The development indicator is enabled at the top left. The skip link uses absolute positioning to avoid fixed-element style adjustments observed in a mobile preview. The browser regression injects the extra style again and fails on console warnings, errors or unhandled page errors. No hydration warnings are suppressed.
+
+Separate browser checks found a missing favicon fallback and a production preload of unused landing CSS via the sidebar logo. The fallback resolves to the existing icon. The brand link now loads its destination on navigation without prefetching. Patient navigation remains unchanged.
+
+### Verification on 26 December 2026
+
+**Complete.** No dependencies were added or upgraded. The master handover, public routes and five primary patient destinations were preserved.
+
+| Check | Result |
+| --- | --- |
+| `npm run type-check` and `npm run lint` | Strict checking passed. ESLint passed with zero warnings |
+| `npm test` | 23/23 passed, including fixed timestamps, one FSR, provider validation, shared timer, freeze and resume, cleanup, gaps, ranges and 1,400 updates with bounded storage |
+| `npm run build` | Next.js 16.5.3 production build passed, 18/18 static pages generated |
+| `npm run test:smoke` | 19/19 in development and 19/19 in production, including the custom 404 |
+| `npm run test:browser` | 112/112 development layouts and existing keyboard, theme, navigation, contrast and clearance checks passed |
+| `npm run test:landing` | 10/10 layouts in each build and public navigation passed |
+| `npm run test:auth` | 100/100 layouts in each build, patient, recovery, doctor, pairing, session and storage checks passed |
+| `npm run test:device` | 28/28 layouts in each build and 10 shared states on Home, Monitoring and Battery passed with deterministic data |
+| `npm run test:monitoring` | 14/14 layouts and 16 sensor/range combinations in each build. Live timestamp advancement, shared paused data, resume, angular speed selection, details, data table, device states, local time, theme persistence and keyboard access passed. No console errors, warnings or page errors in the final monitoring runs |
+
+Chrome tested 360, 390, 430, 768, 1280, 1366 and 1920 CSS pixels in Light and Dark modes. The browser test verified that 10:03 UTC displays as 15:33 in Asia/Kolkata. The marked head insertion was also replayed on Home and Battery without reproducing the React errors. The original browser modifier was not identified. Physical hardware, physical mobile devices, other browser engines and assistive technologies remain unverified.
+
+Seventeen local production screenshots are in `artifacts/phase-06/`, excluded from Git. They include light and dark screens at 360, 390 and 1366 pixels, two additional tall mobile captures, four history views, motion details and the disconnected, stale, partial and missing-sensors scenarios. The temporary production preview on port 3127 was stopped after testing. Development remains at http://127.0.0.1:3000/patient/monitoring.
+
 ## Phase 05 — Patient dashboard and battery monitoring
 
 **Complete.** Home uses the fictional Ari profile, original concept illustration, device status, a four-item sensor summary, quick access and a technical notification. Battery adds a charge meter, optional charging label, last successful update, responsive Recharts trend and data table. Home, Monitoring, Battery and the notification preview use the same deterministic history and scenario selection. Skipped pairing now hides readings until the user explicitly explores a sample. Navigation and dependencies are unchanged.
@@ -117,12 +151,12 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 03 | Landing page | Complete |
 | 04 | Authentication and onboarding | Complete, simulated only |
 | 05 | Patient dashboard and battery monitoring | Complete, simulated only |
-| 06 | Real-time sensor monitoring | Fixed simulation only |
+| 06 | Real-time sensor monitoring | Complete, simulated only |
 | 07 | Smart Wallet | Placeholder only |
 | 08 | Doctor portal | Placeholder only |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 05 |
+| 11 | Testing and optimisation | Regression checks through Phase 06 |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -133,4 +167,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Await approval before starting Phase 06.
+- Await approval before starting Phase 07.
