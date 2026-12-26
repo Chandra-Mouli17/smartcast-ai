@@ -1,5 +1,19 @@
 # Development progress
 
+## Phase 08D — Medical Records and Symptom Review
+
+Patient profiles link to read-only medical records and symptom review. The records view uses the existing document taxonomy and bundled samples, with case-insensitive search, inclusive document-date filters, previews, and local downloads. The symptom view uses the shared diary fixtures and pain scatter chart. It distinguishes zero, missing scores and explicitly absent symptoms. A collapsible comparison shows Phase 08C telemetry in the selected diary window on a separate scale, preserving gaps and identifying unavailable history and lack of temporal overlap.
+
+The review service checks the current clinician, care relationship and applicable patient/resource permissions. Document preview and download repeat the patient-scoped lookup. Sensor comparison also requires telemetry access. The bundled PDF preview uses the existing page image. Bundled assets remain public fictional samples. Only Ari Sample has baseline records and observations. Patient edits remain scoped to the patient session and do not appear in independent clinician sessions.
+
+The frontend does not provide production authorization. Real records require backend identity, resource ownership checks, database RLS, audit logging and private document delivery. Physical hardware and mobile devices, other browser engines, assistive technology, accessibility conformance and medical validation remain unverified.
+
+### Verification
+
+TypeScript, ESLint and the production build passed. All 90 unit tests passed, including five new tests for review authorization, document ownership, fixture isolation, date boundaries and sensor alignment. Smoke passed 44/44 in development and production. The dedicated review suite passed 14/14 records layouts and 14/14 symptom layouts per build in Chrome, across 360, 390, 430, 768, 1280, 1366 and 1920px. It also checked System theme, 200% text, focus and modal keyboard behavior, record previews and byte-for-byte PDF download, no overlap, denial, session expiry and client request and storage privacy.
+
+Landing, authentication, device, Patient Monitoring, Wallet, Medical Records, Symptom Diary, portal security, Doctor Dashboard, Patient Directory and Advanced Sensor Analytics passed against both builds. The development-only design system passed 112/112 layouts. Captured 22 ignored production screenshots in `artifacts/phase-08d/` and visually reviewed representative views.
+
 ## Phase 08C — Advanced Sensor Analytics
 
 The Doctor Portal Monitoring destination now has a searchable assigned-patient selector and a detailed historical workspace. Dashboard, directory and profile entry points can select a patient by fictional reference. The workspace supplies sensor and time-range controls, responsive Recharts lines with separate motion-axis series, statistics, quality and technical details, a paged raw-data table and local CSV. Past appointments are distinct from upcoming follow-ups, and disconnected Patient Monitoring labels the retained packet as the last received reading.
@@ -424,10 +438,10 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 07B | Medical records and document management | Complete, simulated only |
 | 07C | Symptom diary and Wallet integration | Complete, simulated only |
 | 07D | Security architecture and portal separation | Simulated foundation |
-| 08 | Doctor portal | Dashboard, directory, profiles and Phase 08C sensor analytics complete in simulation |
+| 08 | Doctor portal | Dashboard, directory, profiles, sensor analytics and read-only records and symptom review complete in simulation |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 08C |
+| 11 | Testing and optimisation | Regression checks through Phase 08D |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -438,4 +452,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Phase 08D awaits authorization before implementation begins.
+- Phase 08E awaits authorization before implementation begins.

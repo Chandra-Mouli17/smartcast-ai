@@ -27,6 +27,7 @@
     "test:doctor-dashboard": "node tests/browser/doctor-dashboard.mjs",
     "test:patient-directory": "node tests/browser/patient-directory.mjs",
     "test:doctor-analytics": "node tests/browser/doctor-analytics.mjs",
+    "test:clinical-review": "node tests/browser/clinical-review.mjs",
     "verify": "npm run type-check && npm run lint && npm test && npm run build"
   },
   "dependencies": {

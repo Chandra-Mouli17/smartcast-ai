@@ -56,7 +56,9 @@ export function PatientAccessMessage({ expired }: { expired: boolean }) {
 
 export function DoctorLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const title = isClinicalPatientPath(path) ? "Clinical patient profile"
+  const reviewSection = path.split("/")[4];
+  const title = isClinicalPatientPath(path) ? reviewSection === "medical-records" ? "Medical records review"
+    : reviewSection === "symptoms" ? "Symptom review" : "Clinical patient profile"
     : routes.find(route => route.href === path)?.title ?? "Doctor dashboard";
   const { access, sessionExpired } = useDemo();
   const decision = authorize(access, { permission: "doctor.enter" });

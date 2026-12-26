@@ -24,5 +24,11 @@ export function patientAnalyticsPath(patientId: string) {
 }
 
 export function isClinicalPatientPath(path: string) {
-  return /^\/doctor\/patients\/[^/]+$/.test(path);
+  return /^\/doctor\/patients\/[^/]+(?:\/(?:medical-records|symptoms))?$/.test(path);
+}
+
+export type ReviewSection = "medical-records" | "symptoms";
+
+export function patientReviewPath(patientId: string, section: ReviewSection) {
+  return `${patientProfilePath(patientId)}/${section}`;
 }

@@ -20,6 +20,12 @@ The clinical workspace resolves the current doctor session and checks clinician 
 
 CSV export repeats authorization and range validation before creating a local Blob. The filename and file omit patient and device identifiers. Fields encode missing and invalid samples explicitly, quote text and neutralize formula-leading strings. The app revokes the download URL and keeps no copy. A downloaded file is controlled by the browser and the user. For real records, secure exports would require backend authorization, audit, and data-governance controls.
 
+### Phase 08D read-only reviews
+
+Each review checks the active verified clinician, current session, patient read permission, active relationship and either `records.read` or `diary.read`. Each document action repeats the records check and looks up the exact document ID within the authorized patient's fixtures. Symptom comparison also repeats `telemetry.read` and the existing patient-device mapping checks. Unknown and unauthorized subjects receive the same generic denial. Clinical values and search terms remain in memory.
+
+Downloads and preview images use existing public, same-origin fictional assets. The frontend gates review actions, while the asset URLs themselves are public. Real documents require authorized private object delivery, relationship and ownership checks on every request, database RLS and an audit trail.
+
 ```mermaid
 flowchart LR
   Public["Public website"]

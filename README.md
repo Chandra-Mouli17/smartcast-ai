@@ -91,13 +91,15 @@ Sign out from Profile or the doctor dashboard to try returning in the same tab. 
 
 Sign in with the verified fictional doctor fixture. The clinical dashboard shows assigned patients, device status, priority alerts, follow-ups and activity. Recent patient names open clinical profiles. The bell opens notification previews. Marking a preview read affects only the unread count for the current session. [Doctor Portal](http://127.0.0.1:3000/doctor/sign-in), [Clinical dashboard](http://127.0.0.1:3000/doctor/dashboard)
 
-Search the patient directory by name or reference, and expand **Filters and sorting** for device, alert, cast-record and sort controls. Patient overviews show demographics, fracture and cast information, device status and freshness, unresolved alerts and follow-ups. **View complete patient information** opens the separately authorized, read-only Patient View with medical history, vital signs, emergency contact and treatment details. Records and symptoms review, clinical notes, treatment management and the full clinical timeline remain planned. [Patient directory](http://127.0.0.1:3000/doctor/patients)
+Search the patient directory by name or reference, and expand **Filters and sorting** for device, alert, cast-record and sort controls. Patient overviews show demographics, fracture and cast information, device status and freshness, unresolved alerts and follow-ups. **View complete patient information** opens the separately authorized, read-only Patient View with medical history, vital signs, emergency contact and treatment details. **More clinical tools** opens read-only medical records or symptom review for the selected patient. [Patient directory](http://127.0.0.1:3000/doctor/patients)
 
 Run `npm run test:patient-directory` and `npm run test:monitoring` with Chrome against either local server. Set `PORTAL_REFINEMENT_SCREENSHOTS=1` to capture Phase 08B.1 evidence in the ignored `artifacts/phase-08b1/` directory. Patient routes use internal fictional identifiers. Real records require server authorization, relationship checks and database RLS.
 
 ## Architecture and boundaries
 
 Doctor Monitoring provides authorized historical charts, quality checks, per-axis statistics, raw-data paging and a local simulated CSV download. Run `npm run test:doctor-analytics` against a local server. Set `DOCTOR_ANALYTICS_SCREENSHOTS=1` for ignored evidence under `artifacts/phase-08c/`. [Advanced sensor analytics](http://127.0.0.1:3000/doctor/monitoring)
+
+Run `npm run test:clinical-review` with Chrome for the medical records and symptom review workflows. Set `CLINICAL_REVIEW_SCREENSHOTS=1` for evidence under `artifacts/phase-08d/`. Clinicians review the shared baseline fixtures. Patient-session edits remain local to the patient's session.
 
 See [security architecture](docs/SECURITY_ARCHITECTURE.md), [Doctor Portal contract](docs/DOCTOR_PORTAL_ARCHITECTURE.md), [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
 

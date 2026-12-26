@@ -19,7 +19,7 @@ export const analyticsSensors = Object.keys(sensorInfo) as AnalyticsSensor[];
 export const channelLabels = { value: "Reading", x: "X axis", y: "Y axis", z: "Z axis", magnitude: "Magnitude" } as const;
 const xyz: readonly AnalyticsChannel[] = ["x", "y", "z"];
 
-function selectedChannels({ sensor, series }: AnalyticsSelection): readonly AnalyticsChannel[] {
+function selectedChannels({ sensor, series }: Pick<AnalyticsSelection, "sensor" | "series">): readonly AnalyticsChannel[] {
   if (sensor !== "acceleration" && sensor !== "gyroscope") return ["value"];
   if (series === "magnitude" && sensor === "acceleration") return ["magnitude"];
   return series === "x" || series === "y" || series === "z" ? [series] : xyz;
@@ -106,6 +106,12 @@ export function analyzeTelemetry(device: AnalyticsDevice, selection: AnalyticsSe
     return { error: "Enter a valid start and end. The end must be after the start." } as const;
   }
   if (end - start > ranges["7 days"] * minute) return { error: "Choose a range of seven days or less." } as const;
+  return analyzeTelemetryWindow(device, selection, start, end);
+}
+
+/** Projects existing packets into a caller's exact review window without replaying or extending the series. */
+export function analyzeTelemetryWindow(device: AnalyticsDevice, selection: Pick<AnalyticsSelection, "sensor" | "series">,
+  start: number, end: number) {
   const channels = selectedChannels(selection);
   const rows = device.history.flatMap(packet => {
     const time = Date.parse(packet.recordedAt);

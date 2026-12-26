@@ -1,0 +1,19 @@
+.clinical-review,.review-card { display:grid; gap:1rem; min-width:0 }
+.clinical-review h3,.review-dialog h3 { font-size:1.12rem; font-weight:680 }
+.review-fields,.review-records { display:grid; gap:.75rem 1rem; min-width:0 }
+.review-fields { grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)) }
+.review-fields dt { font-size:.875rem; color:var(--muted); font-weight:560 }
+.review-fields dd { min-width:0 }
+.review-records { grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)) }
+.review-card > .btn { justify-self:start }
+.review-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem }
+.clinical-review summary { cursor:pointer; min-height:44px; padding-block:.6rem; font-weight:620 }
+.review-content { padding-top:.6rem }
+.review-dialog { width:min(45rem,calc(100% - 1.25rem)); max-height:calc(100dvh - 1.25rem); overflow:auto; overflow-wrap:anywhere }
+.review-dialog[open] { display:grid; gap:1rem }
+.review-dialog .btn { justify-self:start }
+.review-image { width:100%; height:auto; margin-top:.5rem; border-radius:var(--radius-control) }
+.clinical-review .diary-tooltip { background:var(--surface); color:var(--ink); border:1px solid var(--border); border-radius:.6rem; padding:.55rem }
+.clinical-review .table-wrap { overflow:auto }
+.clinical-review table { width:100%; text-align:start }
+.clinical-review :is(th,td) { text-align:start; padding:.5rem; min-width:6rem }

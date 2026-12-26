@@ -16,6 +16,8 @@ Monitoring uses the same telemetry provider as Home and Battery, shows packet fr
 
 Doctor Monitoring uses the clinical workspace's authorized fixed replay. The domain service validates ranges, projects valid, missing and invalid samples, computes per-series statistics, and serializes the scoped dataset for browser-only CSV. Recharts and the paged raw-data table consume the same projection. Patient Monitoring keeps its own live simulation controls.
 
+Clinical record and symptom review routes share the existing Wallet fixtures and typed read-only projections. Preview and download actions recheck document ownership. Symptom comparison projects the selected time window through the same historical analytics service without expanding the range or replacing missing readings. Mutable patient services remain scoped to a single demo session.
+
 ## Directory responsibilities
 
 | Path | Purpose |
