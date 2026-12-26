@@ -13,12 +13,18 @@ const patients = [
   { id: "DEMO-P101", name: "Ren Sample" },
   { id: "DEMO-P102", name: "Kai Sample" },
   { id: "DEMO-P103", name: "Lee Sample" },
+  { id: "DEMO-P104", name: "Dev Sample" },
+  { id: "DEMO-P105", name: "Uma Sample" },
+  { id: "DEMO-P106", name: "Noor Sample" },
 ] as const;
 
 export const careRelationships: readonly CareRelationship[] = [
   { doctorId, patientId: samplePatientReference, status: "active" },
   { doctorId, patientId: "DEMO-P102", status: "pending" },
   { doctorId, patientId: "DEMO-P103", status: "revoked" },
+  { doctorId, patientId: "DEMO-P104", status: "active" },
+  { doctorId, patientId: "DEMO-P105", status: "active" },
+  { doctorId, patientId: "DEMO-P106", status: "active" },
 ];
 
 export function demoPatient(patientId: string) {

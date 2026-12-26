@@ -1,0 +1,12 @@
+export const clinicalSections = [
+  { key: "patients", title: "Patients", description: "The patient directory and clinical profiles arrive in Phase 08B." },
+  { key: "monitoring", title: "Monitoring", description: "Advanced clinical monitoring will arrive in a later phase." },
+  { key: "alerts", title: "Alerts", description: "Full alert management arrives in Phase 08G. Use the bell for notification previews." },
+  { key: "appointments", title: "Appointments", description: "Appointment management will arrive in a later phase. The dashboard shows a read-only preview." },
+  { key: "reports", title: "Reports", description: "Clinical report generation will arrive in a later phase." },
+  { key: "settings", title: "Settings", description: "Clinical settings will arrive in a later phase. Use the appearance control in the header." },
+  { key: "profile", title: "Profile", description: "Clinician profile management will arrive in a later phase. The header shows your demo identity." },
+] as const;
+export const clinicalRoutes = clinicalSections.map(section => ({
+  href: `/doctor/${section.key}` as const, title: section.title, group: "doctor" as const, description: section.description,
+}));

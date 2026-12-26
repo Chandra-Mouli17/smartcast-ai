@@ -24,6 +24,7 @@
     "test:medical-records": "node tests/browser/medical-records.mjs",
     "test:symptom-diary": "node tests/browser/symptom-diary.mjs",
     "test:security": "node tests/browser/security.mjs",
+    "test:doctor-dashboard": "node tests/browser/doctor-dashboard.mjs",
     "verify": "npm run type-check && npm run lint && npm test && npm run build"
   },
   "dependencies": {

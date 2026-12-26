@@ -100,7 +100,7 @@ try {
     await doctorLogin();
     await doctorNav.waitFor();
     assert.equal(await patientNav.count(), 0);
-    await matrix("Clinical demo", "doctor-placeholder", mode);
+    await matrix("Welcome, Dr Mira Sample", "doctor-placeholder", mode);
     await link("Open assigned sample").click();
     await heading("Ari Sample").waitFor();
     await main.getByText("Read-only", { exact: true }).waitFor();
@@ -135,7 +135,7 @@ try {
   await inspectPatientTarget("patient=DEMO-P001&patient=DEMO-P103");
   await heading("Access denied").waitFor();
   await link("Return to clinical home").click();
-  await layout("Clinical demo", true);
+  await layout("Welcome, Dr Mira Sample", true);
   await link("Choose a portal").click();
   await link("Doctor Portal").click();
   await layout("Doctor Portal", true);
@@ -204,7 +204,7 @@ try {
   await page.clock.install();
   await page.goto("/doctor/sign-in");
   await doctorLogin();
-  await heading("Clinical demo").waitFor();
+  await heading("Welcome, Dr Mira Sample").waitFor();
   await page.clock.fastForward(30 * 60 * 1000 + 1000);
   await heading("Demo session expired").waitFor();
   assert.equal(await doctorNav.count(), 0);

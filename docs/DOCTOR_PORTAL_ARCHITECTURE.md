@@ -1,8 +1,8 @@
 # Doctor Portal architecture
 
-## Phase 07D demo and Phase 08 capability contract
+## Phase 08A dashboard and clinical shell
 
-`/doctor/sign-in` is the clinical entry point. The clinical route group owns the Doctor Portal layout, navigation, access screens and theme control. `/doctor/dashboard` is a minimal placeholder. `/doctor/patient-view` shows only the identity fields of an assigned fictional patient after the relationship check. Both retain the active clinician identity. Clinical tools, patient mutations, general patient discovery and real notifications are future features.
+`/doctor/sign-in` is the clinical entry point. The clinical route group owns the Doctor Portal layout, navigation, access screens and theme control. `/doctor/dashboard` shows authorized fictional previews. The desktop sidebar reflows into wrapped navigation on tablet and mobile. Patients, Monitoring, Alerts, Appointments, Reports, Settings and Profile have accessible coming-soon destinations. `/doctor/patient-view` shows only the identity fields of an assigned fictional patient after the relationship check. Both retain the active clinician identity. Clinical tools, patient mutations, general patient discovery and real notifications are future features.
 
 | Phase 08 area | Intended capability |
 | --- | --- |
@@ -12,6 +12,19 @@
 | Patient View | Read-only approved patient-facing fields with the clinician's identity and access audit |
 | Alerts | Critical clinical notifications, acknowledgment, escalation and documented clinical review |
 | Reports | Scoped clinical report generation, with audit and private document handling |
+
+### Dashboard service and metrics
+
+`createClinicalDashboard` owns a dashboard snapshot and notification read markers within the clinical layout. The layout creates the adapter only for a valid verified demo doctor and replaces it when the identity or session changes. The adapter checks entry authorization before loading and before reading notification previews. Each projection uses the existing patient, resource and alert policies. In particular, an alert requires both a valid care relationship and an authorized recipient. Activity uses the permission for its source resource. Errors reveal unavailable totals and offer retry. Empty data yields real zeros in the simulation.
+
+| Metric | Calculation |
+| --- | --- |
+| Assigned patients | Count of patient previews allowed by the current care relationships |
+| Active connected devices | Authorized previews whose mapped device status is Connected, one fixture device per patient |
+| Unresolved critical alerts | Authorized critical fixtures whose latest resolution event is absent or reopened, regardless of acknowledgment |
+| Today’s follow-ups | Authorized, non-cancelled appointments whose calendar date matches today in the browser’s local timezone |
+
+Follow-up previews are future scheduled or confirmed appointments in date order. Fixtures are generated from the session clock so dates are reproducible with a test clock. The bell shows authorized unread previews. Marking a preview read changes only its session marker. Expiry or leaving the session discards it. The preview does not deliver messages or mutate alert acknowledgment, clinical review, or resolution.
 
 ## Patient View
 

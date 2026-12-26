@@ -1,5 +1,83 @@
 # Development progress
 
+## Phase 08A — Doctor Portal Foundation and Clinical Dashboard
+
+The Doctor Portal now provides an independent responsive clinical
+workspace with desktop sidebar navigation, mobile navigation,
+doctor identity, theme controls, notification previews and sign-out.
+
+The clinical dashboard includes:
+
+- Assigned patient counts.
+- Active connected device counts.
+- Unresolved critical alert counts.
+- Today's follow-up counts.
+- Priority clinical and technical alerts.
+- Recent assigned patients.
+- Upcoming follow-ups.
+- Device connectivity summaries.
+- Recent clinical activity.
+- Loading, empty, error and retry states.
+
+Dashboard data is derived from authorized fictional fixtures.
+The existing deny-by-default authorization policy is applied
+before calculating metrics or returning clinical information.
+
+Notification read state is independent of acknowledgment,
+clinical review, escalation and resolution.
+
+Clinical navigation routes are established for future phases.
+Unimplemented clinical modules remain previews or placeholders.
+
+The Patient Portal and its existing navigation remain unchanged.
+
+### Verification on 26 December 2026
+
+| Check | Result |
+| --- | --- |
+| TypeScript | Passed |
+| ESLint | Passed with zero warnings |
+| Unit tests | 67/67, including six new dashboard tests |
+| Production build | 34/34 pages generated |
+| Production smoke tests | 35/35 |
+| Doctor Dashboard layouts | 14/14 |
+| Notification panel layouts | 14/14 |
+| Portal security layouts | 84/84 |
+| Design-system regression | 112/112 |
+| Landing page regression | 10/10 |
+| Authentication regression | 100/100 |
+| Device management regression | 28/28 |
+| Monitoring regression | 14/14 layouts and 16/16 chart selections |
+| Smart Wallet regression | 70/70 |
+| Medical Records regression | 56/56 |
+| Symptom Diary regression | 56/56 |
+
+Browser verification covered seven viewport widths in Light
+and Dark themes, keyboard interaction, focus restoration,
+200% text enlargement, account switching, authorization,
+notification isolation, retry and demo privacy.
+
+Twelve screenshots are stored locally outside Git in
+`artifacts/phase-08a/`. All twelve received a visual review.
+
+Potential future refinements include more compact mobile
+navigation, improved narrow-screen patient table wrapping,
+device status indicators and notification prioritization.
+
+Physical devices, other browser engines, assistive technology
+and full accessibility conformance remain unverified.
+
+All clinical information, access controls and notifications
+remain simulated. No real backend, authentication provider,
+medical algorithm, hardware integration or external
+notification delivery was introduced.
+
+The master handover remains unchanged.
+
+Next phase: Phase 08B — Patient Directory and Clinical Profiles.
+
+
+
 ## Phase 07D — Security Architecture and Portal Separation
 
 Patient and doctor sign-in have distinct entry routes. The clinical route group owns its navigation, access screens and a minimal verified-doctor placeholder. The Patient Portal preserves the public fictional preview and five-item navigation. Clinical accounts cannot use the Patient Portal as a patient.

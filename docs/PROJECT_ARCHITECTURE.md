@@ -38,6 +38,10 @@ Each mounted root `DemoProvider` owns one `AuthService` instance and an optional
 
 Pairing maps the demo code to the same fictional device used by the telemetry service. Skipping pairing hides samples until the user explicitly previews a paired device. Profile continues to report the account's pairing choice. The greeting uses Ari from the fictional profile fixture. The demo account retains the entered name and emergency phone as identity defaults for Smart Wallet. The legacy onboarding age remains an onboarding input only. See [authentication flows](AUTHENTICATION_FLOW.md) for state lifetimes and walkthroughs.
 
+## Clinical dashboard simulation
+
+The independent clinical route group owns the dashboard adapter and navigation. The service returns relationship-filtered patient, activity, appointment, device and notification projections to the shared clinical shell. See [Doctor Portal architecture](DOCTOR_PORTAL_ARCHITECTURE.md).
+
 ## Smart Wallet simulation
 
 The demo session owns a separate medical-profile adapter. Wallet routes use this shared in-memory profile, and its instance is replaced on sign-in, sign-out and reset. Medical data uses its own types, entry validation and source labels. Clinical temperature and the other manual vital signs have no dependency on cast telemetry. See [Smart Wallet architecture](SMART_WALLET_ARCHITECTURE.md).

@@ -1,4 +1,4 @@
-import { DoctorDashboard } from "@/features/portal/portal";
+import { DoctorDashboard } from "@/features/portal/dashboard";
 
 export const metadata = { title: "Doctor dashboard" };
 

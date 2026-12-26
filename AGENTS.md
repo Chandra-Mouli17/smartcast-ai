@@ -14,6 +14,7 @@
 - For UI work, run npm run test:browser against the development server with Chrome installed. Keep /design-system development-only.
 - Run `npm run test:landing` and `npm run test:auth` for portal, shared navigation or onboarding changes. Use only fictional fixtures from `src/data/mock/accounts.ts`.
 - For device views, reuse the shared telemetry provider and run `npm run test:device` and `npm run test:monitoring`. Keep unpaired accounts separate from the public paired preview. Mark retained readings as previous and preserve missing values. Phase 06 uses an ESP32-C3 Mini configuration with one uncalibrated FSR. Preserve the original handover and its historical proposal.
+- Apply existing portal authorization before projecting dashboard rows or calculating totals. Keep notification read markers in memory and separate from clinical alert state. Run `npm run test:doctor-dashboard` for dashboard changes.
 - Keep Smart Wallet edits in the current demo session in memory. Run `npm run test:wallet` for Wallet changes. Vital signs come from the independent manual-entry service and clinician-recorded material is read-only in patient views.
 - Keep medical document metadata and simulated transfers in memory. Accept only bundled fictional samples, keep binary assets byte-for-byte, and run `npm run test:medical-records` for document changes.
 - Keep symptom diary data in the session service. Preserve missing scores and symptoms, separate observations from telemetry, and run `npm run test:symptom-diary` for diary changes.

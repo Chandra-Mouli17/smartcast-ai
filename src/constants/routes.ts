@@ -1,3 +1,5 @@
+import { clinicalRoutes } from "./clinical-routes.ts";
+
 export const routes = [
   { href: "/", title: "SmartCast AI", group: "public", description: "Explore the research prototype and choose a portal or patient demo." },
   { href: "/login", title: "Login", group: "public", description: "Try patient or doctor sign-in with a fictional account." },
@@ -20,6 +22,7 @@ export const routes = [
   { href: "/patient/profile", title: "Profile", group: "patient", description: "Manage account, language and appearance preferences." },
   { href: "/doctor/dashboard", title: "Doctor dashboard", group: "doctor", description: "Verify the clinical demo portal boundary." },
   { href: "/doctor/patient-view", title: "Patient View", group: "doctor", description: "Open a relationship-scoped read-only clinical preview." },
+  ...clinicalRoutes,
   { href: "/notifications", title: "Notifications", group: "shared", description: "Preview a recent simulated device update." },
   { href: "/settings", title: "Settings", group: "shared", description: "Review preferences for this browser." },
 ] as const;

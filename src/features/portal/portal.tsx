@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { ArrowLeft, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { ThemeMenu } from "@/components/layout/theme-menu";
 import { Button, Card, StatusBadge } from "@/components/ui/primitives";
-import { getRoute } from "@/constants/routes";
+import { ClinicalWorkspace } from "./clinical-workspace";
+import { routes } from "@/constants/routes";
 import { careRelationships, demoPatient } from "@/data/mock/portal-accounts";
 import { SessionControls, useDemo } from "@/features/auth/session";
 import { authorize } from "@/services/portal-access";
@@ -55,10 +56,13 @@ export function PatientAccessMessage({ expired }: { expired: boolean }) {
 
 export function DoctorLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const title = getRoute(path === "/doctor/patient-view" ? "/doctor/patient-view" : "/doctor/dashboard").title;
+  const title = routes.find(route => route.href === path)?.title ?? "Doctor dashboard";
   const { access, sessionExpired } = useDemo();
   const decision = authorize(access, { permission: "doctor.enter" });
   const actor = access?.actor;
+  if (decision === "allowed" && access && !sessionExpired) {
+    return <ClinicalWorkspace key={access.actor.id + ":" + access.expiresAt} access={access} title={title} path={path}>{children}</ClinicalWorkspace>;
+  }
   return <PortalFrame title={title} clinical>
     {sessionExpired || decision === "expired" || decision === "sign-in" ? <AccessMessage
       title={sessionExpired || decision === "expired" ? "Demo session expired" : "Doctor sign-in required"}
@@ -75,33 +79,8 @@ export function DoctorLayout({ children }: { children: ReactNode }) {
         {actor?.role === "patient" && <Link className="btn outline" href="/patient/dashboard" prefetch={false}>Return to Patient Portal</Link>}
       </AccessMessage>
       {actor?.role === "doctor" && <SessionControls doctor />}
-    </> : <>
-      <nav aria-label="Doctor" className="portal-nav">
-        <Link className="btn outline" href="/doctor/dashboard" aria-current={path === "/doctor/dashboard" ? "page" : undefined}>
-          <Stethoscope size={18} aria-hidden="true" />Clinical home
-        </Link>
-        <Link className="btn outline" href="/login">Choose a portal</Link>
-      </nav>
-      {children}
-      <SessionControls doctor />
-    </>}
+    </> : null}
   </PortalFrame>;
-}
-
-export function DoctorDashboard() {
-  const { access } = useDemo();
-  const assigned = careRelationships.filter(({ patientId }) => authorize(access, {
-    permission: "patient-view.read", patientId, surface: "patient-view",
-  }, careRelationships) === "allowed");
-  return <Card className="portal-card">
-    <h2>Clinical demo</h2>
-    <p>Use the assigned sample to check read-only access. Clinical tools and patient records will be introduced in a later phase.</p>
-    {assigned.map(({ patientId }) => <Link className="btn outline" key={patientId}
-      href={"/doctor/patient-view?patient=" + encodeURIComponent(patientId)}>
-      <UserRound size={18} aria-hidden="true" />Open assigned sample
-    </Link>)}
-    {!assigned.length && <p className="muted">No authorized patients for this demo account.</p>}
-  </Card>;
 }
 
 export function PatientView() {

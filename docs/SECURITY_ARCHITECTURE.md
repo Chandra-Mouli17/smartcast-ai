@@ -55,6 +55,8 @@ Possible future hosts include `smartcastai.com`, `patient.smartcastai.com`, `doc
 
 The demo checks pending, active and revoked links against fictional patients. The only exposed sample link points to the assigned patient. Future linking candidates include patient-approved invitations with explicit scope and revocation, and verified clinical enrollment with documented patient consent. The exact workflow and exceptions require owner approval.
 
+The Phase 08A dashboard applies this policy before displaying any patient, device, follow-up or activity entry or calculating totals. Alert previews additionally check the recipient and current assignment. Read markers are local to the session and remain separate from clinical acknowledgment or resolution. The browser still contains fictional fixture definitions. See [Doctor Portal architecture](DOCTOR_PORTAL_ARCHITECTURE.md).
+
 ## Proposed production contract
 
 - Centralize identity in the proposed Supabase Auth service. Portal servers establish sessions and verify identity on every protected request using the established provider SDK. Validate token signature, issuer, intended audience and expiry against server configuration. Load current account and role assignments from trusted server data. Enforce doctor MFA assurance for clinical access and every sensitive API operation. See [Supabase JWTs](https://supabase.com/docs/guides/auth/jwts) and [server authentication](https://supabase.com/docs/guides/auth/server-side/creating-a-client).
