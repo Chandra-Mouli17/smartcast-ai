@@ -13,8 +13,11 @@ test("unsupported telemetry configuration fails explicitly", () => {
 });
 
 test("required route registry is unique and resolves all navigation entries", () => {
-  assert.equal(routes.length, 14);
-  assert.equal(new Set(routes.map((route) => route.href)).size, 14);
+  assert.equal(routes.length, 18);
+  assert.deepEqual(routes.filter(route => route.group === "wallet").map(route => route.href), [
+    "/patient/wallet/patient-details", "/patient/wallet/medical-history", "/patient/wallet/vital-signs", "/patient/wallet/treatment",
+  ]);
+  assert.equal(new Set(routes.map((route) => route.href)).size, routes.length);
   for (const route of routes) assert.equal(getRoute(route.href), route);
 });
 

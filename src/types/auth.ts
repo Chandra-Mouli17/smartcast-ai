@@ -1,9 +1,11 @@
+import type { WalletIdentity } from "./medical-profile";
+
 export type Role = "patient" | "doctor";
 export type Purpose = "patient" | "doctor" | "recovery" | "doctor-login";
 export type PatientProfile = { name: string; age: number; emergency: string };
 export type ProfessionalProfile = { name: string; registration: string; clinic: string; speciality: string };
 export type Session =
-  | { role: "patient"; paired: boolean }
+  | { role: "patient"; paired: boolean; identity: WalletIdentity }
   | { role: "doctor"; review: "pending" };
 export interface Challenge {
   id: string;

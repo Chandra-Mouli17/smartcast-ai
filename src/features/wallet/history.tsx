@@ -1,0 +1,87 @@
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { Button, Input, Select, Textarea } from "@/components/ui/primitives";
+import { historyKinds, historyLabels, historyStatuses, type MedicalProfileService } from "@/services/medical-profile";
+import type { HistoryEntry, HistoryKind, HistorySection, HistoryStatus, PatientMedicalProfile } from "@/types/medical-profile";
+import { EditForm, field, missing } from "./controls";
+
+function DeleteConfirmation({ record, cancel, confirm }: { record: HistoryEntry; cancel: () => void; confirm: () => void }) {
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => { button.current?.focus(); }, []);
+  return <div className="wallet-form" role="group" aria-label="Confirm deletion">
+    <p>Delete “{record.name}” from this demo profile?</p>
+    <div className="wallet-actions">
+      <Button ref={button} variant="outline" onClick={cancel}>Keep record</Button>
+      <Button onClick={confirm}>Delete record</Button>
+    </div>
+  </div>;
+}
+
+function HistoryCategory({ kind, section, service }: { kind: HistoryKind; section: HistorySection; service: MedicalProfileService }) {
+  const [action, setAction] = useState<{ type: "add" } | { type: "edit" | "delete"; record: HistoryEntry } | null>(null);
+  const [notice, setNotice] = useState("");
+  const summary = useRef<HTMLElement>(null);
+  function close(message: string) {
+    setAction(null);
+    setNotice(message);
+    summary.current?.focus();
+  }
+  const current = action && action.type !== "add" ? action.record : undefined;
+  const { records, status } = section;
+  const label = kind === "allergies" ? "Allergen" : kind === "surgeries" ? "Surgery name"
+    : kind === "medications" ? "Medication name" : "Record name";
+
+  return <details className="wallet-section card wallet-disclosure">
+    <summary ref={summary}>
+      <span><strong>{historyLabels[kind]}</strong>
+        <span className="muted">{records.length ? `${records.length} ${records.length === 1 ? "record" : "records"}` : historyStatuses[status]}</span>
+      </span><ChevronDown aria-hidden="true" />
+    </summary>
+    <div className="wallet-disclosed">
+      <p className="wallet-feedback" role="status">{notice}</p>
+      {records.length > 0 && <ul className="wallet-records">
+        {records.map(record => <li key={record.id}>
+          <h3>{record.name}</h3>
+          <p className="muted">{record.source}</p>
+          {record.kind === "allergies" && <p>Reported reaction · {record.reaction || missing}</p>}
+          {record.kind === "surgeries" && <p>Date or year · {record.when || missing}</p>}
+          {record.notes && <p>{record.notes}</p>}
+          {!action && record.source === "Patient-reported" && <div className="wallet-actions">
+            <Button variant="outline" aria-label={`Edit ${record.name}`} onClick={() => { setNotice(""); setAction({ type: "edit", record }); }}>Edit</Button>
+            <Button variant="outline" aria-label={`Delete ${record.name}`} onClick={() => { setNotice(""); setAction({ type: "delete", record }); }}>Delete</Button>
+          </div>}
+        </li>)}
+      </ul>}
+      {action?.type === "delete" && <DeleteConfirmation record={action.record} cancel={() => close("Deletion cancelled.")}
+        confirm={() => { service.deleteHistory(kind, action.record.id); close("Record deleted."); }} />}
+      {action && action.type !== "delete" && <EditForm title={`${action.type === "add" ? "Add" : "Edit"} history record`}
+        cancel={() => close("Edit cancelled.")} save={form => {
+          service.saveHistory(kind, { name: field(form, "name"), notes: field(form, "notes"),
+            when: field(form, "when"), reaction: field(form, "reaction") }, current?.id);
+          close("Record saved.");
+        }}>
+        <Input name="name" label={label} defaultValue={current?.name} maxLength={120} required />
+        {kind === "allergies" && <Input name="reaction" label="Reported reaction" defaultValue={current?.kind === "allergies" ? current.reaction : ""} maxLength={180} />}
+        {kind === "surgeries" && <Input name="when" label="Date (YYYY-MM-DD) or approximate year" defaultValue={current?.kind === "surgeries" ? current.when : ""} maxLength={10} />}
+        <Textarea name="notes" label="Notes (optional)" defaultValue={current?.notes} maxLength={500} rows={2} />
+      </EditForm>}
+      {!action && <>
+        {!records.length && <Select label="Report status" value={status} onChange={event => {
+          service.setHistoryStatus(kind, event.target.value as HistoryStatus);
+          setNotice("Report status saved.");
+        }}>
+          {Object.entries(historyStatuses).map(([value, text]) => <option value={value} key={value}>{text}</option>)}
+        </Select>}
+        <Button variant="outline" aria-label={`Add record to ${historyLabels[kind]}`} onClick={() => { setNotice(""); setAction({ type: "add" }); }}>Add record</Button>
+      </>}
+    </div>
+  </details>;
+}
+
+export function MedicalHistory({ profile, service }: { profile: PatientMedicalProfile; service: MedicalProfileService }) {
+  return <>
+    <p className="muted">Add information you want included in this fictional profile. Clinician-recorded entries are read-only.</p>
+    {historyKinds.every(kind => !profile.history[kind].records.length) && <p className="wallet-empty">There are no recorded history entries.</p>}
+    {historyKinds.map(kind => <HistoryCategory key={kind} kind={kind} section={profile.history[kind]} service={service} />)}
+  </>;
+}

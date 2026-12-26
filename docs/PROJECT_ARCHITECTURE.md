@@ -36,7 +36,11 @@ Server Components read the sensor service and pass serializable values to presen
 
 Each mounted root `DemoProvider` owns one `AuthService` instance and an optional demo session. Its in-memory adapter supports returning sign-in across client navigation. It stores neither forms nor credentials on a server. `AuthFrame` holds unfinished onboarding state only while visiting the authentication routes. The flow uses route replacement for dependent steps and explicit Back controls. Missing prerequisites lead to a restart screen. Direct dashboard access remains public.
 
-Pairing maps the demo code to the same fictional device used by the telemetry service. Skipping pairing hides samples until the user explicitly previews a paired device. Profile continues to report the account's pairing choice. The greeting uses Ari from the fictional profile fixture. Entered profile details are discarded after registration. See [authentication flows](AUTHENTICATION_FLOW.md) for state lifetimes and walkthroughs.
+Pairing maps the demo code to the same fictional device used by the telemetry service. Skipping pairing hides samples until the user explicitly previews a paired device. Profile continues to report the account's pairing choice. The greeting uses Ari from the fictional profile fixture. The demo account retains the entered name and emergency phone as identity defaults for Smart Wallet. The legacy onboarding age remains an onboarding input only. See [authentication flows](AUTHENTICATION_FLOW.md) for state lifetimes and walkthroughs.
+
+## Smart Wallet simulation
+
+The demo session owns a separate medical-profile adapter. Wallet routes use this shared in-memory profile, and its instance is replaced on sign-in, sign-out and reset. Medical data uses its own types, entry validation and source labels. Clinical temperature and the other manual vital signs have no dependency on cast telemetry. See [Smart Wallet architecture](SMART_WALLET_ARCHITECTURE.md).
 
 ## Shared device simulation
 

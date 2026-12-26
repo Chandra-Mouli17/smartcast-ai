@@ -33,7 +33,7 @@ npm run test:smoke
 
 For another local port, set `$env:SMOKE_BASE_URL='http://127.0.0.1:3001'`. Smoke tests only allow loopback targets. To preview a production build, stop the dev server and run `npm start` after `npm run build`.
 
-With Chrome installed, run `npm run test:browser` against the development server for the design system. Run `npm run test:landing` for the public page, `npm run test:auth` for onboarding, `npm run test:device` for the dashboard and `npm run test:monitoring` for live simulation and charts. These four also work against a local production build. All use Playwright Core. Screenshots in `artifacts/phase-02/` through `artifacts/phase-06/` stay outside Git.
+With Chrome installed, run `npm run test:browser` against the development server for the design system. Run `npm run test:landing` for the public page, `npm run test:auth` for onboarding, `npm run test:device` for the dashboard and `npm run test:monitoring` for live simulation and charts. These four also work against a local production build. All use Playwright Core. Run `npm run test:wallet` against either build for medical profile interactions and privacy. Set `WALLET_SCREENSHOTS=1` against the production build to capture the Wallet screens. Screenshot directories under `artifacts/` stay outside Git.
 
 ## Routes
 
@@ -41,6 +41,7 @@ With Chrome installed, run `npm run test:browser` against the development server
 | --- | --- |
 | Public | `/`, `/login`, `/register`, `/verify-otp`, `/setup-pin`, `/onboarding` |
 | Patient demonstrations | `/patient/dashboard`, `/patient/monitoring`, `/patient/battery`, `/patient/wallet`, `/patient/profile` |
+| Smart Wallet details | `/patient/wallet/patient-details`, `/patient/wallet/medical-history`, `/patient/wallet/vital-signs`, `/patient/wallet/treatment` |
 | Doctor demonstration | `/doctor/dashboard` |
 | Shared | `/notifications`, `/settings` |
 | Development only | `/design-system` |
@@ -60,6 +61,12 @@ Open **Demo pages** in the patient footer and change **Simulated device state**.
 The live demonstration updates every five seconds while a device view is open. Choose a sensor card and one of the four time ranges. Pause the simulation before switching pages to compare the same packet. Expand **Technical sensor details** for the FSR channel, motion axes and atmospheric pressure. The active ESP32-C3 Mini configuration uses one uncalibrated FSR. All history is synthetic. Timestamps display in the browser's local time zone.
 
 For repeatable checks, open [fixed Monitoring](http://127.0.0.1:3000/patient/monitoring?simulation=fixed). Its final four samples are fixed at 10:00–10:03 UTC on 1 January 2026, ending at 79% charge. See [telemetry architecture](docs/TELEMETRY_ARCHITECTURE.md) for sensor units, validation, data gaps, configuration and integration requirements.
+
+## Explore Smart Wallet
+
+[Open Smart Wallet](http://127.0.0.1:3000/patient/wallet) to view the fictional patient details, medical history, vital signs and cast treatment. Open **Wallet demo options** for missing information or a simulated failure and retry. Patient-entered data stays in memory until the demo resets, the account changes or signs out, or the page reloads. The vital signs use their own manual-entry service.
+
+See [Smart Wallet architecture](docs/SMART_WALLET_ARCHITECTURE.md) for the date, source and permission model.
 
 ## Try the sign-in demo
 

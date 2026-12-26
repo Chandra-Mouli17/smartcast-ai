@@ -67,7 +67,9 @@ test("sign-out cancels outstanding requests without discarding a completed demo 
   await assert.rejects(service.pair(proof,"unknown"));
   const id = await service.pair(proof,samples.device);
   const session = await service.registerPatient(proof,"0099",samples.profile,id);
-  assert.deepEqual(session,{ role:"patient",paired:true });
+  assert.deepEqual(session, { role:"patient", paired:true, identity:{
+    name:samples.profile.name, phone:"+91"+samples.newPatient, emergencyPhone:"", reference:"DEMO-P002",
+  } });
   await assert.rejects(service.requestCode(newPhone,"patient"));
   const pending = await service.requestCode(newPhone,"recovery");
   await service.signOut();

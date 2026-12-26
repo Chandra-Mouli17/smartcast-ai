@@ -8,7 +8,11 @@ type Pending = Request & Challenge & { demoCode: string };
 
 // One isolated adapter per mounted provider. Nothing here survives a new document.
 export function createMockAuth(now = Date.now): AuthService {
-  const patients = new Map([["+91" + samples.patient, { pin: samples.pin, paired: true }]]);
+  const phone = "+91" + samples.patient;
+  const patients = new Map([[phone, { pin: samples.pin, paired: true,
+    identity: { phone, name: samples.profile.name, emergencyPhone: "", reference: "DEMO-P001" },
+  }]]);
+  let patientSerial = 1;
   const doctors = new Set(["+91" + samples.doctor]);
   let challenge: Pending | undefined;
   let grant: (Request & { proof: string }) | undefined;
@@ -34,7 +38,7 @@ export function createMockAuth(now = Date.now): AuthService {
       validatePin(pin);
       const account = patients.get(phone);
       if (!account || account.pin !== pin) throw new Error("The mobile number or PIN is incorrect. Try the demo details or reset your PIN.");
-      return { role: "patient", paired: account.paired };
+      return { role: "patient", paired: account.paired, identity: { ...account.identity } };
     },
     async requestCode(phone, purpose) {
       const known = purpose === "doctor" || purpose === "doctor-login" ? doctors.has(phone) : patients.has(phone);
@@ -72,9 +76,11 @@ export function createMockAuth(now = Date.now): AuthService {
       validatePatient(profile);
       if (device !== null && device !== DEMO_DEVICE_ID) throw new Error("Try pairing again.");
       const paired = device !== null;
-      patients.set(phone, { pin, paired });
+      const identity = { phone, name: profile.name.trim(), emergencyPhone: profile.emergency.trim(),
+        reference: "DEMO-P" + String(++patientSerial).padStart(3, "0") };
+      patients.set(phone, { pin, paired, identity });
       grant = undefined;
-      return { role: "patient", paired };
+      return { role: "patient", paired, identity: { ...identity } };
     },
     async registerDoctor(proof, profile) {
       const phone = check(proof, "doctor");

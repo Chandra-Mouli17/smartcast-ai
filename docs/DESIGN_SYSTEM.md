@@ -39,6 +39,8 @@ Keep static presentation on the server. Use the smallest interactive client boun
 
 Use buttons for actions and links for destinations. Keep field labels visible. Tabs support arrows, Home and End. Use native modal focus management and an auto popover for disclosure links. Use Tab to visit links and Escape to dismiss. Keep essential information visible outside tooltips. Pair skeletons with a loading announcement. Use a named progress value, timestamps, units and chart tables. Label simulated values and keep clinical interpretation outside these components.
 
+Smart Wallet uses full-width icon links for the overview, definition lists for read-only fields and native disclosures for history categories. Forms open inline by section. Validation moves focus to the error, and closing an edit returns focus to its section heading or summary. Use the standard buttons and field labels inside the Wallet layout.
+
 ## Navigation and responsive rules
 
 Monitoring uses four keyboard-operable sensor buttons and one detailed chart. The selected button has an inset outline and pressed state. Use the range controls to change the time window and expand the chart table for text values. Keep units visible, show interruptions as gaps and label local display times. Run `npm run test:monitoring` to regenerate the Phase 06 captures.

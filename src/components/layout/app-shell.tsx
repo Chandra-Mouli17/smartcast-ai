@@ -44,7 +44,7 @@ export function AppShell({children}: {children: ReactNode}) {
 
   const route = routes.find(item => item.href === path);
   if (route?.group === "public") return <AuthFrame>{children}</AuthFrame>;
-  const patient = route?.group === "patient" || route?.group === "shared";
+  const patient = route?.group === "patient" || route?.group === "shared" || route?.group === "wallet";
   const title = route?.title ??
     (path === "/design-system" && process.env.NODE_ENV === "development" ? "Design system" : "Page not found");
   return <div className={patient ? "shell" + (collapsed ? " collapsed" : "") : "standalone"}>
@@ -54,8 +54,9 @@ export function AppShell({children}: {children: ReactNode}) {
       <nav aria-label="Patient" id="primary-nav">
         {patientRoutes.map(item => {
           const Icon = icons[item.title];
-          const active = item.href === path;
-          return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
+          const active = item.href === path || (item.href === "/patient/wallet" && route?.group === "wallet");
+          return <Link key={item.href} href={item.href} prefetch={item.href === "/patient/wallet" ? false : null}
+            aria-current={item.href === path ? "page" : active ? "location" : undefined}
             title={item.title}><Icon aria-hidden="true" /><span>{item.title}</span></Link>;
         })}
       </nav>

@@ -16,7 +16,7 @@ for (const route of routes) {
     const html = await response.text();
     assert.match(html, /<html[^>]*lang="en"/);
     assert.match(html, /<h1/);
-    assert.ok(html.includes(route.title));
+    assert.ok(html.includes(route.title.replaceAll("&", "&amp;")));
     if (route.href === "/") {
       assert.match(html, /Smarter Cast/);
       assert.match(html, /does not provide a medical diagnosis/);

@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createMockAuth } from "@/services/mock-auth";
+import { createMedicalProfileService, type MedicalProfileService } from "@/services/medical-profile";
 import type { AuthService, Session } from "@/types/auth";
 import { Button } from "@/components/ui/primitives";
 import type { DeviceMode } from "@/types/telemetry";
@@ -12,6 +13,7 @@ import { createTelemetryProvider } from "@/services/telemetry-stream";
 interface DemoContext {
   service: AuthService;
   session: Session | null;
+  medicalProfile: MedicalProfileService;
   setSession: (value: Session | null) => void;
   reset: () => void;
 }
@@ -19,6 +21,7 @@ const Demo = createContext<DemoContext | null>(null);
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [service, setService] = useState(() => createMockAuth());
+  const [medicalProfile, setMedicalProfile] = useState(() => createMedicalProfileService());
   const [session, updateSession] = useState<Session | null>(null);
   const [source] = useState(() => createTelemetryProvider({
     fixed:typeof window !== "undefined" && new URLSearchParams(window.location.search).get("simulation") === "fixed",
@@ -31,6 +34,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const auth = useMemo(() => {
     function setSession(next: Session | null) {
       updateSession(next);
+      setMedicalProfile(createMedicalProfileService(next?.role === "patient" ? next.identity : undefined));
       source.setMode(next?.role === "patient" && !next.paired ? "unpaired" : "connected");
       setScenario(null);
     }
@@ -38,8 +42,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setService(createMockAuth());
       setSession(null);
     }
-    return { service, session, setSession, reset };
-  }, [service, session, source]);
+    return { service, session, medicalProfile, setSession, reset };
+  }, [service, session, source, medicalProfile]);
   const skipped = session?.role === "patient" && !session.paired;
   const mode = scenario ?? (skipped ? "unpaired" : "connected");
   return <Demo.Provider value={auth}>

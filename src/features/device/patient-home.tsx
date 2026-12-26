@@ -23,7 +23,7 @@ function QuickAccess() {
     <h2 id="quick-title">Quick access</h2>
     <div className="three-up">
       {shortcuts.map(({href, title, text, icon: Icon, tone}) =>
-        <Link key={href} href={href} className="card shortcut">
+        <Link key={href} href={href} prefetch={href === "/patient/wallet" ? false : null} className="card shortcut">
           <span className={"tile " + tone}><Icon aria-hidden="true" /></span>
           <div><h3>{title}</h3><p className="muted">{text}</p></div>
           <ChevronRight aria-hidden="true" />

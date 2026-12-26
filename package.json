@@ -20,6 +20,7 @@
     "test:auth": "node tests/browser/auth.mjs",
     "test:device": "node tests/browser/device.mjs",
     "test:monitoring": "node tests/browser/monitoring.mjs",
+    "test:wallet": "node tests/browser/wallet.mjs",
     "verify": "npm run type-check && npm run lint && npm test && npm run build"
   },
   "dependencies": {

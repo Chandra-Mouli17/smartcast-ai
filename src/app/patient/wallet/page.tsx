@@ -1,9 +1,8 @@
-﻿import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
-import { getRoute } from "@/constants/routes";
+import type { Metadata } from "next";
+import { Wallet } from "@/features/wallet/wallet";
 
-export const metadata: Metadata = { title: getRoute("/patient/wallet").title };
+export const metadata: Metadata = { title: "Smart Wallet" };
 
 export default function Page() {
-  return <PlaceholderPage path="/patient/wallet" />;
+  return <Wallet screen="overview" />;
 }
