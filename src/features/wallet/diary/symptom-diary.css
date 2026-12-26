@@ -1,0 +1,17 @@
+.diary-summary, .diary-fieldset, .diary-chart { display: grid; gap: .8rem; min-width: 0; }
+.diary-summary .field { max-width: 19rem; }
+.diary-score { color: var(--ink); margin-inline: .2em; }
+.diary-fieldset { padding: .6rem .85rem .85rem; border: 1px solid var(--border); border-radius: var(--radius-control); }
+.diary-fieldset legend { padding-inline: .25rem; font-weight: 650; }
+.diary-fieldset .toggle { min-height: 44px; }
+.diary-fieldset input[type="range"] { padding-inline: .75rem; }
+.diary-symptoms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .15rem .6rem; }
+.diary-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .65rem; text-align: start; width: 100%; min-height: 44px; padding: .8rem .5rem; cursor: pointer; border-top: 1px solid var(--border); }
+.diary-row:hover { background: var(--soft); }
+.diary-row > span > span, .diary-row strong { display: block; }
+.diary-row > span > .diary-notes-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.diary-chart .chart { height: clamp(11rem, 30vw, 14rem); margin-block: .35rem .65rem; overflow: clip; }
+.diary-chart summary { min-height: 44px; padding-block: .5rem; cursor: pointer; }
+.diary-chart td, .diary-chart th { overflow-wrap: anywhere; }
+.diary-tooltip { padding: .55rem .75rem; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control); }
+.diary-dialog[open] { display: grid; gap: .75rem; overflow-wrap: anywhere; }

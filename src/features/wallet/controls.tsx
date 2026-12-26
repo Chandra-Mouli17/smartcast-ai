@@ -18,8 +18,8 @@ export function Fields({ items }: { items: [string, ReactNode][] }) {
   </dl>;
 }
 
-export function EditForm({ title, children, cancel, save }: {
-  title: string; children: ReactNode; cancel: () => void; save: (form: FormData) => void;
+export function EditForm({ title, children, cancel, save, submitLabel = "Save" }: {
+  title: string; children: ReactNode; cancel: () => void; save: (form: FormData) => void; submitLabel?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ export function EditForm({ title, children, cancel, save }: {
     {error && <div ref={errorRef} tabIndex={-1}><ErrorState>{error}</ErrorState></div>}
     {children}
     <div className="wallet-actions">
-      <Button type="submit">Save</Button><Button variant="outline" onClick={cancel}>Cancel</Button>
+      <Button type="submit">{submitLabel}</Button><Button variant="outline" onClick={cancel}>Cancel</Button>
     </div>
   </form>;
 }

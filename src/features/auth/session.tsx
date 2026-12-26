@@ -4,6 +4,8 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 import { useRouter } from "next/navigation";
 import { createMockAuth } from "@/services/mock-auth";
 import { samplePatientReference } from "@/data/mock/accounts";
+import { createSymptomDiaryService } from "@/services/symptom-diary";
+import type { SymptomDiaryService } from "@/types/symptom-diary";
 import { createMedicalRecordService } from "@/services/medical-records";
 import type { MedicalRecordService } from "@/types/medical-document";
 import { createMedicalProfileService, type MedicalProfileService } from "@/services/medical-profile";
@@ -18,6 +20,7 @@ interface DemoContext {
   session: Session | null;
   medicalProfile: MedicalProfileService;
   medicalRecords: MedicalRecordService;
+  symptomDiary: SymptomDiaryService;
   setSession: (value: Session | null) => void;
   reset: () => void;
 }
@@ -27,6 +30,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [service, setService] = useState(() => createMockAuth());
   const [medicalProfile, setMedicalProfile] = useState(() => createMedicalProfileService());
   const [medicalRecords, setMedicalRecords] = useState(() => createMedicalRecordService());
+  const [symptomDiary, setSymptomDiary] = useState(() => createSymptomDiaryService());
   const [session, updateSession] = useState<Session | null>(null);
   const [source] = useState(() => createTelemetryProvider({
     fixed:typeof window !== "undefined" && new URLSearchParams(window.location.search).get("simulation") === "fixed",
@@ -40,9 +44,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     function setSession(next: Session | null) {
       updateSession(next);
       setMedicalProfile(createMedicalProfileService(next?.role === "patient" ? next.identity : undefined));
-      setMedicalRecords(createMedicalRecordService({
-        includeFixtures: next === null || (next.role === "patient" && next.identity.reference === samplePatientReference),
-      }));
+      const includeFixtures = next === null || (next.role === "patient" && next.identity.reference === samplePatientReference);
+      setMedicalRecords(createMedicalRecordService({ includeFixtures }));
+      setSymptomDiary(createSymptomDiaryService({ includeFixtures }));
       source.setMode(next?.role === "patient" && !next.paired ? "unpaired" : "connected");
       setScenario(null);
     }
@@ -50,8 +54,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setService(createMockAuth());
       setSession(null);
     }
-    return { service, session, medicalProfile, medicalRecords, setSession, reset };
-  }, [service, session, source, medicalProfile, medicalRecords]);
+    return { service, session, medicalProfile, medicalRecords, symptomDiary, setSession, reset };
+  }, [service, session, source, medicalProfile, medicalRecords, symptomDiary]);
   const skipped = session?.role === "patient" && !session.paired;
   const mode = scenario ?? (skipped ? "unpaired" : "connected");
   return <Demo.Provider value={auth}>

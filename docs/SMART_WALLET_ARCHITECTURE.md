@@ -40,4 +40,12 @@ Use private object storage with access controlled by the server. Authorise list,
 
 Check both format signatures and MIME type on the server, enforce size and quota limits, sanitise metadata, use generated object keys, and quarantine uploads until validation and malware scanning finish. Serve previews from controlled origins with safe response headers. Keep original files and revisions separate from user edits. Audit access, transfers, changes and sharing with actor, patient relationship, timestamp and outcome. Keep sensitive values out of URLs, analytics and logs.
 
-Phase 07C covers symptom diary, treatment timeline and integration.
+## Phase 07C symptom diary
+
+The diary lives at `/patient/wallet/symptom-diary`. It adds one Wallet link after Medical records, inside the existing patient navigation. `SymptomDiaryService` exposes snapshots and subscriptions, period-filtered listing, single-entry retrieval, create, edit, remove and simulated load/retry operations. The session provider owns one in-memory instance. The sample account and public preview receive six fictional observations at deterministic offsets from the session clock. Other signed-in identities start empty. The empty simulation has its own temporary entries. Signing in, signing out, resetting or reloading replaces both datasets.
+
+The service validates local input times, rejects impossible or future dates and stores valid observations as UTC ISO timestamps. Entries keep stable identifiers through edits. The 7-day and 30-day filters use rolling elapsed time. A missing pain score stays null, and a reported zero stays zero. Symptom selection represents unrecorded, explicit absence or a list of one or more reported symptoms. Notes and descriptions have explicit length limits.
+
+The chart uses one point per scored observation with a fixed 0–10 axis. It skips unscored observations without drawing connecting lines. The chronological data table includes unscored and same-day entries with their local times. The summary shows the latest recorded pain score, and the history count reflects the selected period.
+
+No symptom data is persisted in browser storage, put in URLs, sent to external services or combined with FSR, BME280, MPU6050, battery, vitals or medical documents. The diary is a fictional patient-facing record with no clinician monitoring or notification. A future Doctor Portal adapter should enforce authenticated identity, patient relationships and consent on the server. Preserve patient authorship, observation timestamps, revisions and audit trails, with scoped clinician access. Any clinician review and acknowledgement should be a separately attributed record.

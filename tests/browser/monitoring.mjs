@@ -135,10 +135,14 @@ try {
       assert.equal(await button(period).getAttribute("aria-pressed"),"true");
       assert.ok((await main.locator(".trend h2").innerText()).startsWith(heading));
       assert.equal(await main.locator(".chart").count(),1);
-      const stamps = await main.locator("tbody time").evaluateAll(items=>items.map(el=>Date.parse(el.dateTime)));
+      // Read the chart and live timestamp together so a timer tick cannot separate the samples.
+      const {stamps, latest} = await main.evaluate(root => ({
+        stamps: [...root.querySelectorAll("tbody time")].map(element => Date.parse(element.dateTime)),
+        latest: Date.parse(root.querySelector(".device-update time").dateTime),
+      }));
       const span = (stamps.at(-1)-stamps[0])/3600000;
       assert.ok(span>=hours*0.97 && span<=hours,period+" spans "+span);
-      assert.equal(stamps.at(-1),Date.parse(await updated()));
+      assert.equal(stamps.at(-1),latest);
       if (hours===6) await shot(filename);
     }
   }

@@ -44,6 +44,8 @@ The demo session owns a separate medical-profile adapter. Wallet routes use this
 
 The session also owns a separate in-memory medical-record adapter. Medical Records has a single nested Wallet route. Search, detail selection, editing and transfer progress run client-side. The browser requests only bundled sample previews and downloads from `public/wallet-samples/`. See [document storage and security requirements](SMART_WALLET_ARCHITECTURE.md#phase-07b-medical-records).
 
+The symptom diary has a separate typed session adapter and one nested Wallet route. The adapter validates and stores patient-reported observations in UTC. The browser filters history and renders recorded scores as points with a text table. No network or storage operation persists an observation. See [diary service and future integration](SMART_WALLET_ARCHITECTURE.md#phase-07c-symptom-diary).
+
 ## Shared device simulation
 
 Server route components call `readDevice()` for a deterministic server snapshot. After hydration the shared provider uses the browser clock and an initial synthetic history. Active subscribers share one five-second timer. Fixed mode retains the historical fixtures without running a timer. See [telemetry architecture](TELEMETRY_ARCHITECTURE.md) for the provider contract, test mode, range selection, validation and future ESP32-C3 Mini integration.

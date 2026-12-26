@@ -1,5 +1,29 @@
 # Development progress
 
+## Phase 07C — Symptom Diary and Wallet Integration
+
+[Symptom diary](http://127.0.0.1:3000/patient/wallet/symptom-diary) is the final Wallet navigation entry. The diary supports optional pain scores, multiple symptoms, explicit absence of symptoms, notes, and local observation times. History offers 7-day, 30-day and all-entry views with edit and confirmed deletion. The chart shows recorded scores as individual points from 0 to 10, with a chronological data table that marks unscored observations.
+
+The session-scoped service is independent of the device, vitals and document services. Changes clear on sign-out, reset or reload. See [Smart Wallet architecture](SMART_WALLET_ARCHITECTURE.md#phase-07c-symptom-diary) for validation, history, privacy and future clinician access.
+
+A rapid production viewport change exposed temporary overflow before the chart resized. The chart panel now clips overflow during that transition. Browser checks still verify that the final SVG fits the panel and that the page has no horizontal overflow. The separate Monitoring regression now reads chart samples and the latest timestamp in one browser operation. This preserves the exact comparison when a live update occurs.
+
+### Verification on 26 December 2026
+
+| Check | Result |
+| --- | --- |
+| Strict TypeScript, ESLint, unit tests and build | Passed, zero lint warnings, 51/51 unit tests including 10 diary tests, 24/24 pages generated |
+| Route smoke tests | 25/25 per build |
+| Design-system browser regression | 112/112 development layouts |
+| Landing, authentication and device browser regressions | 10/10, 100/100 and 28/28 layouts per build |
+| Monitoring browser regression | 14/14 layouts and 16/16 chart choices per build |
+| Wallet and Medical Records regression | 70/70 Wallet and 56/56 Medical Records layouts per build |
+| Symptom Diary browser suite | 56/56 layouts per build across Wallet overview, diary, entry details and add form. History, chart, form validation, keyboard score, edits, deletion, demo states, session lifecycle and privacy passed. |
+
+Chrome covered 360, 390, 430, 768, 1280, 1366 and 1920 pixels in Light and Dark. The diary verified 200% text enlargement, focus restoration, dialog keyboard operation, visible focus, mobile clearance and System theme persistence. The final diary runs had no browser errors or warnings. The tests checked browser storage during active edits and after resets. Requests stayed on the local origin and did not carry symptom metadata.
+
+Fifteen production screenshots are stored outside Git in `artifacts/phase-07c/`. Physical devices, other browser engines, assistive technology and full accessibility conformance remain unverified.
+
 ## Phase 07B — Medical Records and Document Management
 
 Smart Wallet links to [Medical records](http://127.0.0.1:3000/patient/wallet/medical-records). The list has five fictional defaults, five categories, case-insensitive search and newest-first sorting. Patient-added records support metadata editing and confirmed removal. The add workflow uses fixed bundled samples with simulated progress, cancellation and retry. Clinician-issued examples are read-only. The original master handover is preserved.
@@ -203,11 +227,11 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 06 | Real-time sensor monitoring | Complete, simulated only |
 | 07A | Patient medical profile and Smart Wallet foundation | Complete, simulated only |
 | 07B | Medical records and document management | Complete, simulated only |
-| 07C | Symptom diary, treatment timeline and integration | Pending review |
+| 07C | Symptom diary and Wallet integration | Complete, simulated only |
 | 08 | Doctor portal | Placeholder only |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 07B |
+| 11 | Testing and optimisation | Regression checks through Phase 07C |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -218,4 +242,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Await Phase 07B review before starting Phase 07C or Phase 08.
+- Await Phase 07C review before starting Phase 08.
