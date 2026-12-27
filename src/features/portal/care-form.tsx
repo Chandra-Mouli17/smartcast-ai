@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, Label } from "@/components/ui/language-provider";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button, ErrorState } from "@/components/ui/primitives";
 import { localInputTime } from "@/services/symptom-diary";
@@ -79,19 +80,19 @@ export function CareForm({ children, label, confirmation, onSave, cancel }: {
       <Button ref={trigger} type="submit">{label}</Button>
       {cancel && <Button variant="outline" onClick={() => {
         if (!dirty || window.confirm("Close this form and discard unsaved changes?")) cancel();
-      }}>Close editor</Button>}
+      }}><Text id="recordsUI.close_editor" /></Button>}
     </div>
     {confirmation && <dialog ref={dialog} className="review-dialog" aria-labelledby={title}
       onClose={() => { pending.current = null; trigger.current?.focus(); }}>
-      <h3 id={title}>{confirmation}</h3>
+      <h3 id={title}><Label source={confirmation} /></h3>
       <div className="review-actions">
-        <Button ref={cancelConfirm} variant="outline" onClick={() => dialog.current?.close()}>Cancel confirmation</Button>
+        <Button ref={cancelConfirm} variant="outline" onClick={() => dialog.current?.close()}><Text id="portalUI.cancel_confirmation" /></Button>
         <Button onClick={() => {
           const data = pending.current;
           pending.current = null;
           dialog.current?.close();
           if (data) save(data);
-        }}>Confirm</Button>
+        }}><Text id="common.confirm" /></Button>
       </div>
     </dialog>}
   </form>;

@@ -1,11 +1,13 @@
 "use client";
 
+import { Text, useCopy, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { ThemeMenu } from "@/components/layout/theme-menu";
+import { LanguageMenu } from "@/components/ui/language-selector";
 import { Button, Card, StatusBadge } from "@/components/ui/primitives";
 import { ClinicalWorkspace } from "./clinical-workspace";
 import { routes } from "@/constants/routes";
@@ -15,20 +17,21 @@ import { authorize } from "@/services/portal-access";
 import "./portal.css";
 
 function PortalFrame({ title, clinical = false, children }: { title: string; clinical?: boolean; children: ReactNode }) {
+  const copy = useCopy();
   return <div className="auth-frame portal-frame">
-    <a href="#main-content" className="skip">Skip to main content</a>
+    <a href="#main-content" className="skip"><Text id="common.skip_to_main_content" /></a>
     <header>
       <Brand />
       <div className="portal-tools">
-        <StatusBadge tone="info">{clinical ? "Clinical demo" : "Patient demo"}</StatusBadge>
-        <ThemeMenu />
+        <StatusBadge tone="info">{clinical ? copy("Clinical demo") : copy("Patient demo")}</StatusBadge>
+        <LanguageMenu /><ThemeMenu />
       </div>
     </header>
     <main id="main-content" tabIndex={-1}>
-      <h1>{title}</h1>
+      <h1><Label source={title} /></h1>
       {children}
     </main>
-    <footer>Fictional demo data. Access controls are simulated.</footer>
+    <footer><Text id="authentication.fictional_demo_data_access_controls_are_simulated" /></footer>
   </div>;
 }
 
@@ -42,19 +45,21 @@ function AccessMessage({ title, description, children }: { title: string; descri
 }
 
 export function PatientAccessMessage({ expired }: { expired: boolean }) {
+  const copy = useCopy();
   const { setSession } = useDemo();
-  return <PortalFrame title="Patient Portal">
-    {expired ? <AccessMessage title="Demo session expired" description="Sign in again or open a fresh public preview.">
-      <Link className="btn primary" href="/patient/sign-in">Patient sign-in</Link>
-      <Button variant="outline" onClick={() => setSession(null)}>Open public patient demo</Button>
-    </AccessMessage> : <AccessMessage title="Access denied" description="This account cannot use the Patient Portal. Your clinical identity remains active.">
-      <Link className="btn primary" href="/doctor/dashboard">Return to Doctor Portal</Link>
-      <Link className="btn outline" href="/patient/sign-in">Use a patient account</Link>
+  return <PortalFrame title={copy("Patient Portal")}>
+    {expired ? <AccessMessage title={copy("Demo session expired")} description={copy("Sign in again or open a fresh public preview.")}>
+      <Link className="btn primary" href="/patient/sign-in"><Text id="authentication.patient_sign_in" /></Link>
+      <Button variant="outline" onClick={() => setSession(null)}><Text id="authentication.open_public_patient_demo" /></Button>
+    </AccessMessage> : <AccessMessage title={copy("Access denied")} description={copy("This account cannot use the Patient Portal. Your clinical identity remains active.")}>
+      <Link className="btn primary" href="/doctor/dashboard"><Text id="authentication.return_to_doctor_portal" /></Link>
+      <Link className="btn outline" href="/patient/sign-in"><Text id="authentication.use_a_patient_account" /></Link>
     </AccessMessage>}
   </PortalFrame>;
 }
 
 export function DoctorLayout({ children }: { children: ReactNode }) {
+  const copy = useCopy();
   const path = usePathname();
   const reviewSection = path.split("/")[4];
   const title = isAppointmentPath(path) ? "Appointment detail" : isClinicalAlertPath(path) ? "Alert detail" : isClinicalPatientPath(path) ? reviewSection === "medical-records" ? "Medical records review"
@@ -69,18 +74,18 @@ export function DoctorLayout({ children }: { children: ReactNode }) {
   }
   return <PortalFrame title={title} clinical>
     {sessionExpired || decision === "expired" || decision === "sign-in" ? <AccessMessage
-      title={sessionExpired || decision === "expired" ? "Demo session expired" : "Doctor sign-in required"}
-      description="Use an approved clinical demo account to open this portal.">
-      <Link className="btn primary" href="/doctor/sign-in">Doctor sign-in</Link>
-      <Link className="btn outline" href="/login">Choose a portal</Link>
+      title={sessionExpired || decision === "expired" ? copy("Demo session expired") : copy("Doctor sign-in required")}
+      description={copy("Use an approved clinical demo account to open this portal.")}>
+      <Link className="btn primary" href="/doctor/sign-in"><Text id="authentication.doctor_sign_in" /></Link>
+      <Link className="btn outline" href="/login"><Text id="authentication.choose_a_portal" /></Link>
     </AccessMessage> : decision !== "allowed" ? <>
-      <AccessMessage title="Access denied" description={
-        actor?.role !== "doctor" ? "A patient account cannot use the clinical portal." :
-        actor.verification === "pending" ? "Demo request pending. An approved clinical demo account is required." :
-        "This clinical demo account is suspended."
+      <AccessMessage title={copy("Access denied")} description={
+        actor?.role !== "doctor" ? copy("A patient account cannot use the clinical portal.") :
+        actor.verification === "pending" ? copy("Demo request pending. An approved clinical demo account is required.") :
+        copy("This clinical demo account is suspended.")
       }>
-        <Link className="btn primary" href="/doctor/sign-in">Use another doctor account</Link>
-        {actor?.role === "patient" && <Link className="btn outline" href="/patient/dashboard" prefetch={false}>Return to Patient Portal</Link>}
+        <Link className="btn primary" href="/doctor/sign-in"><Text id="authentication.use_another_doctor_account" /></Link>
+        {actor?.role === "patient" && <Link className="btn outline" href="/patient/dashboard" prefetch={false}><Text id="authentication.return_to_patient_portal" /></Link>}
       </AccessMessage>
       {actor?.role === "doctor" && <SessionControls doctor />}
     </> : null}

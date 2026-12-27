@@ -3,7 +3,7 @@
 @import "./shell.css";
 
 @theme {
-  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Segoe UI", system-ui, sans-serif;
   --spacing: .25rem;
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
@@ -49,6 +49,31 @@
   tbody th { font-weight:450 }
   table { width:100%; font-variant-numeric:tabular-nums }
   caption { padding-block:.75rem; text-align:left }
+}
+html[data-language-pending] body { visibility:hidden }
+.language-menu {
+  position:fixed; inset: max(1rem,env(safe-area-inset-top)) 1rem auto auto;
+  width:min(23rem,calc(100vw - 2rem)); max-height:calc(100dvh - 2rem); overflow:auto;
+  color:var(--ink); background:var(--surface); border:1px solid var(--border);
+  box-shadow:var(--shadow-raised); padding:1rem; border-radius:var(--radius-panel);
+}
+.language-list span:lang(en) { margin-left:0 }
+html:not(:lang(en)) :is(h1,h2,h3,h4,button,a:not(.brand),label,summary) { letter-spacing:normal; line-height:1.55 }
+html:not(:lang(en)) :is(.btn,.badge,.field,.theme-options button,.clinical-sidebar a) { min-width:0; max-width:100%; white-space:normal }
+html:not(:lang(en)) .public-header .landing-width { flex-wrap:wrap; padding-block:.5rem }
+html:not(:lang(en)) .clinical-sidebar nav { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)) }
+html:not(:lang(en)) .clinical-sidebar :is(a,button) { overflow-wrap:anywhere }
+@media (max-width:22rem) {
+  .clinical-header .brand svg { display:none }
+  .clinical-header .brand { max-width:100%; white-space:normal; overflow-wrap:anywhere; min-width:0 }
+  .clinical-header .brand span { min-width:0 }
+}
+@media (max-width:47.999rem) {
+  .bar-tools { gap:.4rem }
+  .shell .demo-label { display:none }
+  html:not(:lang(en)) .sidebar nav { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  html:not(:lang(en)) .sidebar nav a { padding-inline:.15rem; min-width:0; overflow-wrap:anywhere }
+  .auth-frame > header > div { flex-wrap:wrap }
 }
 /* Leave the framework's development badge clear of navigation and headings. */
 html[data-development] .skip { left:4.25rem }

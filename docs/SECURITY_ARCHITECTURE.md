@@ -50,6 +50,8 @@ The scheduling service checks the authenticated actor and resource owner on each
 
 ### Phase 08I report access
 
+Language selection uses a validated code in `smartcast.language`. It is independent of role, session and patient selection. The catalogs and fonts ship with the application. The provider sends no patient content to a translation service. Translated labels are presentation data. Authorization checks use the original identifiers, relationships, permissions and expiry. Localized PDF rendering runs before the final download authorization check.
+
 Report generation requires the current verified clinician, an active care relationship, patient access, reports.read and every selected source permission. The service binds a random reference to a patient and clinician session. Reopening checks the same permissions. Downloads also require reports.export and a final authorization check after asynchronous PDF generation. Patient View has neither report permission.
 
 Snapshots remain in memory until the clinical workspace is disposed. PDF and CSV exports use local blobs and reference-only filenames. CSV text escapes quotes and spreadsheet formulas. The patient-facing lab sample has an explicit owner and the existing Medical Records preview and download path. Generated clinician reports never enter the patient record. Real sharing requires server-side authorization, private storage, recipient checks, secure delivery, retention policy and durable audit logging.

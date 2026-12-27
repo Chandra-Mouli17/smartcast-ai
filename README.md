@@ -85,7 +85,7 @@ Use fictional data only. Select **Fill example** on the sign-in screen or use th
 
 Start patient registration at `/register` and use the built-in sample profile and device code `SC-DEMO-01`. Pairing can be skipped. **Request doctor access** opens a pending fictional review at `/register?role=doctor`. The pre-seeded verified doctor can open the simulated dashboard and assigned patients in read-only Patient View.
 
-Sign out from Profile or the doctor dashboard to try returning in the same tab. Reload or choose **Reset demo** to restore the fictional accounts. The app saves only appearance and language preferences. The interface remains in English. See the [authentication walkthrough](docs/AUTHENTICATION_FLOW.md) for recovery, error cases and backend requirements.
+Sign out from Profile or the doctor dashboard to try returning in the same tab. Reload or choose **Reset demo** to restore the fictional accounts. The app saves only appearance and language preferences. Select a language from the header, registration or Settings. See the [authentication walkthrough](docs/AUTHENTICATION_FLOW.md) for recovery, error cases and backend requirements.
 
 ## Explore the clinical dashboard
 
@@ -111,10 +111,20 @@ Run `npm run test:clinical-review` with Chrome for the medical records and sympt
 
 **Reports** opens `/doctor/reports` for verified demo clinicians. Choose an assigned patient, inclusive UTC dates and sections for a recovery, sensor, symptom, treatment, alert or appointment report. Generate a preview, then download a local PDF or a CSV of eligible rows. Session history clears on exit, account change, expiry, reset or reload. Smart Wallet retains seven modules. Medical Records includes an explicitly issued fictional lab report for its owner.
 
-Run `npm run test:clinical-reports` with Chrome. Set `REPORT_SCREENSHOTS=1` to save screenshots and sample exports under `artifacts/phase-08i/`. The two user-facing portals are Patient and Doctor. Phase 09 covers multilingual support.
+Run `npm run test:clinical-reports` with Chrome. Set `REPORT_SCREENSHOTS=1` to save screenshots and sample exports under `artifacts/phase-08i/`. The two user-facing portals are Patient and Doctor.
 
 See [security architecture](docs/SECURITY_ARCHITECTURE.md), [Doctor Portal contract](docs/DOCTOR_PORTAL_ARCHITECTURE.md), [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).
 
-No production database, medical algorithms, physical telemetry, notification delivery, translation engine or deployment is included.
+## Languages and report exports
+
+The interface uses English, Malayalam (മലയാളം), Tamil (தமிழ்), Hindi (हिन्दी) and Telugu (తెలుగు), in that order. English is the default. Select a language in either portal. The app saves only its code in `smartcast.language`. Unsupported values fall back to English. A storage restriction allows a temporary choice in the current document.
+
+The root next-intl provider reads the five local JSON catalogs in `messages/`. Switching language updates the document language and presentation within the existing session. The bundled Noto Sans fonts cover the four Indic scripts. Local dates follow the selected locale. Report periods, sensor timestamps in exports and the CSV schema use UTC.
+
+PDF headings, labels and system statuses follow the selected language. PDFMake uses embedded text for ordinary English reports. For Indic text the browser shapes the lines with the bundled fonts and embeds images of those lines. This preserves character positioning but limits text selection, search and screen-reader access. CSV headers, measurements, source documents, identifiers and authored clinical content retain their original form.
+
+Run `npm test` for catalog parity, placeholders, native scripts and authorization. Run `npm run test:multilingual` with Chrome against the local server. Set `MULTILINGUAL_SCREENSHOTS=1` to save fictional screenshots and PDFs under `artifacts/phase-09/`. The translations require qualified language and clinical review before real use.
+
+No production database, medical algorithms, physical telemetry, notification delivery or deployment is included.

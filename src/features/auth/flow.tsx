@@ -1,9 +1,11 @@
 "use client";
 
+import { Text } from "@/components/ui/language-provider";
 import { createContext, startTransition, useContext, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Brand } from "@/components/layout/brand";
 import { ThemeMenu } from "@/components/layout/theme-menu";
+import { LanguageMenu } from "@/components/ui/language-selector";
 import { StatusBadge } from "@/components/ui/primitives";
 import type { Challenge, PatientProfile, ProfessionalProfile, Purpose } from "@/types/auth";
 import { useDemo } from "./session";
@@ -52,19 +54,19 @@ export function AuthFrame({ children }: {children: ReactNode}) {
   }
   return <Onboarding.Provider value={{flow, go}}>
     <div className="auth-frame">
-      <a href="#main-content" className="skip">Skip to main content</a>
+      <a href="#main-content" className="skip"><Text id="common.skip_to_main_content" /></a>
       <header><Brand /><div className="flex items-center gap-3">
-        <StatusBadge tone="positive">Demo mode</StatusBadge><ThemeMenu />
+        <StatusBadge tone="positive"><Text id="common.demo_mode" /></StatusBadge><LanguageMenu /><ThemeMenu />
       </div></header>
       <main id="main-content" tabIndex={-1} key={revision}>
         {children}
         <div className="auth-foot">
-          <p>Use fictional details only. No SMS or real accounts.</p>
+          <p><Text id="authentication.use_fictional_details_only_no_sms_or_real_accounts" /></p>
           <button type="button" className="text-action" onClick={() => {
             reset();
             setRevision(revision + 1);
             go(null, "/login");
-          }}>Reset demo</button>
+          }}><Text id="common.reset_demo" /></button>
         </div>
       </main>
     </div>

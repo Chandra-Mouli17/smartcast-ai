@@ -1,3 +1,4 @@
+import { Text, useDisplayLocale, useCopy } from "@/components/ui/language-provider";
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartContainer } from "@/components/charts/chart-container";
 import { Card } from "@/components/ui/primitives";
@@ -6,30 +7,33 @@ import type { SymptomEntry } from "@/types/symptom-diary";
 import { localDateTime } from "../controls";
 import "./pain-chart.css";
 
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
 const ticks = [0, 2, 4, 6, 8, 10];
 
 export function PainChart({ entries, timeWindow, title = "Pain history" }: {
   entries: readonly SymptomEntry[]; timeWindow?: { start: number; end: number }; title?: string;
 }) {
+  const locale = useDisplayLocale();
+  const copy = useCopy();
+  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
   const points = painHistory(entries);
   const scores = points.flatMap(point => point.score === null ? [] : [{ ...point, score: point.score }]);
   const first = scores[0]?.time;
   const last = scores.at(-1)?.time;
   if (first === undefined || last === undefined) return <Card className="wallet-section">
-    <h2>{title}</h2><p className="muted">No pain scores recorded in this period.</p>
+    <h2>{copy(title)}</h2><p className="muted"><Text id="symptomDiary.no_pain_scores_recorded_in_this_period" /></p>
   </Card>;
   const pad = (last - first) * 0.03 || 3_600_000;
   const chartTicks = [...new Set(scores.map(point => day.format(point.time)))].map(label =>
     scores.find(point => day.format(point.time) === label)!.time);
-  return <section className="diary-chart" aria-label={title}>
-    <ChartContainer title={title} table={() => <>
-      <p className="muted">Each point is a scored entry. Dates and times are local. Entries without a score appear only in this table.</p>
+  return <section className="diary-chart" aria-label={copy(title)}>
+    <ChartContainer title={copy(title)} table={() => <>
+      <p className="muted"><Text id="symptomDiary.each_point_is_a_scored_entry_dates_and_times_are_local_entries_without_a_score_appear_only_in_th" /></p>
       <table>
-        <caption className="sr-only">Patient-reported pain scores in chronological order</caption>
-        <thead><tr><th scope="col">Observation</th><th scope="col">Pain score</th></tr></thead>
+        <caption className="sr-only"><Text id="symptomDiary.patient_reported_pain_scores_in_chronological_order" /></caption>
+        <thead><tr><th scope="col"><Text id="symptomDiary.observation" /></th><th scope="col"><Text id="wallet.pain_score" /></th></tr></thead>
         <tbody>{points.map(point => <tr key={point.id}>
-          <td><time dateTime={new Date(point.time).toISOString()}>{localDateTime(new Date(point.time).toISOString())}</time></td>
+          <td><time dateTime={new Date(point.time).toISOString()}>{localDateTime(new Date(point.time).toISOString(), locale)}</time></td>
           <td>{point.score === null ? "Not recorded" : `${point.score}/10`}</td>
         </tr>)}</tbody>
       </table>
@@ -45,13 +49,13 @@ export function PainChart({ entries, timeWindow, title = "Pain history" }: {
           <Tooltip content={({ active, payload }) => {
             const point = payload?.[0]?.payload as (typeof scores)[number] | undefined;
             return active && point ? <div className="diary-tooltip">
-              <p>{localDateTime(new Date(point.time).toISOString())}</p><strong>Pain score {point.score}/10</strong>
+              <p>{localDateTime(new Date(point.time).toISOString(), locale)}</p><strong><Text id="wallet.pain_score" /> {point.score}/10</strong>
             </div> : null;
           }} />
           <Scatter data={scores} fill="var(--chart)" isAnimationActive={false} />
         </ScatterChart>
       </ResponsiveContainer>
     </ChartContainer>
-    <p className="muted">Patient-reported scores on a 0–10 scale. Each dot represents one scored observation.</p>
+    <p className="muted"><Text id="symptomDiary.patient_reported_scores_on_a_0_10_scale_each_dot_represents_one_scored_observation" /></p>
   </section>;
 }

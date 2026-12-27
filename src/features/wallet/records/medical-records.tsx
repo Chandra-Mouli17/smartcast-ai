@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, useCopy, Label, useDisplayLocale } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ChevronRight, FileImage, FileText } from "lucide-react";
@@ -16,6 +17,7 @@ import "./medical-records.css";
 type View = { kind: "list" | "add" } | { kind: "detail"; id: string };
 
 function RecordRow({ record, open }: { record: MedicalDocument; open: () => void }) {
+  const locale = useDisplayLocale();
   const Icon = record.attachment?.format === "JPEG" || record.attachment?.format === "PNG" ? FileImage : FileText;
   return <li>
     <button className="record-row" type="button" onClick={open} id={`record-${record.id}`}>
@@ -23,9 +25,9 @@ function RecordRow({ record, open }: { record: MedicalDocument; open: () => void
       <span>
         <strong>{record.title}</strong>
         <span className="record-labels muted">
-          <span>{documentCategories[record.category]}</span>
-          <time dateTime={record.documentDate}>{dateLabel(record.documentDate)}</time>
-          <span>{record.source}</span>
+          <span><Label source={documentCategories[record.category]} /></span>
+          <time dateTime={record.documentDate}>{dateLabel(record.documentDate, locale)}</time>
+          <span><Label source={record.source} /></span>
         </span>
       </span>
       <ChevronRight size={18} aria-hidden="true" />
@@ -34,6 +36,7 @@ function RecordRow({ record, open }: { record: MedicalDocument; open: () => void
 }
 
 export function MedicalRecords() {
+  const copy = useCopy();
   const { medicalRecords: service } = useDemo();
   const snapshot = useSyncExternalStore(service.subscribe, service.getSnapshot, service.getSnapshot);
   const [view, setView] = useState<View>({ kind: "list" });
@@ -60,14 +63,14 @@ export function MedicalRecords() {
   }
 
   return <div className="wallet records">
-    {view.kind === "list" ? <Link className="wallet-back" href="/patient/wallet"><ArrowLeft aria-hidden="true" />Back to Smart Wallet</Link>
+    {view.kind === "list" ? <Link className="wallet-back" href="/patient/wallet"><ArrowLeft aria-hidden="true" /><Text id="common.back_to_smart_wallet" /></Link>
       : <button className="wallet-back" id="record-detail-back" type="button" onClick={() => showList("", view.kind === "detail" ? `record-${view.id}` : "record-add")}>
-        <ArrowLeft aria-hidden="true" />Back to medical records</button>}
+        <ArrowLeft aria-hidden="true" /><Text id="wallet.back_to_medical_records" /></button>}
     {view.kind === "detail" && (selected ? <DocumentDetail key={selected.id} record={selected} service={service}
-      removed={() => showList("Record removed.")} /> : <ErrorState>This record is no longer available.</ErrorState>)}
+      removed={() => showList("Record removed.")} /> : <ErrorState><Text id="medicalRecords.this_record_is_no_longer_available" /></ErrorState>)}
     {view.kind === "add" && <Card className="wallet-section">
-      <h2>Add document</h2>
-      <p className="muted">Choose a bundled sample to try a simulated upload.</p>
+      <h2><Text id="wallet.add_document" /></h2>
+      <p className="muted"><Text id="medicalRecords.choose_a_bundled_sample_to_try_a_simulated_upload" /></p>
       <DocumentForm service={service} close={() => showList("Add document cancelled.", "record-add")} saved={record => {
         setQuery("");
         setCategory("all");
@@ -75,56 +78,56 @@ export function MedicalRecords() {
       }} />
     </Card>}
     {view.kind === "list" && <>
-      <p className="muted">Browse fictional prescriptions, scans and reports. Use sample information only.</p>
-      <h2 id="records-list-heading" className="sr-only" tabIndex={-1}>Document list</h2>
-      <p role="status" className="wallet-feedback">{notice}</p>
-      {snapshot.status === "loading" && <Spinner label="Loading records" />}
+      <p className="muted"><Text id="medicalRecords.browse_fictional_prescriptions_scans_and_reports_use_sample_information_only" /></p>
+      <h2 id="records-list-heading" className="sr-only" tabIndex={-1}><Text id="medicalRecords.document_list" /></h2>
+      <p role="status" className="wallet-feedback"><Label source={notice} /></p>
+      {snapshot.status === "loading" && <Spinner label={copy("Loading records")} />}
       {snapshot.status === "error" && <div className="wallet-section">
-        <ErrorState>The simulated records service is unavailable.</ErrorState>
+        <ErrorState><Text id="medicalRecords.the_simulated_records_service_is_unavailable" /></ErrorState>
         <Button onClick={() => {
           focus.current = "records-list-heading";
           service.retry();
-        }}>Retry</Button>
+        }}><Text id="common.retry" /></Button>
       </div>}
       {snapshot.status === "ready" && <>
         <div className="record-toolbar">
-          <Input label="Search records" type="search" value={query} placeholder="Title, category or provider"
+          <Input label={copy("Search records")} type="search" value={query} placeholder={copy("Title, category or provider")}
             onChange={event => setQuery(event.target.value)} />
-          <Select label="Category filter" value={category} onChange={event => setCategory(event.target.value as DocumentCategory | "all")}>
-            <option value="all">All Records</option><CategoryOptions />
+          <Select label={copy("Category filter")} value={category} onChange={event => setCategory(event.target.value as DocumentCategory | "all")}>
+            <option value="all"><Text id="medicalRecords.all_records" /></option><CategoryOptions />
           </Select>
-          <Button id="record-add" onClick={() => { setNotice(""); setView({ kind: "add" }); }}>Add Document</Button>
+          <Button id="record-add" onClick={() => { setNotice(""); setView({ kind: "add" }); }}><Text id="medicalRecords.add_document" /></Button>
         </div>
         <Card className="record-panel">
-          <p role="status" className="record-count muted">{displayed.length} {displayed.length === 1 ? "record" : "records"}</p>
-          {displayed.length ? <ul className="record-list" aria-label="Documents">
+          <p role="status" className="record-count muted">{copy("{count, plural, one {# record} other {# records}}", { count: displayed.length })}</p>
+          {displayed.length ? <ul className="record-list" aria-label={copy("Documents")}>
             {displayed.map(record => <RecordRow key={record.id} record={record} open={() => {
               focus.current = "record-detail-back";
               setView({ kind: "detail", id: record.id });
             }} />)}
           </ul> : <div className="record-empty">
-            <h3>{records.length ? "No matching records" : "No medical records yet"}</h3>
-            <p className="muted">{records.length ? "Try a different search or category." : "Add a bundled sample to start this demo list."}</p>
+            <h3>{records.length ? copy("No matching records") : copy("No medical records yet")}</h3>
+            <p className="muted">{records.length ? copy("Try a different search or category.") : copy("Add a bundled sample to start this demo list.")}</p>
             {records.length > 0 && <Button variant="outline" onClick={() => {
               setQuery(""); setCategory("all"); document.getElementById("records-list-heading")?.focus();
-            }}>Clear filters</Button>}
+            }}><Text id="common.clear_filters" /></Button>}
           </div>}
         </Card>
       </>}
       <details className="wallet-demo">
-        <summary>Records demo options</summary>
+        <summary><Text id="medicalRecords.records_demo_options" /></summary>
         <div className="wallet-section">
-          <Select label="Simulated records view" value={snapshot.mode} onChange={event => {
+          <Select label={copy("Simulated records view")} value={snapshot.mode} onChange={event => {
             setNotice(""); setQuery(""); setCategory("all"); service.open(event.target.value as RecordMode);
           }}>
-            <option value="records">Default records</option>
-            <option value="empty">Empty list</option>
-            <option value="error">Simulated service failure</option>
+            <option value="records"><Text id="medicalRecords.default_records" /></option>
+            <option value="empty"><Text id="medicalRecords.empty_list" /></option>
+            <option value="error"><Text id="recordsUI.simulated_service_failure" /></option>
           </Select>
           {snapshot.status === "ready" && <Button variant="outline" onClick={() => {
             service.failNextTransfer();
             setNotice("The next simulated upload will fail once.");
-          }}>Fail next simulated upload</Button>}
+          }}><Text id="medicalRecords.fail_next_simulated_upload" /></Button>}
         </div>
       </details>
     </>}

@@ -1,6 +1,7 @@
 import type { CanvasElement, Content, TDocumentDefinitions } from "pdfmake/interfaces";
 import { disclaimer, reportSections, reportTypes } from "../types/clinical-reports.ts";
 import type { Report, ReportSeries, ReportTable } from "../types/clinical-reports.ts";
+import type { Translate } from "../lib/report-language.ts";
 
 const teal = "#087a71";
 
@@ -28,9 +29,9 @@ function tableContent(table: ReportTable): Content[] {
   }];
 }
 
-function chart(series: ReportSeries): Content[] {
+export function reportPlot(series: ReportSeries) {
   const values = series.points.flatMap(point => point.value === null ? [] : [point.value]);
-  if (!values.length) return [];
+  if (!values.length) return null;
   const first = Date.parse(series.points[0]!.at);
   const last = Date.parse(series.points.at(-1)!.at);
   const low = Math.min(...values);
@@ -48,6 +49,13 @@ function chart(series: ReportSeries): Content[] {
     else canvas.push({ type: "ellipse", x, y, r1: 1.5, r2: 1.5, color: teal });
     previous = { x, y };
   }
+  return { low, high, canvas };
+}
+
+function chart(series: ReportSeries): Content[] {
+  const plot = reportPlot(series);
+  if (!plot) return [];
+  const { low, high, canvas } = plot;
   return [{ unbreakable: true, stack: [
     { text: series.label + " · " + low + " to " + high, margin: [0, 10, 0, 4], bold: true },
     { canvas },
@@ -85,10 +93,14 @@ export function reportDocument(report: Report): TDocumentDefinitions {
   };
 }
 
-export async function reportPdf(report: Report) {
+export async function reportPdf(report: Report, locale = "en", copy?: Translate) {
   const [{ default: pdf }, { default: fonts }] = await Promise.all([
     import("pdfmake/build/pdfmake.js"), import("pdfmake/build/vfs_fonts.js"),
   ]);
   pdf.addVirtualFileSystem(fonts);
-  return pdf.createPdf(reportDocument(report)).getBuffer();
+  const needsShaping = locale !== "en" || /[\u0900-\u097f\u0b80-\u0bff\u0c00-\u0c7f\u0d00-\u0d7f]/u.test(JSON.stringify(report.blocks));
+  const document = needsShaping && copy
+    ? await (await import("./localized-report-pdf.ts")).localizedDocument(report, locale, copy)
+    : reportDocument(report);
+  return pdf.createPdf(document).getBuffer();
 }

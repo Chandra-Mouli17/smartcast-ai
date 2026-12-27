@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, useCopy } from "@/components/ui/language-provider";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/primitives";
@@ -101,21 +102,22 @@ export function useDemo() {
 }
 
 export function SessionControls({ doctor = false }: { doctor?: boolean }) {
+  const copy = useCopy();
   const { service, session, setSession, reset } = useDemo();
   const router = useRouter();
   const role = doctor ? "doctor" : "patient";
   const current = session?.role === role ? session : null;
   return <div className="grid gap-3">
-    <p className="muted">{!current ? "Public demo. No active account for this portal."
+    <p className="muted">{!current ? copy("Public demo. No active account for this portal.")
       : current.role === "doctor" ? `Clinical demo account · ${current.review}.`
-      : current.paired ? "Patient demo · Sample device paired." : "Patient demo · Device pairing skipped. You can explore a separate sample device."}</p>
+      : copy(current.paired ? copy("Patient demo · Sample device paired.") : copy("Patient demo · Device pairing skipped. You can explore a separate sample device."))}</p>
     <div className="flex flex-wrap gap-3">
       {current ? <Button onClick={async () => {
         await service.signOut();
         setSession(null);
         router.replace(signInPath(role));
-      }}>Sign out</Button> : <Button onClick={() => router.push(signInPath(role))}>Demo sign in</Button>}
-      <Button variant="outline" onClick={() => { reset(); router.replace("/login"); }}>Reset demo</Button>
+      }}><Text id="common.sign_out" /></Button> : <Button onClick={() => router.push(signInPath(role))}><Text id="authentication.demo_sign_in" /></Button>}
+      <Button variant="outline" onClick={() => { reset(); router.replace("/login"); }}><Text id="common.reset_demo" /></Button>
     </div>
   </div>;
 }

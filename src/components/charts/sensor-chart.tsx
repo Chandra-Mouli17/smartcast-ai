@@ -1,17 +1,22 @@
 "use client";
 
+import { useDisplayLocale } from "@/components/ui/language-provider";
 import { memo, useId } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { TrendPoint } from "@/lib/trends";
 import type { Range } from "@/services/telemetry-stream";
 
-const clock = new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit"});
-const day = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short"});
-const full = new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"medium"});
+
+
+
 
 export const SensorChart = memo(function SensorChart({points,range,unit,name}: {
   points:TrendPoint[]; range:Range; unit:string; name:string;
 }) {
+  const locale = useDisplayLocale();
+  const clock = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
+  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+  const full = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "medium" });
   const id = useId();
   const tick = range === "7 days" ? day : clock;
   const ticks = range === "7 days" ? points.filter((point,i) =>

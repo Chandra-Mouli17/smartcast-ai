@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, useCopy, Label } from "@/components/ui/language-provider";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -17,45 +18,47 @@ const scenarios = { sample: "Recorded history", missing: "Sensor readings unavai
 function Disclosure({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return <details className="card analytics-disclosure" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>{title}</summary>
+    <summary><Label source={title} /></summary>
     {open && <div className="analytics-disclosure-body">{children}</div>}
   </details>;
 }
 
 function DeviceSummary({ device }: { device: AnalyticsDevice }) {
+  const copy = useCopy();
   return <Card className="analytics-surface">
     <div className="analytics-header">
       <div><h3>{device.patient.name}</h3><p className="muted">{device.patient.patientId}</p></div>
-        <Link className="patient-jump" href={`/doctor/reports?patient=${device.patient.patientId}&type=sensors`} prefetch={false}>Sensor report</Link>
+        <Link className="patient-jump" href={`/doctor/reports?patient=${device.patient.patientId}&type=sensors`} prefetch={false}><Text id="alerts.sensor_report" /></Link>
       <DeviceStatus status={device.connectivity} />
     </div>
     <dl className="analytics-fields">
-      <PatientDetail label="Device identifier">{device.deviceId ?? "Not assigned"}</PatientDetail>
-      <PatientDetail label="Last received"><ClinicalTime value={device.latest?.connectivity.lastSeenAt} precise /></PatientDetail>
-      <PatientDetail label="Telemetry freshness"><FreshnessStatus freshness={device.freshness} /></PatientDetail>
-      <PatientDetail label="Battery charge">{device.latest?.battery.chargePercent == null ? "Unavailable" : `${device.latest.battery.chargePercent}%`}</PatientDetail>
+      <PatientDetail label={copy("Device identifier")}>{device.deviceId ?? "Not assigned"}</PatientDetail>
+      <PatientDetail label={copy("Last received")}><ClinicalTime value={device.latest?.connectivity.lastSeenAt} precise /></PatientDetail>
+      <PatientDetail label={copy("Telemetry freshness")}><FreshnessStatus freshness={device.freshness} /></PatientDetail>
+      <PatientDetail label={copy("Battery charge")}>{device.latest?.battery.chargePercent == null ? copy("Unavailable") : `${device.latest.battery.chargePercent}%`}</PatientDetail>
     </dl>
   </Card>;
 }
 
 function Statistics({ result }: { result: AnalyticsResult }) {
+  const copy = useCopy();
   return <Card className="analytics-surface">
-    <h3>Statistical summary</h3>
-    <p className="muted">Selected range · {result.unit} · Sample standard deviation</p>
+    <h3><Text id="analyticsUI.statistical_summary" /></h3>
+    <p className="muted"><Text id="analyticsUI.selected_range" /> · {result.unit} · <Text id="analyticsUI.sample_standard_deviation" /></p>
     <div className="analytics-stat-grid">
       {result.series.map(({ channel, stats }) => <section key={channel}>
-        {result.series.length > 1 && <h4>{channelLabels[channel]}</h4>}
+        {result.series.length > 1 && <h4><Label source={channelLabels[channel]} /></h4>}
         <dl className="analytics-fields">
           <PatientDetail label="Latest valid">{stats.latest ? <>
             <strong>{reading(stats.latest.value, result.digits)}</strong><span className="analytics-cell-state muted"><ClinicalTime value={stats.latest.at} /></span>
-          </> : "Unavailable"}</PatientDetail>
+          </> : copy("Unavailable")}</PatientDetail>
           <PatientDetail label="Minimum">{reading(stats.min, result.digits)}</PatientDetail>
           <PatientDetail label="Maximum">{reading(stats.max, result.digits)}</PatientDetail>
-          <PatientDetail label="Mean">{reading(stats.mean, result.digits)}</PatientDetail>
+          <PatientDetail label={copy("Mean")}>{reading(stats.mean, result.digits)}</PatientDetail>
           <PatientDetail label="Median">{reading(stats.median, result.digits)}</PatientDetail>
           <PatientDetail label="Standard deviation">{reading(stats.deviation, result.digits)}</PatientDetail>
-          <PatientDetail label="Valid samples">{result.rows.length ? stats.valid : "Unavailable"}</PatientDetail>
-          <PatientDetail label="Missing samples">{result.rows.length ? stats.missing : "Unavailable"}</PatientDetail>
+          <PatientDetail label="Valid samples">{result.rows.length ? stats.valid : copy("Unavailable")}</PatientDetail>
+          <PatientDetail label="Missing samples">{result.rows.length ? stats.missing : copy("Unavailable")}</PatientDetail>
         </dl>
       </section>)}
     </div>
@@ -63,36 +66,38 @@ function Statistics({ result }: { result: AnalyticsResult }) {
 }
 
 function Quality({ device, result, sensor }: { device: AnalyticsDevice; result: AnalyticsResult; sensor: AnalyticsSensor }) {
-  return <Disclosure title="Telemetry quality">
+  const copy = useCopy();
+  return <Disclosure title={copy("Telemetry quality")}>
     <dl className="analytics-fields">
-      <PatientDetail label="Connection"><DeviceStatus status={device.connectivity} /></PatientDetail>
-      <PatientDetail label="Freshness"><FreshnessStatus freshness={device.freshness} /></PatientDetail>
-      <PatientDetail label="Last received"><ClinicalTime precise value={device.latest?.connectivity.lastSeenAt} /></PatientDetail>
-      <PatientDetail label="Latest packet sensor availability">{result.available ? "Available" : "Unavailable"}</PatientDetail>
-      <PatientDetail label="Calibration">{sensor === "fsr" ? "Uncalibrated · raw ADC only" : "Calibration record unavailable"}</PatientDetail>
-      <PatientDetail label="Data source">Simulated historical telemetry</PatientDetail>
+      <PatientDetail label={copy("Connection")}><DeviceStatus status={device.connectivity} /></PatientDetail>
+      <PatientDetail label={copy("Freshness")}><FreshnessStatus freshness={device.freshness} /></PatientDetail>
+      <PatientDetail label={copy("Last received")}><ClinicalTime precise value={device.latest?.connectivity.lastSeenAt} /></PatientDetail>
+      <PatientDetail label={copy("Latest packet sensor availability")}>{result.available ? copy("Available") : copy("Unavailable")}</PatientDetail>
+      <PatientDetail label={copy("Calibration")}>{sensor === "fsr" ? copy("Uncalibrated · raw ADC only") : copy("Calibration record unavailable")}</PatientDetail>
+      <PatientDetail label={copy("Data source")}><Text id="analyticsUI.simulated_historical_telemetry" /></PatientDetail>
     </dl>
     {result.rows.length ? result.series.map(({ channel, stats }) => <section key={channel}>
-      <h4>{channelLabels[channel]} · selected range</h4>
+      <h4><Label source={channelLabels[channel]} /> · <Text id="analyticsUI.selected_range" /></h4>
       <dl className="analytics-fields">
         <PatientDetail label="Latest valid timestamp"><ClinicalTime precise value={stats.latest?.at} /></PatientDetail>
         <PatientDetail label="Valid samples">{stats.valid}</PatientDetail>
         <PatientDetail label="Missing samples">{stats.missing}</PatientDetail>
         <PatientDetail label="Invalid samples">{stats.invalid}</PatientDetail>
       </dl>
-    </section>) : <p>Sample counts are unavailable. This range contains no packets.</p>}
+    </section>) : <p><Text id="analyticsUI.sample_counts_are_unavailable_this_range_contains_no_packets" /></p>}
   </Disclosure>;
 }
 
 function SensorDetails() {
-  return <Disclosure title="Technical sensor information">
+  const copy = useCopy();
+  return <Disclosure title={copy("Technical sensor information")}>
     <dl className="analytics-fields">
-      <PatientDetail label={prototype.environment}>Environmental temperature in °C, relative humidity in % RH and environmental air pressure in hPa.</PatientDetail>
-      <PatientDetail label="FSR · fsr-1">One uncalibrated channel in raw ADC counts. Final hardware configuration is pending.</PatientDetail>
-      <PatientDetail label={prototype.motion}>Acceleration axes and magnitude in m/s². Angular velocity axes in rad/s.</PatientDetail>
-      <PatientDetail label="Battery">Reported percentage when present.</PatientDetail>
-      <PatientDetail label="Algorithm outputs">Movement classification, contact pressure classification, orientation estimation and clinical alert evaluation are unavailable.</PatientDetail>
-      <PatientDetail label="Freshness setting">15 seconds for this simulation. Historical packets stay at their recorded timestamps.</PatientDetail>
+      <PatientDetail label={prototype.environment}><Text id="analyticsUI.environmental_temperature_in_c_relative_humidity_in_rh_and_environmental_air_pressure_in_hpa" /></PatientDetail>
+      <PatientDetail label="FSR · fsr-1"><Text id="analyticsUI.one_uncalibrated_channel_in_raw_adc_counts_final_hardware_configuration_is_pending" /></PatientDetail>
+      <PatientDetail label={prototype.motion}><Text id="analyticsUI.acceleration_axes_and_magnitude_in_m_s_angular_velocity_axes_in_rad_s" /></PatientDetail>
+      <PatientDetail label={copy("Battery")}><Text id="analyticsUI.reported_percentage_when_present" /></PatientDetail>
+      <PatientDetail label={copy("Algorithm outputs")}><Text id="analyticsUI.movement_classification_contact_pressure_classification_orientation_estimation_and_clinical_aler" /></PatientDetail>
+      <PatientDetail label={copy("Freshness setting")}><Text id="additional.15_seconds_for_this_simulation_historical_packets_stay_at_their_recorded_timestamps" /></PatientDetail>
     </dl>
   </Disclosure>;
 }
@@ -111,6 +116,7 @@ function SensorAnalysis({ device, download }: { device: AnalyticsDevice; downloa
     setSelection(current => ({ ...current, ...next }));
   };
 
+  const copy = useCopy();
   function exportCsv() {
     const csv = download(selection);
     if (csv === null) {
@@ -128,48 +134,49 @@ function SensorAnalysis({ device, download }: { device: AnalyticsDevice; downloa
 
   return <>
     <Card className="analytics-surface">
-      <h3>Historical analysis</h3>
+      <h3><Text id="analyticsUI.historical_analysis" /></h3>
       <div className="analytics-controls">
-        <Select label="Sensor" value={selection.sensor} onChange={event => {
+        <Select label={copy("Sensor")} value={selection.sensor} onChange={event => {
           const sensor = event.target.value as AnalyticsSensor;
           update({ sensor, series: sensor === "acceleration" || sensor === "gyroscope" ? "xyz" : "value" });
-        }}>{analyticsSensors.map(sensor => <option key={sensor} value={sensor}>{sensorInfo[sensor].label}</option>)}</Select>
-        {axes && <Select label="Axes" value={selection.series}
+        }}>{analyticsSensors.map(sensor => <option key={sensor} value={sensor}>{copy(sensorInfo[sensor].label)}</option>)}</Select>
+        {axes && <Select label={copy("Axes")} value={selection.series}
           onChange={event => update({ series: event.target.value as AnalyticsSelection["series"] })}>
-          <option value="xyz">X, Y and Z</option><option value="x">X axis</option><option value="y">Y axis</option><option value="z">Z axis</option>
-          {selection.sensor === "acceleration" && <option value="magnitude">Magnitude</option>}
+          <option value="xyz"><Text id="analyticsUI.x_y_and_z" /></option><option value="x"><Text id="patient.x_axis" /></option><option value="y"><Text id="patient.y_axis" /></option><option value="z"><Text id="patient.z_axis" /></option>
+          {selection.sensor === "acceleration" && <option value="magnitude"><Text id="patient.magnitude" /></option>}
         </Select>}
-        <Select label="Time range" value={selection.range} onChange={event => update({ range: event.target.value as AnalyticsSelection["range"] })}>
-          {["1 hour", "6 hours", "24 hours", "7 days"].map(range => <option key={range} value={range}>Last {range}</option>)}
-          <option value="custom">Custom range</option>
+        <Select label={copy("Time range")} value={selection.range} onChange={event => update({ range: event.target.value as AnalyticsSelection["range"] })}>
+          {["1 hour", "6 hours", "24 hours", "7 days"].map(range => <option key={range} value={range}><Text id="analyticsUI.last" /> {copy(range)}</option>)}
+          <option value="custom"><Text id="analyticsUI.custom_range" /></option>
         </Select>
       </div>
       {selection.range === "custom" && <div className="analytics-controls">
-        <Input type="datetime-local" label="Start (local time)" value={selection.start} onChange={event => update({ start: event.target.value })} />
-        <Input type="datetime-local" label="End (local time)" value={selection.end} onChange={event => update({ end: event.target.value })} />
+        <Input type="datetime-local" label={copy("Start (local time)")} value={selection.start} onChange={event => update({ start: event.target.value })} />
+        <Input type="datetime-local" label={copy("End (local time)")} value={selection.end} onChange={event => update({ end: event.target.value })} />
       </div>}
       {"error" in result ? <ErrorState>{result.error}</ErrorState> : <>
         <div className="analytics-header analytics-chart-heading">
-          <div><h4>{result.label} · {result.unit}</h4><p className="muted">Simulated history · Local time{selection.sensor === "fsr" && " · Uncalibrated"}</p></div>
-          <Button variant="outline" onClick={exportCsv} disabled={!result.rows.length}><Download size={18} aria-hidden="true" />Export simulated CSV</Button>
+          <div><h4><Label source={result.label} /> · {result.unit}</h4><p className="muted"><Text id="analyticsUI.simulated_history_local_time" />{selection.sensor === "fsr" && ` · ${copy("Uncalibrated")}`}</p></div>
+          <Button variant="outline" onClick={exportCsv} disabled={!result.rows.length}><Download size={18} aria-hidden="true" /><Text id="analyticsUI.export_simulated_csv" /></Button>
         </div>
-        {message && <p role="status">{message}</p>}
-        {!result.available && device.latest && <p className="analytics-unavailable">The latest packet has no valid reading for this selection.
+        {message && <p role="status">{copy(message)}</p>}
+        {!result.available && device.latest && <p className="analytics-unavailable"><Text id="analyticsUI.the_latest_packet_has_no_valid_reading_for_this_selection" />
           {device.connectivity === "Connected" && " The device is connected."}</p>}
-        {result.rows.length ? <AnalyticsChart result={result} /> : <p>No historical readings in this range.</p>}
+        {result.rows.length ? <AnalyticsChart result={result} /> : <p><Text id="analyticsUI.no_historical_readings_in_this_range" /></p>}
       </>}
     </Card>
     {"rows" in result && <>
       <Statistics result={result} />
       <Quality device={device} result={result} sensor={selection.sensor} />
-      <Disclosure title="Raw-data table">
-        {result.rows.length ? <RawReadings key={JSON.stringify(selection)} result={result} /> : <p>No rows in this range.</p>}
+      <Disclosure title={copy("Raw-data table")}>
+        {result.rows.length ? <RawReadings key={JSON.stringify(selection)} result={result} /> : <p><Text id="analyticsUI.no_rows_in_this_range" /></p>}
       </Disclosure>
     </>}
   </>;
 }
 
 function PatientAnalytics({ patientId, scenario, retry }: { patientId: string; scenario: AnalyticsScenario; retry: () => void }) {
+  const copy = useCopy();
   const { service } = useClinicalDashboard();
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -177,25 +184,26 @@ function PatientAnalytics({ patientId, scenario, retry }: { patientId: string; s
     return () => clearTimeout(timer);
   }, []);
   const read = loaded ? service.readAnalytics(patientId, scenario) : null;
-  if (!read) return <Card><Spinner label="Loading analytics" /></Card>;
+  if (!read) return <Card><Spinner label={copy("Loading analytics")} /></Card>;
   if (read.status === "denied") return <Denied />;
   if (read.status !== "ready") return <Card className="analytics-surface">
-    <ErrorState>Telemetry service unavailable.</ErrorState><Button variant="outline" onClick={retry}>Retry</Button>
+    <ErrorState><Text id="analyticsUI.telemetry_service_unavailable" /></ErrorState><Button variant="outline" onClick={retry}><Text id="common.retry" /></Button>
   </Card>;
   const { device } = read;
   return <>
     <DeviceSummary device={device} />
-    {!device.deviceId ? <Card><EmptyState title="No device assigned">Analytics will be available when this patient has a device with readings.</EmptyState></Card> :
+    {!device.deviceId ? <Card><EmptyState title={copy("No device assigned")}><Text id="analyticsUI.analytics_will_be_available_when_this_patient_has_a_device_with_readings" /></EmptyState></Card> :
       <SensorAnalysis device={device} download={selection => service.exportAnalytics(patientId, scenario, selection)} />}
     <SensorDetails />
   </>;
 }
 
 function Denied() {
-  return <Card><ErrorState>Patient analytics unavailable. Select an authorized patient.</ErrorState></Card>;
+  return <Card><ErrorState><Text id="analyticsUI.patient_analytics_unavailable_select_an_authorized_patient" /></ErrorState></Card>;
 }
 
 function Workspace({ requested }: { requested: string | null }) {
+  const copy = useCopy();
   const { service } = useClinicalDashboard();
   const patients = service.analyticsPatients();
   const [selection, setSelection] = useState(requested ?? patients[0]?.patientId ?? "");
@@ -207,22 +215,22 @@ function Workspace({ requested }: { requested: string | null }) {
   const authorized = patients.some(patient => patient.patientId === selection);
   return <div className="doctor-analytics">
     <div className="analytics-header">
-      <div><h2 ref={title} tabIndex={-1}>Advanced sensor analytics</h2><p className="muted">Review recorded simulated telemetry for an assigned patient.</p></div>
-      <StatusBadge tone="info">Simulated data</StatusBadge>
+      <div><h2 ref={title} tabIndex={-1}><Text id="doctor.advanced_sensor_analytics" /></h2><p className="muted"><Text id="analyticsUI.review_recorded_simulated_telemetry_for_an_assigned_patient" /></p></div>
+      <StatusBadge tone="info"><Text id="common.simulated_data" /></StatusBadge>
     </div>
     {patients.length ? <Card className="analytics-surface analytics-controls">
-      <Input type="search" label="Search assigned patients" value={search} onChange={event => setSearch(event.target.value)} />
-      <Select label="Assigned patient" value={matches.some(patient => patient.patientId === selection) ? selection : ""}
+      <Input type="search" label={copy("Search assigned patients")} value={search} onChange={event => setSearch(event.target.value)} />
+      <Select label={copy("Assigned patient")} value={matches.some(patient => patient.patientId === selection) ? selection : ""}
         onChange={event => { setSelection(event.target.value); setScenario("sample"); }}>
-        <option value="" disabled>{matches.length ? "Select patient" : "No matching patients"}</option>
+        <option value="" disabled>{matches.length ? copy("Select patient") : copy("No matching patients")}</option>
         {matches.map(({ patientId, name }) => <option key={patientId} value={patientId}>{name} · {patientId}</option>)}
       </Select>
-    </Card> : <Card><EmptyState title="No assigned patients">Analytics is available for patients assigned to your clinician account.</EmptyState></Card>}
+    </Card> : <Card><EmptyState title={copy("No assigned patients")}><Text id="analyticsUI.analytics_is_available_for_patients_assigned_to_your_clinician_account" /></EmptyState></Card>}
     {authorized ? <PatientAnalytics key={selection + scenario} patientId={selection} scenario={scenario}
       retry={() => { setScenario("sample"); title.current?.focus(); }} /> : (requested !== null || patients.length > 0) && <Denied />}
-    {authorized && <details className="clinical-demo"><summary>Analytics demo options</summary>
-      <Select label="Analytics scenario" value={scenario} onChange={event => setScenario(event.target.value as AnalyticsScenario)}>
-        {Object.entries(scenarios).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+    {authorized && <details className="clinical-demo"><summary><Text id="analyticsUI.analytics_demo_options" /></summary>
+      <Select label={copy("Analytics scenario")} value={scenario} onChange={event => setScenario(event.target.value as AnalyticsScenario)}>
+        {Object.entries(scenarios).map(([value, label]) => <option key={value} value={value}>{copy(label)}</option>)}
       </Select>
     </details>}
   </div>;

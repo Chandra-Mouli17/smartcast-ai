@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/ui/language-provider";
 import { useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { readTheme, themeKey, themeOptions, type Theme } from "@/lib/theme";
@@ -19,14 +20,15 @@ function changeTheme(theme: Theme) {
 }
 
 export function ThemeSelector() {
+  const copy = useCopy();
   const current = useSyncExternalStore(subscribe,
     () => readTheme(window.smartcastTheme ?? null), () => "system");
-  return <div className="theme-options" role="group" aria-label="Appearance">
+  return <div className="theme-options" role="group" aria-label={copy("Appearance")}>
     {themeOptions.map(theme => {
       const Icon = icons[theme];
       return <button key={theme} type="button" aria-pressed={current === theme}
         onClick={() => changeTheme(theme)}>
-        <Icon aria-hidden="true" />{theme[0]?.toUpperCase()}{theme.slice(1)}
+        <Icon aria-hidden="true" />{copy(theme[0]?.toUpperCase() + theme.slice(1))}
       </button>;
     })}
   </div>;

@@ -75,13 +75,18 @@ function reportBlock(source: Sources, section: Section, id: string, start: numbe
       tables.push({ title: "Patient profile at generation", columns: ["Field", "Recorded value"],
         rows: [["Name", patient.name], ["Reference", id], ["Age (years)", patient.age],
           ["Gender", personal.gender || null], ["Treating clinician", samples.professional.name]] });
-      tables.push({ title: "Medical history", columns: ["Category", "Record", "Details"],
-        rows: historyKinds.flatMap(kind => {
-          const item = history[kind];
-          return item.records.length ? item.records.map(entry => [historyLabels[kind], entry.name,
-            ["reaction" in entry && entry.reaction, "when" in entry && entry.when, entry.notes].filter(Boolean).join(" · ")])
-            : [[historyLabels[kind], historyStatuses[item.status], ""]];
-        }) });
+      const historyStatusRows: number[] = [];
+      const historyRows: ReportTable["rows"] = [];
+      for (const kind of historyKinds) {
+        const item = history[kind];
+        if (!item.records.length) {
+          historyStatusRows.push(historyRows.length);
+          historyRows.push([historyLabels[kind], historyStatuses[item.status], ""]);
+        }
+        for (const entry of item.records) historyRows.push([historyLabels[kind], entry.name,
+          ["reaction" in entry && entry.reaction, "when" in entry && entry.when, entry.notes].filter(Boolean).join(" · ")]);
+      }
+      tables.push({ title: "Medical history", columns: ["Category", "Record", "Details"], rows: historyRows, historyStatusRows });
       break;
     }
     case "sensors": return sensorReport(source.readAnalytics(id, "sample"), start, end);
@@ -90,6 +95,8 @@ function reportBlock(source: Sources, section: Section, id: string, start: numbe
       if (diary.status !== "ready") throw new Error(denied);
       const entries = diary.rows.filter(item => within(item.observedAt)).reverse();
       tables.push({ title: "Patient-reported observations", csv: true, columns: ["Observed (UTC)", "Pain (0–10)", "Symptoms", "Notes"],
+        symptomNames: entries.map(item => item.symptoms.status === "reported" ?
+          item.symptoms.selected.map(key => key === "other" ? { original: item.other } : symptomLabels[key]) : null),
         rows: entries.map(item => [item.observedAt, item.pain, item.symptoms.status === "none" ? "None reported" :
           item.symptoms.status === "reported" ? item.symptoms.selected.map(key => key === "other" ? item.other : symptomLabels[key]).join(", ") : null,
           item.notes]) });
@@ -101,7 +108,7 @@ function reportBlock(source: Sources, section: Section, id: string, start: numbe
       if (!care) throw new Error(denied);
       const revisions = care.history.filter(item => Date.parse(item.recordedAt) <= end);
       const plan = revisions[0]?.content ?? care.baseline;
-      if (plan) tables.push({ title: "Treatment at period end", columns: ["Field", "Recorded value"],
+      if (plan) tables.push({ title: "Treatment at period end", treatmentBaseline: !revisions.length, columns: ["Field", "Recorded value"],
         rows: [["Fracture", plan.fractureType || null], ["Body part", [plan.side, plan.bodyPart].filter(Boolean).join(" ")],
           ["Cast", plan.castType], ["Cast applied", plan.castDate], ["Treating clinician", plan.doctor],
           ["Status", plan.status], ["Plan", plan.plan], ["Instructions", plan.instructions],

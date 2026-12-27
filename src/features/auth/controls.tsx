@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, useCopy, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Info, type LucideIcon } from "lucide-react";
@@ -11,15 +12,16 @@ export function Screen({ title, icon: Icon, children, step, back, subtitle }: {
   title: string; icon: LucideIcon; children: ReactNode;
   step?: [number, number]; back?: () => void; subtitle?: string;
 }) {
+  const copy = useCopy();
   return <Card className="auth-card">
     {step && <div className="step-row">
-      {back && <button className="text-action" type="button" onClick={back}><ArrowLeft aria-hidden="true" />Back</button>}
-      <span>Step {step[0]} of {step[1]}</span>
-      <progress aria-label="Setup progress" value={step[0]} max={step[1]} />
+      {back && <button className="text-action" type="button" onClick={back}><ArrowLeft aria-hidden="true" /><Text id="common.back" /></button>}
+      <span>{copy("Step {current} of {total}", { current:step[0], total:step[1] })}</span>
+      <progress aria-label={copy("Setup progress")} value={step[0]} max={step[1]} />
     </div>}
     <div className="auth-title">
       <span className="tile green"><Icon aria-hidden="true" /></span>
-      <h1>{title}</h1>
+      <h1>{copy(title)}</h1>
       {subtitle && <p className="muted">{subtitle}</p>}
     </div>
     {children}
@@ -27,9 +29,10 @@ export function Screen({ title, icon: Icon, children, step, back, subtitle }: {
 }
 
 export function Restart() {
-  return <Screen icon={Info} title="Start a new demo" subtitle="No active setup was found. Refreshing clears this demo’s temporary details.">
-    <Link className="btn primary" href="/register">Register a patient</Link>
-    <Link className="btn outline" href="/login">Choose your portal</Link>
+  const copy = useCopy();
+  return <Screen icon={Info} title={copy("Start a new demo")} subtitle={copy("No active setup was found. Refreshing clears this demo’s temporary details.")}>
+    <Link className="btn primary" href="/register"><Text id="authentication.register_a_patient" /></Link>
+    <Link className="btn outline" href="/login"><Text id="landing.choose_your_portal" /></Link>
   </Screen>;
 }
 
@@ -66,30 +69,32 @@ export function AuthForm({ children, action, label, pending = "Checking…", tas
   }}>
     <fieldset disabled={task.busy}>
       {children}
-      {task.error && <Alert tone="danger">{task.error}</Alert>}
-      <Button type="submit">{task.busy ? <Spinner label={pending} /> : <>{label}<ArrowRight aria-hidden="true" /></>}</Button>
+      {task.error && <Alert tone="danger"><Label source={task.error} /></Alert>}
+      <Button type="submit">{task.busy ? <Spinner label={pending} /> : <><Label source={label} /><ArrowRight aria-hidden="true" /></>}</Button>
     </fieldset>
   </form>;
 }
 
 export function PinField({ label, value, change }: {label: string; value: string; change: (value: string) => void}) {
+  const copy = useCopy();
   const [shown, show] = useState(false);
   return <div className="pin-field">
     <Input label={label} type={shown ? "text" : "password"} inputMode="numeric" autoComplete="off"
-      placeholder="4 digits" required maxLength={4} value={value}
+      placeholder={copy("4 digits")} required maxLength={4} value={value}
       onChange={event => change(event.target.value.replace(/\D/g,""))} />
-    <IconButton label={(shown ? "Hide " : "Show ") + label} aria-pressed={shown} onClick={() => show(!shown)}>
+    <IconButton label={copy((shown ? "Hide " : "Show ") + label)} aria-pressed={shown} onClick={() => show(!shown)}>
       {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
     </IconButton>
   </div>;
 }
 
 export function PhoneFields({ phone, change }: {phone: Phone; change: (next: Phone) => void}) {
+  const copy = useCopy();
   return <div className="phone-fields">
-    <Select label="Country" value={phone.prefix} onChange={e => change({...phone, prefix:e.target.value})}>
-      {countries.map(({code, name}) => <option key={code} value={code}>{name} {code}</option>)}
+    <Select label={copy("Country")} value={phone.prefix} onChange={e => change({...phone, prefix:e.target.value})}>
+      {countries.map(({code, name}) => <option key={code} value={code}><Label source={name} /> {code}</option>)}
     </Select>
-    <Input label="Mobile number" inputMode="tel" autoComplete="off" type="tel" required placeholder="Sample number"
+    <Input label={copy("Mobile number")} inputMode="tel" autoComplete="off" type="tel" required placeholder={copy("Sample number")}
       value={phone.number} onChange={e => change({...phone, number:e.target.value})} />
   </div>;
 }

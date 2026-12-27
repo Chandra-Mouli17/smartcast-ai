@@ -1,5 +1,23 @@
 # Development progress
 
+## Phase 09 — Multilingual support and frontend finalization
+
+The public preview and both demo portals share a next-intl provider. The language order is English, Malayalam (മലയാളം), Tamil (தமிழ்), Hindi (हिन्दी), Telugu (తెలుగు). Each of the five local JSON catalogs contains 1,547 keys. The root provider applies the document language, falls back to English for unsupported codes and restores `smartcast.language` after reload. A blocked storage operation leaves the preference in memory. The session, telemetry provider and form controls stay mounted on language changes.
+
+The four locally bundled Noto Sans families use regular and semibold weights and SIL Open Font License 1.1. Inter provides Latin text. The interface uses locale-aware dates and local time after hydration. Report boundaries and exports use UTC. The two portals share no mutable clinical data. Language selection never changes a role, permission or patient relationship.
+
+Interface copy covers the landing page, authentication, device views, seven Wallet modules, clinical workspaces and reports. Brand names, device identifiers, measurement units, personal names, fictional sample documents and authored clinical content retain their original form. Translated labels are for demonstration. Qualified language and clinical review is required before healthcare use.
+
+PDFMake produces searchable text for ordinary English reports. Browser-shaped lines embedded as images preserve Indic script rendering and allow pagination. The localized lines have limited search, selection and screen-reader support. Charts and missing readings are preserved. CSV keeps the existing source schema and formula protection. Report permissions are checked again after rendering.
+
+### Verification
+
+Catalog checks cover key parity, duplicates, placeholders, message formatting, native script and distinct translations. Additional tests cover the ordered locales, fallback, interpolation, UTC formatting, unchanged permissions and authored text that matches a system label. TypeScript, ESLint, 127 unit tests and the 35-page production build passed. Both builds passed all 62 smoke checks. The production design system returned 404.
+
+Chrome tested 1,125 layouts across five languages, both themes and seven widths from 360 to 1,920 pixels, including enlarged text. Checks covered keyboard selection, native fonts, retained values and clinical drafts, monitoring, report configuration, access denial, session expiry, storage and local network privacy. Reviewed 195 images, including every page of the five four-page recovery reports. Corrected chart resizing, header overflow, an overlapping cast illustration, untranslated workflow labels and report status text. The Home layout test now checks that the artwork cannot cover the text.
+
+Browser testing used simulated viewports and a fictional session. Physical devices, other browser engines, assistive technology and professional translation accuracy remain unverified. Clinical algorithms, real device connections, authentication, secure delivery and persistent patient data require separate implementation.
+
 ## Phase 08I — Reports & Doctor Portal Integration
 
 The Reports Center at `/doctor/reports` generates six types of fictional clinical snapshots from the existing authorized services. Clinicians can select an assigned patient, inclusive UTC dates and sections, then preview, reopen or export a report. Profile, analytics, symptom, care, timeline, alert and appointment workspaces preserve patient context. Settings offers appearance controls and Profile shows the demo clinician. The patient Wallet retains seven modules and the existing fictional lab report is explicitly issued to its owner.

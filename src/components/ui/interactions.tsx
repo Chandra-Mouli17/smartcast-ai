@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/ui/language-provider";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { Button, IconButton } from "./primitives";
@@ -7,6 +8,7 @@ import { Button, IconButton } from "./primitives";
 type Trigger = { label: string; children: ReactNode };
 
 export function Dialog({ label, title, children }: Trigger & { title: string }) {
+  const copy = useCopy();
   const id = useId();
   const modal = useRef<HTMLDialogElement>(null);
   return <>
@@ -14,7 +16,7 @@ export function Dialog({ label, title, children }: Trigger & { title: string }) 
     <dialog ref={modal} aria-labelledby={id}>
       <div className="flex items-center justify-between gap-4 mb-4">
         <h2 id={id}>{title}</h2>
-        <IconButton label="Close dialog" onClick={() => modal.current?.close()}><X aria-hidden="true" /></IconButton>
+        <IconButton label={copy("Close dialog")} onClick={() => modal.current?.close()}><X aria-hidden="true" /></IconButton>
       </div>
       {children}
     </dialog>

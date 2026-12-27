@@ -1,3 +1,4 @@
+import { Text, Label } from "@/components/ui/language-provider";
 import { samples } from "@/data/mock/accounts";
 import { sampleDoctors } from "@/data/mock/portal-accounts";
 import type { ClinicalAuditEvent } from "@/types/clinical-care";
@@ -14,10 +15,10 @@ export function clinicianLabel(id: string) {
 
 export function CareAudit({ events }: { events: readonly ClinicalAuditEvent[] }) {
   return <details className="card care-disclosure">
-    <summary>Session action history</summary>
+    <summary><Text id="clinicalUI.session_action_history" /></summary>
     {events.length ? <ol className="clinical-list">{events.map(event => <li key={event.id}>
-      <strong>{event.action}</strong>
+      <strong><Label source={event.action} /></strong>
       <p className="muted">{clinicianLabel(event.authorId)} · <ClinicalTime value={event.recordedAt} precise /></p>
-    </li>)}</ol> : <p>No actions recorded in this demo session.</p>}
+    </li>)}</ol> : <p><Text id="clinicalUI.no_actions_recorded_in_this_demo_session" /></p>}
   </details>;
 }

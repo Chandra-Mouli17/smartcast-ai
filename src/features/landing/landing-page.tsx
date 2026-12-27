@@ -1,3 +1,6 @@
+"use client";
+
+import { Text, useCopy } from "@/components/ui/language-provider";
 import Image from "next/image";
 import {
   Activity, ArrowRight, BatteryCharging, ChartNoAxesCombined, CirclePlay, Cpu, FlaskConical,
@@ -24,56 +27,57 @@ const steps = [
 ];
 
 export function LandingPage() {
+  const copy = useCopy();
   return <div className="landing" id="home">
-    <a href="#main-content" className="skip">Skip to main content</a>
+    <a href="#main-content" className="skip"><Text id="common.skip_to_main_content" /></a>
     <PublicHeader />
     <main id="main-content" tabIndex={-1}>
       <section className="intro" aria-labelledby="intro-title">
         <div className="landing-width">
           <div className="intro-text">
-            <span className="research-label"><FlaskConical aria-hidden="true" />Research prototype</span>
-            <h1 id="intro-title">Smarter Cast <span>Monitoring.</span></h1>
-            <p>SmartCast AI is designed to bring orthopaedic cast sensor readings, health records and communication with your doctor together in one place.</p>
+            <span className="research-label"><FlaskConical aria-hidden="true" /><Text id="landing.research_prototype" /></span>
+            <h1 id="intro-title"><Text id="landing.smarter_cast" /> <span><Text id="landing.monitoring" /></span></h1>
+            <p><Text id="landing.smartcast_ai_is_designed_to_bring_orthopaedic_cast_sensor_readings_health_records_and_communicat" /></p>
             <div className="intro-actions">
-              <a className="btn primary" href="#portals">Get Started <ArrowRight aria-hidden="true" /></a>
+              <a className="btn primary" href="#portals"><Text id="landing.get_started" /> <ArrowRight aria-hidden="true" /></a>
               <ExploreLink className="btn outline">
-                <CirclePlay aria-hidden="true" />Explore Demo
+                <CirclePlay aria-hidden="true" /><Text id="landing.explore_demo" />
               </ExploreLink>
             </div>
           </div>
           <figure className="concept">
             <Image src="/cast.svg" width={600} height={340} preload
-              alt="Concept for a teal orthopaedic cast with an attached sensor module" />
-            <span className="reading-label temperature"><Thermometer aria-hidden="true" />Temperature</span>
-            <span className="reading-label motion"><Radio aria-hidden="true" />Movement</span>
-            <figcaption>Device concept illustration</figcaption>
+              alt={copy("Concept for a teal orthopaedic cast with an attached sensor module")} />
+            <span className="reading-label temperature"><Thermometer aria-hidden="true" /><Text id="landing.temperature" /></span>
+            <span className="reading-label motion"><Radio aria-hidden="true" /><Text id="landing.movement" /></span>
+            <figcaption><Text id="landing.device_concept_illustration" /></figcaption>
           </figure>
         </div>
       </section>
       <section className="landing-width public-section" id="features" aria-labelledby="features-heading" tabIndex={-1}>
-        <h2 id="features-heading">Key features</h2>
+        <h2 id="features-heading"><Text id="landing.key_features" /></h2>
         <ul className="feature-list">
           {features.map(({ icon: Icon, title, text }) => <li key={title}>
             <span className="tile"><Icon aria-hidden="true" /></span>
-            <h3>{title}</h3><p>{text}</p>
+            <h3>{copy(title)}</h3><p>{copy(text)}</p>
           </li>)}
         </ul>
       </section>
       <section className="process public-section" id="how-it-works" aria-labelledby="process-heading" tabIndex={-1}>
         <div className="landing-width">
-          <h2 id="process-heading">How it works</h2>
-          <p className="section-note">The demo uses simulated readings. Here’s how the planned device would work.</p>
+          <h2 id="process-heading"><Text id="landing.how_it_works" /></h2>
+          <p className="section-note"><Text id="landing.the_demo_uses_simulated_readings_here_s_how_the_planned_device_would_work" /></p>
           <ol className="step-list">
             {steps.map(({ icon: Icon, title, text }, index) => <li key={title}>
               <div className="step-icon"><Icon aria-hidden="true" /></div>
-              <h3>{index + 1}. {title}</h3><p>{text}</p>
+              <h3>{index + 1}. {copy(title)}</h3><p>{copy(text)}</p>
             </li>)}
           </ol>
         </div>
       </section>
       <section className="landing-width public-section" id="portals" aria-labelledby="portals-heading" tabIndex={-1}>
-        <h2 id="portals-heading">Choose your portal</h2>
-        <p className="section-note">Preview the sign-in page for your role. Both demos are public and contain no personal health records.</p>
+        <h2 id="portals-heading"><Text id="landing.choose_your_portal" /></h2>
+        <p className="section-note"><Text id="landing.preview_the_sign_in_page_for_your_role_both_demos_are_public_and_contain_no_personal_health_reco" /></p>
         <PortalLinks />
       </section>
     </main>
@@ -81,15 +85,15 @@ export function LandingPage() {
       <div className="landing-width">
         <div className="footer-row">
           <Brand />
-          <nav aria-label="Footer">
-            <a href="#home">Home</a>
-            <a href="#features">Features</a>
-            <a href="#how-it-works">How It Works</a>
-            <a href="#portals">Portals</a>
-            <ExploreLink className="">Patient demo</ExploreLink>
+          <nav aria-label={copy("Footer")}>
+            <a href="#home"><Text id="common.home" /></a>
+            <a href="#features"><Text id="landing.features" /></a>
+            <a href="#how-it-works"><Text id="landing.how_it_works" /></a>
+            <a href="#portals"><Text id="landing.portals" /></a>
+            <ExploreLink className=""><Text id="common.patient_demo" /></ExploreLink>
           </nav>
         </div>
-        <p><ShieldPlus aria-hidden="true" />SmartCast AI is a monitoring and early-warning research prototype. It does not provide a medical diagnosis.</p>
+        <p><ShieldPlus aria-hidden="true" /><Text id="landing.smartcast_ai_is_a_monitoring_and_early_warning_research_prototype_it_does_not_provide_a_medical_" /></p>
       </div>
     </footer>
   </div>;

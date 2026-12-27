@@ -1,3 +1,4 @@
+import { Text, useCopy } from "@/components/ui/language-provider";
 import { useRef, useState } from "react";
 import { Checkbox, Input, Textarea } from "@/components/ui/primitives";
 import { localInputTime, notesLimit, otherLimit, symptomLabels, symptomOptions } from "@/services/symptom-diary";
@@ -14,6 +15,7 @@ export function DiaryForm({ entry, close, save }: {
   const [none, setNone] = useState(entry?.symptoms.status === "none");
   const [localDefault] = useState(() => localInputTime(entry ? new Date(entry.observedAt) : new Date()));
 
+  const copy = useCopy();
   return <EditForm title={entry ? "Edit symptom entry" : "Add symptom entry"} submitLabel="Save entry" cancel={close} save={data => {
     if (submitted.current) return;
     const other = selected.includes("other") ? field(data, "other") : "";
@@ -25,22 +27,22 @@ export function DiaryForm({ entry, close, save }: {
   }}>
     <Input type="datetime-local" name="observedAt" label="Observation date and time (local)" defaultValue={localDefault} required />
     <fieldset className="diary-fieldset">
-      <legend>Pain</legend>
+      <legend><Text id="symptomDiary.pain" /></legend>
       <Checkbox label="Record a pain score" checked={includePain} onChange={event => setIncludePain(event.target.checked)} />
       {includePain && <>
         <label className="field">
-          <span>Pain score <strong aria-hidden="true">{score}/10</strong></span>
+          <span><Text id="wallet.pain_score" /> <strong aria-hidden="true">{score}/10</strong></span>
           <input type="range" min={0} max={10} step={1} value={score}
-            aria-describedby="diary-pain-scale" aria-valuetext={score === 0 ? "0 out of 10, no pain"
-              : score === 10 ? "10 out of 10, worst imaginable pain" : `${score} out of 10`}
+            aria-describedby="diary-pain-scale" aria-valuetext={score === 0 ? copy("0 out of 10, no pain")
+              : score === 10 ? copy("10 out of 10, worst imaginable pain") : copy("{value} out of 10", { value: score })}
             onChange={event => setScore(event.target.valueAsNumber)} />
         </label>
-        <p id="diary-pain-scale" className="muted">0 means no pain. 10 means worst imaginable pain.</p>
+        <p id="diary-pain-scale" className="muted"><Text id="symptomDiary.0_means_no_pain_10_means_worst_imaginable_pain" /></p>
       </>}
     </fieldset>
     <fieldset className="diary-fieldset">
-      <legend>Symptoms</legend>
-      <p className="muted">Choose all that apply. Leave blank if you did not record symptoms.</p>
+      <legend><Text id="reports.symptoms" /></legend>
+      <p className="muted"><Text id="symptomDiary.choose_all_that_apply_leave_blank_if_you_did_not_record_symptoms" /></p>
       <div className="diary-symptoms">
         {symptomOptions.map(symptom => <Checkbox key={symptom} label={symptomLabels[symptom]}
           checked={selected.includes(symptom)} onChange={event => {

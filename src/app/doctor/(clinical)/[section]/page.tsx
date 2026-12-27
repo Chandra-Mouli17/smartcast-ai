@@ -1,7 +1,9 @@
+import { Text, Label } from "@/components/ui/language-provider";
 import { notFound } from "next/navigation";
 import { clinicalSections } from "@/constants/clinical-routes";
 import { Card } from "@/components/ui/primitives";
 import { ThemeSelector } from "@/components/ui/theme-selector";
+import { LanguageSelector } from "@/components/ui/language-selector";
 import { samples } from "@/data/mock/accounts";
 
 export const dynamicParams = false;
@@ -16,12 +18,13 @@ export default async function Page({ params }: { params: Promise<{ section: stri
   const clinician = samples.professional;
   return <Card className="review-card">
     {match.key === "settings" ? <>
-      <h2>Appearance</h2><ThemeSelector />
+      <h2><Text id="common.appearance" /></h2><ThemeSelector />
+      <LanguageSelector />
     </> : <>
-      <h2>Clinician profile</h2><h3>{clinician.name}</h3>
+      <h2><Text id="doctor.clinician_profile" /></h2><h3>{clinician.name}</h3>
       <p>{clinician.speciality} · {clinician.clinic}</p>
-      <p>Demo registration {clinician.registration}</p>
+      <p><Text id="recordsUI.demo_registration" /> {clinician.registration}</p>
     </>}
-    <p>{match.description}</p>
+    <p><Label source={match.description} /></p>
   </Card>;
 }

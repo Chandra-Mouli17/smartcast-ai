@@ -1,5 +1,7 @@
 "use client";
 
+import { Text, useCopy } from "@/components/ui/language-provider";
+import { useLocale } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
@@ -14,27 +16,28 @@ const day = 86400000;
 const utcDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 export function ClinicalReports() {
+  const copy = useCopy();
   const { service, state } = useClinicalDashboard();
   const query = useSearchParams();
   const ids = query.getAll("patient");
   const patient = ids[0] ?? "";
   const type = query.get("type") ?? "recovery";
   const roster = service.directory().filter(row => service.reports.sections(row.patientId).length);
-  if (state.status === "loading") return <Spinner label="Loading reports" />;
+  if (state.status === "loading") return <Spinner label={copy("Loading reports")} />;
   if (state.status === "denied" || ids.length > 1 || (ids.length && !service.reports.sections(patient).length))
     return <Card className="portal-card"><ErrorState>{unavailable}</ErrorState>
-      <Link className="btn outline" href="/doctor/reports">Return to Reports</Link></Card>;
+      <Link className="btn outline" href="/doctor/reports"><Text id="reports.return_to_reports" /></Link></Card>;
   return <div className="clinical-review reports">
-    <div className="clinical-intro"><div><h2>Reports Center</h2><p>{disclaimer}</p></div></div>
+    <div className="clinical-intro"><div><h2><Text id="reports.reports_center" /></h2><p>{copy(disclaimer)}</p></div></div>
     {state.status === "error" ? <Card className="review-card">
-      <ErrorState>Report sources are temporarily unavailable.</ErrorState><Button onClick={() => service.open("sample")}>Retry</Button>
-    </Card> : !roster.length ? <Card><EmptyState title="No patients available">Choose a session with an assigned patient.</EmptyState></Card> :
+      <ErrorState><Text id="reports.report_sources_are_temporarily_unavailable" /></ErrorState><Button onClick={() => service.open("sample")}><Text id="common.retry" /></Button>
+    </Card> : !roster.length ? <Card><EmptyState title={copy("No patients available")}><Text id="reports.choose_a_session_with_an_assigned_patient" /></EmptyState></Card> :
       <Workspace key={patient + type} roster={roster} patient={patient}
         initialType={Object.hasOwn(reportTypes, type) ? type as ReportType : "recovery"} />}
-    <details className="clinical-demo"><summary>Report demo options</summary>
-      <Select label="Report scenario" value={state.mode} onChange={event => service.open(event.target.value as typeof state.mode)}>
-        <option value="sample">Session data</option><option value="empty">Empty roster</option>
-        <option value="error">Simulated failure</option>
+    <details className="clinical-demo"><summary><Text id="reports.report_demo_options" /></summary>
+      <Select label={copy("Report scenario")} value={state.mode} onChange={event => service.open(event.target.value as typeof state.mode)}>
+        <option value="sample"><Text id="common.session_data" /></option><option value="empty"><Text id="reports.empty_roster" /></option>
+        <option value="error"><Text id="common.simulated_failure" /></option>
       </Select>
     </details>
   </div>;
@@ -46,6 +49,8 @@ function Workspace({ roster, patient, initialType }: {
   patient: string;
   initialType: ReportType;
 }) {
+  const copy = useCopy();
+  const locale = useLocale();
   const { service: { reports, appointments } } = useClinicalDashboard();
   const [request, update] = useState<ReportRequest>(() => {
     const now = appointments.now().getTime();
@@ -83,7 +88,7 @@ function Workspace({ roster, patient, initialType }: {
       const report = reports.reopen(item.id, item.patientId, true);
       if (!report) throw new Error();
       const data = format === "csv" ? reports.csv(item.id, item.patientId) :
-        await (await import("@/services/report-pdf")).reportPdf(report);
+        await (await import("@/services/report-pdf")).reportPdf(report, locale, copy);
       if (!data || !reports.reopen(item.id, item.patientId, true)) throw new Error();
       const url = URL.createObjectURL(new Blob([typeof data === "string" ? data : new Uint8Array(data)], {
         type: format === "pdf" ? "application/pdf" : "text/csv;charset=utf-8",
@@ -103,8 +108,10 @@ function Workspace({ roster, patient, initialType }: {
   function actions(item: Identity, csv: boolean) {
     const allowed = !!reports.reopen(item.id, item.patientId, true);
     return <>
-      <Button variant="outline" disabled={busy || !allowed} onClick={() => download(item, "pdf")}>Download PDF</Button>
-      <Button variant="outline" disabled={busy || !allowed || !csv} onClick={() => download(item, "csv")}>Download CSV</Button>
+      <Button variant="outline" disabled={busy || !allowed} onClick={() => download(item, "pdf")}>
+        {copy("Download PDF")}
+      </Button>
+      <Button variant="outline" disabled={busy || !allowed || !csv} onClick={() => download(item, "csv")}><Text id="common.download_csv" /></Button>
     </>;
   }
 
@@ -115,7 +122,7 @@ function Workspace({ roster, patient, initialType }: {
 
   return <>
     <Card className="review-card">
-      <h3 ref={configHeading} tabIndex={-1}>Report configuration</h3>
+      <h3 ref={configHeading} tabIndex={-1}><Text id="reports.report_configuration" /></h3>
       <form className="review-card" noValidate onSubmit={event => {
         event.preventDefault();
         try {
@@ -127,56 +134,56 @@ function Workspace({ roster, patient, initialType }: {
         }
       }}>
         <div className="review-fields">
-          <Select label="Patient" value={request.patientId} onChange={event => configure(event.target.value, request.type)}>
-            <option value="">Select patient</option>
+          <Select label={copy("Patient")} value={request.patientId} onChange={event => configure(event.target.value, request.type)}>
+            <option value=""><Text id="common.select_patient" /></option>
             {roster.map(row => <option key={row.patientId} value={row.patientId}>{row.name} · {row.patientId}</option>)}
           </Select>
-          <Select label="Report type" value={request.type} onChange={event => configure(request.patientId, event.target.value as ReportType)}>
-            {Object.entries(reportTypes).map(([key, title]) => <option key={key} value={key}>{title}</option>)}
+          <Select label={copy("Report type")} value={request.type} onChange={event => configure(request.patientId, event.target.value as ReportType)}>
+            {Object.entries(reportTypes).map(([key, title]) => <option key={key} value={key}>{copy(title)}</option>)}
           </Select>
         </div>
         <div className="review-fields">
-          <Input label="Start date (UTC)" type="date" value={request.from} onChange={event => {
+          <Input label={copy("Start date (UTC)")} type="date" value={request.from} onChange={event => {
             update({ ...request, from: event.target.value }); setError("");
           }} />
-          <Input label="End date (UTC)" type="date" value={request.through} onChange={event => {
+          <Input label={copy("End date (UTC)")} type="date" value={request.through} onChange={event => {
             update({ ...request, through: event.target.value }); setError("");
           }} />
         </div>
-        <p className="muted">Dates include both UTC days. The patient profile reflects generation time. Treatment uses the plan at period end.</p>
-        {request.patientId && <fieldset><legend>Report sections</legend>
+        <p className="muted"><Text id="reports.dates_include_both_utc_days_the_patient_profile_reflects_generation_time_treatment_uses_the_plan" /></p>
+        {request.patientId && <fieldset><legend><Text id="reports.report_sections" /></legend>
           <div className="report-options">{options.map(key => <label key={key}>
             <input type="checkbox" checked={request.sections.includes(key)} onChange={event => toggle(key, event.target.checked)} />
-            {reportSections[key].label}
+            {copy(reportSections[key].label)}
           </label>)}</div>
         </fieldset>}
         {error && <ErrorState>{error}</ErrorState>}
-        <div className="review-actions"><Button type="submit" disabled={!request.patientId || busy}>Generate report</Button>
-          {busy && <Spinner label="Preparing download" />}</div>
+        <div className="review-actions"><Button type="submit" disabled={!request.patientId || busy}><Text id="reports.generate_report" /></Button>
+          {busy && <Spinner label={copy("Preparing download")} />}</div>
       </form>
     </Card>
     {snapshot && <Card className="review-card">
-      <h3 ref={previewHeading} tabIndex={-1}>Report preview</h3>
+      <h3 ref={previewHeading} tabIndex={-1}><Text id="reports.report_preview" /></h3>
       <div className="review-actions">
         {actions(snapshot, history.some(row => row.id === snapshot.id && row.csv))}
         <Button variant="outline" onClick={() => {
           setActive(null);
           previous.current?.focus();
-        }}>Close preview</Button>
+        }}><Text id="reports.close_preview" /></Button>
       </div>
       <ReportPreview report={snapshot} />
     </Card>}
     <Card className="review-card">
-      <h3>Report history</h3>
-      <p className="muted">Session only. Reports and exports are separate from patient Medical Records.</p>
-      {!history.length ? <p>No reports generated in this session.</p> : <ul className="clinical-list">
+      <h3><Text id="reports.report_history" /></h3>
+      <p className="muted"><Text id="reports.session_only_reports_and_exports_are_separate_from_patient_medical_records" /></p>
+      {!history.length ? <p><Text id="reports.no_reports_generated_in_this_session" /></p> : <ul className="clinical-list">
         {history.map(row => <li key={row.id}>
-          <strong>{reportTypes[row.type]}</strong>
+          <strong>{copy(reportTypes[row.type])}</strong>
           <p>{row.patientId} · {row.id}</p>
           <p>{row.generatedAt} · {row.clinician}</p>
-          <p>{row.from} through {row.through} (UTC)</p>
+          <p>{copy("{start} through {end} (UTC)", {start:row.from,end:row.through})}</p>
           <div className="review-actions">
-            <Button variant="outline" onClick={event => open(row, event.currentTarget)}>Reopen report</Button>
+            <Button variant="outline" onClick={event => open(row, event.currentTarget)}><Text id="reports.reopen_report" /></Button>
             {actions(row, row.csv)}
           </div>
         </li>)}

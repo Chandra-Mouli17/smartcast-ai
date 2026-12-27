@@ -1,4 +1,5 @@
 .muted { color:var(--muted) }
+.chart { min-width:0; overflow:clip }
 .btn,.icon-button,.badge,.battery,.notice,.theme-options button,.toggle,.metric h2 {
   display:inline-flex; align-items:center; justify-content:center; gap:.625rem;
 }

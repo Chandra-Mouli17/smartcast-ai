@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, useCopy, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button, Card, StatusBadge, Textarea } from "@/components/ui/primitives";
@@ -23,6 +24,7 @@ const actions = {
 const noteLabels = { review: "Review note", escalate: "Escalation reason", resolve: "Resolution reason" };
 
 export function AlertDetail({ id }: { id: string }) {
+  const copy = useCopy();
   const { service } = useClinicalDashboard();
   const detail = service.alertDetail(id);
   const [editor, setEditor] = useState<{ step: AlertStep; version: number } | null>(null);
@@ -49,75 +51,75 @@ export function AlertDetail({ id }: { id: string }) {
   }
   return <div className="clinical-review care-workspace">
     <div className="patient-links">
-      <Link className="portal-back" href="/doctor/alerts">Back to Alert Center</Link>
-      <Link className="portal-back" href={`/doctor/alerts?patient=${patientId}`} prefetch={false}>Patient alert history</Link>
+      <Link className="portal-back" href="/doctor/alerts"><Text id="alertUI.back_to_alert_center" /></Link>
+      <Link className="portal-back" href={`/doctor/alerts?patient=${patientId}`} prefetch={false}><Text id="monitoring.patient_alert_history" /></Link>
     </div>
     <Card className="review-card">
       <div className="clinical-intro"><h2 ref={heading} tabIndex={-1}>{id}</h2>
-        <StatusBadge tone="info">Simulated data · Session only</StatusBadge></div>
+        <StatusBadge tone="info"><Text id="recordsUI.simulated_data_session_only" /></StatusBadge></div>
       <AlertPreview alert={alert} patientName={patientName + " · " + patientId} />
       <dl className="review-fields">
-        <Detail label="Workflow">{current}</Detail>
-        <Detail label="Clinician">{clinicianLabel(actorId)}</Detail>
-        <Detail label="Source">{alert.source === "device-service" ? "Device service" : "Clinician"}</Detail>
-        <Detail label="Occurrence"><ClinicalTime value={alert.observations[0]?.observedAt} precise /></Detail>
-        <Detail label="Recorded"><ClinicalTime value={alert.createdAt} precise /></Detail>
-        <Detail label="Notification">{alert.read ? "Read" : "Unread"}</Detail>
+        <Detail label={copy("Workflow")}>{current}</Detail>
+        <Detail label={copy("Clinician")}>{clinicianLabel(actorId)}</Detail>
+        <Detail label={copy("Source")}>{alert.source === "device-service" ? copy("Device service") : copy("Clinician")}</Detail>
+        <Detail label={copy("Occurrence")}><ClinicalTime value={alert.observations[0]?.observedAt} precise /></Detail>
+        <Detail label={copy("Recorded")}><ClinicalTime value={alert.createdAt} precise /></Detail>
+        <Detail label={copy("Notification")}>{alert.read ? copy("Read") : copy("Unread")}</Detail>
       </dl>
-      <nav className="patient-links" aria-label="Clinical workspaces">
-        {profile && <Link className="patient-jump" href={patientProfilePath(patientId)} prefetch={false}>Clinical profile</Link>}
-        {profile && <Link className="patient-jump" href={`/doctor/reports?patient=${patientId}&type=alerts`} prefetch={false}>Alert report</Link>}
-        {service.canReadAnalytics(patientId) && <Link className="patient-jump" href={patientAnalyticsPath(patientId)} prefetch={false}>Advanced sensor analytics</Link>}
-        {service.canReadTimeline(patientId) && <Link className="patient-jump" href={patientTimelinePath(patientId)} prefetch={false}>Clinical timeline</Link>}
-        {service.care.can(patientId, "notes.read") && <Link className="patient-jump" href={patientCarePath(patientId, "clinical-notes")} prefetch={false}>Clinical notes</Link>}
-        {service.care.can(patientId, "treatment.read") && <Link className="patient-jump" href={patientCarePath(patientId, "treatment")} prefetch={false}>Treatment management</Link>}
+      <nav className="patient-links" aria-label={copy("Clinical workspaces")}>
+        {profile && <Link className="patient-jump" href={patientProfilePath(patientId)} prefetch={false}><Text id="doctor.clinical_profile" /></Link>}
+        {profile && <Link className="patient-jump" href={`/doctor/reports?patient=${patientId}&type=alerts`} prefetch={false}><Text id="alerts.alert_report" /></Link>}
+        {service.canReadAnalytics(patientId) && <Link className="patient-jump" href={patientAnalyticsPath(patientId)} prefetch={false}><Text id="doctor.advanced_sensor_analytics" /></Link>}
+        {service.canReadTimeline(patientId) && <Link className="patient-jump" href={patientTimelinePath(patientId)} prefetch={false}><Text id="doctor.clinical_timeline" /></Link>}
+        {service.care.can(patientId, "notes.read") && <Link className="patient-jump" href={patientCarePath(patientId, "clinical-notes")} prefetch={false}><Text id="doctor.clinical_notes" /></Link>}
+        {service.care.can(patientId, "treatment.read") && <Link className="patient-jump" href={patientCarePath(patientId, "treatment")} prefetch={false}><Text id="doctor.treatment_management" /></Link>}
       </nav>
     </Card>
     <Card className="review-card">
-      <h3>Clinical actions</h3>
-      {notice && <p role="status">{notice}</p>}
-      {alert.resolved ? <p>This alert is resolved. Its history remains available.</p> : editor ?
+      <h3><Text id="clinicalUI.clinical_actions" /></h3>
+      {notice && <p role="status"><Label source={notice} /></p>}
+      {alert.resolved ? <p><Text id="alertUI.this_alert_is_resolved_its_history_remains_available" /></p> : editor ?
         <><h4 ref={formHeading} tabIndex={-1}>{actions[editor.step][0]}</h4>
-          <CareForm key={editor.step} label="Review action" confirmation={actions[editor.step][1]} cancel={() => finish("Editor closed.")}
+          <CareForm key={editor.step} label={copy("Review action")} confirmation={actions[editor.step][1]} cancel={() => finish("Editor closed.")}
             onSave={(token, data) => {
               service.submitAlert({ alertId: id, patientId, step: editor.step, version: editor.version, token,
                 confirmed: true, note: field(data, "note"), ...(recipient && editor.step === "escalate" ? { recipientId: recipient.id } : {}) });
               finish(actionLabels[editor.step] + ".");
             }}>
-            {editor.step === "escalate" && <p>Simulated in-app delivery to {recipient?.name} ({recipient?.id}). No external message is sent.</p>}
-            {editor.step !== "acknowledge" && <Textarea name="note" label={noteLabels[editor.step] + " (required)"} maxLength={1000} rows={3} required />}
+            {editor.step === "escalate" && <p><Text id="alertUI.simulated_in_app_delivery_to" /> {recipient?.name} ({recipient?.id}). <Text id="statusUI.no_external_message_is_sent" /></p>}
+            {editor.step !== "acknowledge" && <Textarea name="note" label={`${copy(noteLabels[editor.step])} (${copy("Required")})`} maxLength={1000} rows={3} required />}
           </CareForm></> :
         <><div className="review-actions">
-          {current === "New" ? <Button onClick={() => open("acknowledge")}>Acknowledge alert</Button> :
-            <Button onClick={() => open("review")}>Record clinical review</Button>}
-          {reviewed && <Button variant="outline" onClick={() => open("resolve")}>Resolve alert</Button>}
-          {!alert.escalations.length && recipient && <Button variant="outline" onClick={() => open("escalate")}>Request escalation</Button>}
+          {current === "New" ? <Button onClick={() => open("acknowledge")}><Text id="alerts.acknowledge_alert" /></Button> :
+            <Button onClick={() => open("review")}><Text id="alertUI.record_clinical_review" /></Button>}
+          {reviewed && <Button variant="outline" onClick={() => open("resolve")}><Text id="alerts.resolve_alert" /></Button>}
+          {!alert.escalations.length && recipient && <Button variant="outline" onClick={() => open("escalate")}><Text id="alertUI.request_escalation" /></Button>}
         </div>
-        {current === "Under review" && !reviewed && <p>Document a review note before resolving this alert.</p>}
-        {!alert.escalations.length && !recipient && <p>No eligible escalation recipient is available for this patient.</p>}
-        {alert.escalations.length > 0 && <p>Simulated escalation recorded. Clinical review remains separate.</p>}</>}
+        {current === "Under review" && !reviewed && <p><Text id="alertUI.document_a_review_note_before_resolving_this_alert" /></p>}
+        {!alert.escalations.length && !recipient && <p><Text id="alertUI.no_eligible_escalation_recipient_is_available_for_this_patient" /></p>}
+        {alert.escalations.length > 0 && <p><Text id="alertUI.simulated_escalation_recorded_clinical_review_remains_separate" /></p>}</>}
     </Card>
-    {device && <Card className="review-card"><h3>Device context</h3>
+    {device && <Card className="review-card"><h3><Text id="analyticsUI.device_context" /></h3>
       <FreshnessStatus freshness={device.freshness} />
-      {sample ? <><p>{device.previous ? "Previous" : "Latest"} simulated packet · <ClinicalTime value={sample.recordedAt} precise /></p>
+      {sample ? <><p>{device.previous ? copy("Previous") : copy("Latest")} <Text id="statusUI.simulated_packet" /> · <ClinicalTime value={sample.recordedAt} precise /></p>
         <dl className="review-fields">
-          <Detail label="FSR raw ADC">{measurement(sample.fsr[0]?.rawAdc, "ADC counts")}</Detail>
-          <Detail label="BME280 temperature">{measurement(sample.environment.temperatureCelsius, "°C")}</Detail>
-          <Detail label="Humidity">{measurement(sample.environment.relativeHumidityPercent, "% RH")}</Detail>
-        </dl></> : <p>No mapped sensor readings available.</p>}
+          <Detail label={copy("FSR raw ADC")}>{measurement(sample.fsr[0]?.rawAdc, "ADC counts")}</Detail>
+          <Detail label={copy("BME280 temperature")}>{measurement(sample.environment.temperatureCelsius, "°C")}</Detail>
+          <Detail label={copy("Humidity")}>{measurement(sample.environment.relativeHumidityPercent, "% RH")}</Detail>
+        </dl></> : <p><Text id="analyticsUI.no_mapped_sensor_readings_available" /></p>}
     </Card>}
     <Card className="review-card">
-      <h3>Notification delivery history</h3>
+      <h3><Text id="alertUI.notification_delivery_history" /></h3>
       {delivery.length ? <ul className="clinical-list">{delivery.map(item => <li key={item.attempt}>
-        Simulated {item.channel} · {item.status} · Attempt {item.attempt} · <ClinicalTime value={item.updatedAt} precise />
-      </li>)}</ul> : <p>No delivery recorded.</p>}
-      <h3>Alert history</h3>
+        <Text id="common.simulated" /> <Label source={item.channel} /> · <Label source={item.status} /> · <Text id="alertUI.attempt" /> {item.attempt} · <ClinicalTime value={item.updatedAt} precise />
+      </li>)}</ul> : <p><Text id="alertUI.no_delivery_recorded" /></p>}
+      <h3><Text id="reports.alert_history" /></h3>
       {history.length ? <ol className="clinical-list">{history.map(item => <li key={item.id}>
-        <strong>{actionLabels[item.step]}</strong>
+        <strong><Label source={actionLabels[item.step]} /></strong>
         <p>{item.previous} → {item.resulting} · {clinicianLabel(item.actorId)} · <ClinicalTime value={item.at} precise /></p>
-        {item.recipientId && <p>{escalationClinician.name} ({item.recipientId}) · Simulated {item.delivery?.channel} delivery · {item.delivery?.status}</p>}
+        {item.recipientId && <p>{escalationClinician.name} ({item.recipientId}) · <Text id="common.simulated" /> <Label source={item.delivery?.channel ?? ""} /> <Text id="alerts.delivery" /> · <Label source={item.delivery?.status ?? ""} /></p>}
         {item.note && <p className="care-text">{item.note}</p>}
-      </li>)}</ol> : <p>No clinical actions recorded.</p>}
+      </li>)}</ol> : <p><Text id="clinicalUI.no_clinical_actions_recorded" /></p>}
     </Card>
   </div>;
 }

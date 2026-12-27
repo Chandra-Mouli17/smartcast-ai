@@ -16,7 +16,7 @@ The numbers are strings with leading zeros. The selector also offers +1, +44 and
 
 ## Patient walkthrough
 
-1. Select a language. Registration and Settings share the same radio group. The locale list in `src/lib/locales.ts` is English, Malayalam (മലയാളം), Tamil (தமிழ்), Hindi (हिन्दी), Telugu (తెలుగు). Unsupported values fall back to English. Interface translation and review remain for Phase 09.
+1. Select a language. Registration and Settings share the same radio group. The locale list in `src/lib/locales.ts` is English, Malayalam (മലയാളം), Tamil (தமிழ்), Hindi (हिन्दी), Telugu (తెలుగు). Unsupported values fall back to English. The header and Settings update the same preference. Switching languages preserves the current step and entered form values.
 2. Enter a fictional mobile number. Use **Back** to revisit an earlier step. **Change mobile number** returns from verification to phone entry.
 3. On `/verify-otp`, paste or type `123456` into the single numeric field. Try `222222` to see a mismatch. Resend unlocks after 30 seconds. Each code expires after two minutes. Resend replaces the challenge and alternates between `654321` and `123456`. Follow the displayed value.
 4. At `/setup-pin`, choose and confirm four digits. Try unequal values and the visibility buttons. Never reuse an actual PIN.

@@ -55,22 +55,20 @@ export function deviceSnapshot(history: DeviceHistory, mode: DeviceMode): Device
   };
 }
 
-export function batterySeries(history: readonly SensorReading[], local = false) {
+export function batterySeries(history: readonly SensorReading[], local = false, locale = "en-GB") {
   return history.map(({recordedAt, battery}) => ({
-    recordedAt, time:local ? localClock(recordedAt) : recordedAt.slice(11,16), charge:battery.chargePercent,
+    recordedAt, time:local ? localClock(recordedAt, locale) : recordedAt.slice(11,16), charge:battery.chargePercent,
   }));
 }
 
-const utc = new Intl.DateTimeFormat("en-GB", {
-  day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"UTC",
-});
-const localDate = new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"medium"});
-const localSummary = new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"short"});
-const clock = new Intl.DateTimeFormat("en-GB",{timeStyle:"medium"});
-export function localClock(timestamp:string) {
-  return clock.format(new Date(timestamp));
+export function localClock(timestamp: string, locale = "en-GB") {
+  return new Intl.DateTimeFormat(locale, { timeStyle: "medium" }).format(new Date(timestamp));
 }
-export function sampleTime(timestamp: string, local = false, precision: "minute" | "second" = "second") {
-  return local ? (precision === "minute" ? localSummary : localDate).format(new Date(timestamp))
-    : utc.format(new Date(timestamp)) + " UTC";
+
+export function sampleTime(timestamp: string, local = false, precision: "minute" | "second" = "second", locale = "en-GB") {
+  const options: Intl.DateTimeFormatOptions = local
+    ? { dateStyle: "medium", timeStyle: precision === "minute" ? "short" : "medium" }
+    : { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" };
+  const formatted = new Intl.DateTimeFormat(locale, options).format(new Date(timestamp));
+  return local ? formatted : formatted + " UTC";
 }

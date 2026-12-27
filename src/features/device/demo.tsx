@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { Select } from "@/components/ui/primitives";
@@ -38,9 +39,10 @@ export function useLocalTime() {
 }
 
 export function DeviceControls() {
+  const copy = useCopy();
   const {mode,select} = useDeviceDemo();
-  return <Select label="Simulated device state" value={mode} onChange={e => select(e.target.value as DeviceMode)}>
-    {Object.entries(scenarios).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+  return <Select label={copy("Simulated device state")} value={mode} onChange={e => select(e.target.value as DeviceMode)}>
+    {Object.entries(scenarios).map(([value,label]) => <option key={value} value={value}>{copy(label)}</option>)}
   </Select>;
 }
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { samples } from "../../src/data/mock/accounts.ts";
+import { messages, keyFor } from "../../src/lib/messages.ts";
 
 const origin = new URL(process.env.SMOKE_BASE_URL ?? "http://127.0.0.1:3000");
 assert.ok(["localhost","127.0.0.1","[::1]"].includes(origin.hostname));
@@ -10,12 +11,19 @@ page.setDefaultTimeout(7000);
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 page.on("console", message => { if (message.type() === "error") errors.push(message.text().slice(0,200)); });
-const button = name => page.getByRole("button",{name,exact:true});
+let locale = "en";
+function translated(source) {
+  const key = keyFor(source);
+  if (!key) return source;
+  const [group, name] = key.split(".");
+  return messages[locale][group][name];
+}
+const button = name => page.getByRole("button",{name:translated(name),exact:true});
 const click = name => button(name).click();
-const link = name => page.getByRole("link",{name,exact:true}).click();
-const field = name => page.getByLabel(name,{exact:true});
-const heading = name => page.getByRole("heading",{name,exact:true}).waitFor();
-const expectError = text => page.getByRole("alert").filter({hasText:text}).waitFor();
+const link = name => page.getByRole("link",{name:translated(name),exact:true}).click();
+const field = name => page.getByLabel(translated(name),{exact:true});
+const heading = name => page.getByRole("heading",{name:translated(name),exact:true}).waitFor();
+const expectError = text => page.getByRole("alert").filter({hasText:translated(text)}).waitFor();
 const otp = value => field("Six-digit code").fill(value);
 const phone = number => field("Mobile number").fill(number);
 const setPin = async (value,confirm=value) => {
@@ -78,6 +86,8 @@ try {
     await heading("Choose your language");
     assert.deepEqual(await page.getByRole("radio").evaluateAll(items=>items.map(el=>el.value)),["en","ml","ta","hi","te"]);
     await page.getByRole("radio",{name:/Malayalam/}).check();
+    await page.waitForFunction(() => document.documentElement.lang === "ml");
+    locale = "ml";
     await layouts("language",mode);
     await click("Continue");
     await heading("Your mobile number");
@@ -93,19 +103,20 @@ try {
       await heading("Your mobile number");
       await phone("000");
       await click("Get demo code");
-      await expectError("10-digit");
+      await expectError(translated("Enter a {digits}-digit sample mobile number without the country code.").replace("{digits}", "10"));
       await click("Fill example");
       await click("Get demo code");
       await heading("Verify your number");
       await otp("222222");
       await click("Verify code");
-      await expectError("Incorrect code");
-      assert.ok(await page.getByRole("button",{name:/Resend in/}).isDisabled());
+      await expectError("Incorrect code. Check the six demo digits and try again.");
+      const resend = translated("Resend in {seconds}s").split("{seconds}").map(RegExp.escape).join("\\d+");
+      assert.ok(await page.getByRole("button",{name:new RegExp("^" + resend + "$")}).isDisabled());
       await page.clock.fastForward(121000);
-      await page.getByText(/This code has expired/).first().waitFor();
+      await page.getByText(translated("This code has expired. Request a new code.")).first().waitFor();
       await otp("123456");
       await click("Verify code");
-      await expectError("expired");
+      await expectError("This code has expired. Request a new code.");
       await click("Resend code");
       await page.getByText("654321").waitFor();
     }
@@ -122,7 +133,7 @@ try {
     assert.equal(await field("New PIN").getAttribute("type"),"text");
     await click("Hide New PIN");
     await click("Continue");
-    await expectError("do not match");
+    await expectError("The PINs do not match. Enter the same four digits in both fields.");
     await setPin("0824");
     await privacy();
     await click("Continue");
@@ -135,8 +146,8 @@ try {
     if (mode === "light") {
       await field("Device identification code").fill("wrong");
       await click("Pair device");
-      await page.getByLabel("Pairing progress").waitFor();
-      await expectError("Device not found");
+      await page.getByLabel(translated("Pairing progress")).waitFor();
+      await expectError("Device not found. Check the sample code and retry.");
       await click("Fill example");
       await click("Retry pairing");
       await heading("Device paired");
@@ -146,7 +157,7 @@ try {
     if (mode === "dark") {
       await heading("Device not paired");
       for (const route of ["Battery","Monitoring","Home"]) {
-        await page.getByRole("navigation",{name:"Patient"}).getByText(route,{exact:true}).click();
+        await page.getByRole("navigation",{name:translated("Patient")}).getByText(translated(route),{exact:true}).click();
         await heading(route);
         await heading("Device not paired");
         assert.equal(await page.locator("main .battery,main .chart,main time").count(),0);
@@ -163,7 +174,7 @@ try {
       await heading("Device not paired");
     } else await heading("My SmartCast");
     await link("Profile");
-    await page.getByText(mode === "light" ? /Sample device paired/ : /pairing skipped/).waitFor();
+    await page.getByText(translated(mode === "light" ? "Patient demo · Sample device paired." : "Patient demo · Device pairing skipped. You can explore a separate sample device.")).waitFor();
     await privacy();
     await click("Sign out");
     await heading("Patient Portal");
@@ -186,7 +197,7 @@ try {
   await click("Fill example");
   await field("PIN").fill("1234");
   await click("Sign in");
-  await expectError("incorrect");
+  await expectError("The mobile number or PIN is incorrect. Try the demo details or reset your PIN.");
   await click("Fill example");
   await click("Sign in");
   await heading("Home");
@@ -205,7 +216,7 @@ try {
   await click("Return to sign in");
   await click("Fill example");
   await click("Sign in");
-  await expectError("incorrect");
+  await expectError("The mobile number or PIN is incorrect. Try the demo details or reset your PIN.");
   await field("PIN").fill("9753");
   await click("Sign in");
   await heading("Home");
@@ -223,7 +234,7 @@ try {
   await link("Request doctor access");
   await heading("Doctor access request");
   await click("Continue");
-  await expectError("four fields");
+  await expectError("Complete all four fields with fictional professional details.");
   await click("Fill sample profile");
   await click("Continue");
   await click("Fill example");
@@ -235,7 +246,7 @@ try {
   await click("Open doctor demo");
   await heading("Doctor dashboard");
   await heading("Access denied");
-  await page.getByText(/Demo request pending/).waitFor();
+  await page.getByText(translated("Demo request pending. An approved clinical demo account is required.")).waitFor();
   await privacy();
   await click("Sign out");
   await heading("Doctor Portal");
@@ -245,7 +256,7 @@ try {
   await click("Verify code");
   await heading("Doctor dashboard");
   await heading("Access denied");
-  await page.getByText(/Demo request pending/).waitFor();
+  await page.getByText(translated("Demo request pending. An approved clinical demo account is required.")).waitFor();
 
   await page.goto("/register");
   await page.getByRole("radio",{name:/Malayalam/,checked:true}).waitFor();

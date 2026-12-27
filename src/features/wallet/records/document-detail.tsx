@@ -1,3 +1,4 @@
+import { Text, useCopy, useDisplayLocale } from "@/components/ui/language-provider";
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
 import { Button, Card } from "@/components/ui/primitives";
@@ -16,14 +17,14 @@ function DeleteDocument({ record, remove }: { record: MedicalDocument; remove: (
     <Button ref={trigger} variant="outline" onClick={() => {
       dialog.current?.showModal();
       keep.current?.focus();
-    }}>Remove record</Button>
+    }}><Text id="wallet.remove_record" /></Button>
     <dialog ref={dialog} className="record-dialog" aria-labelledby={title} aria-describedby={description}
       onClose={() => trigger.current?.focus()}>
-      <h2 id={title}>Remove this record?</h2>
-      <p id={description}>“{record.title}” will be removed from this demonstration session.</p>
+      <h2 id={title}><Text id="medicalRecords.remove_this_record" /></h2>
+      <p id={description}><Text id="statusUI.title_will_be_removed_from_this_demonstration_session" values={{ title: record.title }} /></p>
       <div className="wallet-actions">
-        <Button ref={keep} variant="outline" onClick={() => dialog.current?.close()}>Keep record</Button>
-        <Button onClick={() => { dialog.current?.close(); remove(); }}>Confirm removal</Button>
+        <Button ref={keep} variant="outline" onClick={() => dialog.current?.close()}><Text id="medicalRecords.keep_record" /></Button>
+        <Button onClick={() => { dialog.current?.close(); remove(); }}><Text id="medicalRecords.confirm_removal" /></Button>
       </div>
     </dialog>
   </>;
@@ -34,12 +35,12 @@ function DocumentPreview({ record }: { record: MedicalDocument }) {
   const file = record.attachment;
   const preview = file?.preview;
   return <Card className="wallet-section">
-    <h3>Document preview</h3>
-    {!file ? <p className="muted">No file is attached to this record.</p> : <>
+    <h3><Text id="wallet.document_preview" /></h3>
+    {!file ? <p className="muted"><Text id="medicalRecords.no_file_is_attached_to_this_record" /></p> : <>
       {preview && !failed ? <Image src={preview.path} alt={preview.description} width={preview.width} height={preview.height}
         className="record-preview" unoptimized onError={() => setFailed(true)} />
-        : <p className="muted">Preview unavailable. You can download the bundled sample file.</p>}
-      <a className="btn outline" href={file.path} download={file.filename}>Download sample file</a>
+        : <p className="muted"><Text id="medicalRecords.preview_unavailable_you_can_download_the_bundled_sample_file" /></p>}
+      <a className="btn outline" href={file.path} download={file.filename}><Text id="wallet.download_sample_file" /></a>
     </>}
   </Card>;
 }
@@ -47,6 +48,8 @@ function DocumentPreview({ record }: { record: MedicalDocument }) {
 export function DocumentDetail({ record, service, removed }: {
   record: MedicalDocument; service: MedicalRecordService; removed: () => void;
 }) {
+  const locale = useDisplayLocale();
+  const copy = useCopy();
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState("");
   const details = useRef<HTMLHeadingElement>(null);
@@ -60,18 +63,18 @@ export function DocumentDetail({ record, service, removed }: {
   return <>
     <Card className="wallet-section">
       <h2 ref={details} tabIndex={-1}>{record.title}</h2>
-      {record.patientVisibleReportFor && <p>Patient-visible fictional report · Issued by {record.provider}</p>}
-      <p className="wallet-feedback" role="status">{notice}</p>
+      {record.patientVisibleReportFor && <p><Text id="medicalRecords.patient_visible_fictional_report_issued_by" /> {record.provider}</p>}
+      <p className="wallet-feedback" role="status">{copy(notice)}</p>
       {editing ? <DocumentForm record={record} service={service} close={() => finish("Edit cancelled.")}
         saved={() => finish("Document details saved.")} /> : <>
         <Fields items={[
-          ["Category", documentCategories[record.category]],
-          ["Document date", dateLabel(record.documentDate)], ["Added date", dateLabel(record.addedAt)],
-          ["Source", record.source], ["Doctor or hospital", record.provider], ["Notes", record.notes],
-          ["File type", file?.format], ["File size", file && `${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 }).format(file.bytes / 1000)} kB`],
+          ["Category", copy(documentCategories[record.category])],
+          ["Document date", dateLabel(record.documentDate, locale)], ["Added date", dateLabel(record.addedAt, locale)],
+          ["Source", copy(record.source)], ["Doctor or hospital", record.provider], ["Notes", record.notes],
+          ["File type", file?.format], ["File size", file && `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(file.bytes / 1000)} kB`],
         ]} />
         {record.source === "Patient-added" && <div className="wallet-actions">
-          <Button variant="outline" onClick={() => { setNotice(""); setEditing(true); }}>Edit metadata</Button>
+          <Button variant="outline" onClick={() => { setNotice(""); setEditing(true); }}><Text id="medicalRecords.edit_metadata" /></Button>
           <DeleteDocument record={record} remove={() => { service.remove(record.id); removed(); }} />
         </div>}
       </>}

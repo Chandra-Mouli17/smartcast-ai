@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { Card } from "@/components/ui/primitives";
@@ -20,8 +21,8 @@ export function AppointmentPreview() {
   if (!ready) return null;
   const next = rows.find(row => upcoming(row, appointments.now().getTime()));
   return <Card className="stack items-start appointment-preview">
-    <h2>Next confirmed appointment</h2>
-    {next ? <p>{next.type} · <ClinicalTime value={next.startsAt} /></p> : <p>No upcoming appointments.</p>}
-    <Link className="btn outline" href="/patient/wallet/appointments" prefetch={false}>Appointments &amp; follow-ups</Link>
+    <h2><Text id="appointments.next_confirmed_appointment" /></h2>
+    {next ? <p><Label source={next.type} /> · <ClinicalTime value={next.startsAt} /></p> : <p><Text id="appointments.no_upcoming_appointments" /></p>}
+    <Link className="btn outline" href="/patient/wallet/appointments" prefetch={false}><Text id="appointments.appointments_follow_ups" /></Link>
   </Card>;
 }

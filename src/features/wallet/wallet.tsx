@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, useCopy, useDisplayLocale } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Activity, ArrowLeft, CalendarDays, ChevronRight, ClipboardList, FolderOpen, HeartPulse, NotebookPen } from "lucide-react";
@@ -17,6 +18,8 @@ type Screen = "overview" | "patient-details" | "medical-history" | "vital-signs"
 const walletPath = "/patient/wallet";
 
 function Overview({ profile, today }: { profile: PatientMedicalProfile; today: Date | null }) {
+  const locale = useDisplayLocale();
+  const copy = useCopy();
   const age = today ? calculateAge(profile.personal.birthDate, today) : null;
   const sections = [
     { path: "medical-history", title: "Medical history", subtitle: "Conditions, allergies, medications and past care", icon: ClipboardList },
@@ -30,42 +33,43 @@ function Overview({ profile, today }: { profile: PatientMedicalProfile; today: D
     <Card className="wallet-identity wallet-section">
       <div>
         <h2>{profile.personal.name || "Patient name not recorded"}</h2>
-        <p className="muted">{age === null ? "Age unavailable" : `${age} years`}{profile.personal.bloodGroup && ` · Blood group ${profile.personal.bloodGroup}`}</p>
+        <p className="muted">{age === null ? copy("Age unavailable") : copy("{age} years", {age})}{profile.personal.bloodGroup && ` · ${copy("Blood group")} ${profile.personal.bloodGroup}`}</p>
       </div>
-      <Link className="btn outline" href={walletPath + "/patient-details"}>View patient details</Link>
+      <Link className="btn outline" href={walletPath + "/patient-details"}><Text id="wallet.view_patient_details" /></Link>
     </Card>
-    <nav aria-label="Smart Wallet sections" className="wallet-links">
+    <nav aria-label={copy("Smart Wallet sections")} className="wallet-links">
       {sections.map(({ path, title, subtitle, icon: Icon }) => <Link className="wallet-row card" key={path} href={walletPath + "/" + path} prefetch={path === "medical-records" || path === "symptom-diary" || path === "appointments" ? false : null}>
         <span className="wallet-icon"><Icon aria-hidden="true" /></span>
-        <span><strong>{title}</strong><span className="muted">{subtitle}</span></span>
+        <span><strong>{copy(title)}</strong><span className="muted">{copy(subtitle)}</span></span>
         <ChevronRight aria-hidden="true" />
       </Link>)}
     </nav>
     {profile.treatment?.followUp && <Card className="wallet-section">
-      <h2>Planned review in treatment record</h2>
-      <p><time dateTime={profile.treatment.followUp}>{dateLabel(profile.treatment.followUp)}</time>
+      <h2><Text id="wallet.planned_review_in_treatment_record" /></h2>
+      <p><time dateTime={profile.treatment.followUp}>{dateLabel(profile.treatment.followUp, locale)}</time>
         {profile.treatment.clinic && <span className="muted"> · {profile.treatment.clinic}</span>}</p>
     </Card>}
   </>;
 }
 
 function Treatment({ record }: { record: OrthopaedicTreatment | null }) {
-  if (!record) return <Card className="wallet-section"><h2>Treatment unavailable</h2><p>No treatment information has been recorded.</p></Card>;
+  const locale = useDisplayLocale();
+  if (!record) return <Card className="wallet-section"><h2><Text id="wallet.treatment_unavailable" /></h2><p><Text id="wallet.no_treatment_information_has_been_recorded" /></p></Card>;
   return <>
-    <p className="muted">Fictional clinician-recorded information.</p>
+    <p className="muted"><Text id="wallet.fictional_clinician_recorded_information" /></p>
     <Card className="wallet-section">
-      <h2>Cast and follow-up</h2>
+      <h2><Text id="medicalHistory.cast_and_follow_up" /></h2>
       <Fields items={[
         ["Injury type", record.injury], ["Affected body part", record.bodyPart], ["Affected side", record.side],
-        ["Cast type", record.castType], ["Next follow-up", dateLabel(record.followUp)],
-        ["Expected cast removal", dateLabel(record.removal)],
+        ["Cast type", record.castType], ["Next follow-up", dateLabel(record.followUp, locale)],
+        ["Expected cast removal", dateLabel(record.removal, locale)],
       ]} />
     </Card>
     <Card className="wallet-section">
-      <h2>Care team and treatment details</h2>
+      <h2><Text id="medicalHistory.care_team_and_treatment_details" /></h2>
       <Fields items={[
         ["Assigned doctor", record.doctor], ["Hospital or clinic", record.clinic],
-        ["Injury date", dateLabel(record.injuryDate)], ["Cast application date", dateLabel(record.castDate)],
+        ["Injury date", dateLabel(record.injuryDate, locale)], ["Cast application date", dateLabel(record.castDate, locale)],
         ["SmartCast device ID", record.deviceId], ["Treatment notes", record.notes],
       ]} />
     </Card>
@@ -73,6 +77,7 @@ function Treatment({ record }: { record: OrthopaedicTreatment | null }) {
 }
 
 export function Wallet({ screen }: { screen: Screen }) {
+  const copy = useCopy();
   const { medicalProfile: service } = useDemo();
   const snapshot = useSyncExternalStore(service.subscribe, service.getSnapshot, service.getSnapshot);
   const [today, setToday] = useState<Date | null>(null);
@@ -81,12 +86,12 @@ export function Wallet({ screen }: { screen: Screen }) {
     return () => clearTimeout(id);
   }, []);
   return <div className="wallet">
-    {screen !== "overview" && <Link className="wallet-back" href={walletPath}><ArrowLeft aria-hidden="true" />Back to Smart Wallet</Link>}
-    <p className="muted">Fictional demo. Use sample information only.</p>
-    {snapshot.status === "loading" && <Spinner label="Loading medical profile" />}
+    {screen !== "overview" && <Link className="wallet-back" href={walletPath}><ArrowLeft aria-hidden="true" /><Text id="common.back_to_smart_wallet" /></Link>}
+    <p className="muted"><Text id="monitoring.fictional_demo_use_sample_information_only" /></p>
+    {snapshot.status === "loading" && <Spinner label={copy("Loading medical profile")} />}
     {snapshot.status === "error" && <div className="wallet-section">
-      <ErrorState>The simulated service could not load the medical profile.</ErrorState>
-      <Button onClick={() => service.open("sample")}>Retry</Button>
+      <ErrorState><Text id="medicalHistory.the_simulated_service_could_not_load_the_medical_profile" /></ErrorState>
+      <Button onClick={() => service.open("sample")}><Text id="common.retry" /></Button>
     </div>}
     {snapshot.status === "ready" && <>
       {screen === "overview" && <Overview profile={snapshot.profile} today={today} />}
@@ -96,12 +101,12 @@ export function Wallet({ screen }: { screen: Screen }) {
       {screen === "treatment" && <Treatment record={snapshot.profile.treatment} />}
     </>}
     {screen === "overview" && <details className="wallet-demo">
-      <summary>Wallet demo options</summary>
-      <Select label="Simulated medical profile" value={snapshot.scenario}
+      <summary><Text id="monitoring.wallet_demo_options" /></summary>
+      <Select label={copy("Simulated medical profile")} value={snapshot.scenario}
         onChange={event => service.open(event.target.value as WalletScenario)}>
-        <option value="sample">Default profile</option>
-        <option value="missing">Missing information</option>
-        <option value="error">Simulated service failure</option>
+        <option value="sample"><Text id="medicalHistory.default_profile" /></option>
+        <option value="missing"><Text id="medicalHistory.missing_information" /></option>
+        <option value="error"><Text id="recordsUI.simulated_service_failure" /></option>
       </Select>
     </details>}
   </div>;

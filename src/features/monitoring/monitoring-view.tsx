@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, useCopy, useDisplayLocale } from "@/components/ui/language-provider";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Activity, Droplets, Hand, Pause, Play, RotateCw, Thermometer } from "lucide-react";
@@ -31,14 +32,16 @@ export function MonitoringView({readings}: {readings: DeviceHistory}) {
   const device = useDevice(readings);
   return <div className="stack monitoring">
     <div className="monitoring-symptoms">
-      <div><h2>How are you feeling?</h2><p className="muted">Symptom reports stay in this demo session.</p></div>
-      <Link className="btn primary" href={symptomDiaryPath} prefetch={false}>Report symptoms</Link>
+      <div><h2><Text id="wallet.how_are_you_feeling" /></h2><p className="muted"><Text id="wallet.symptom_reports_stay_in_this_demo_session" /></p></div>
+      <Link className="btn primary" href={symptomDiaryPath} prefetch={false}><Text id="wallet.report_symptoms" /></Link>
     </div>
     {device.latest ? <MonitoringPanel device={device} /> : <DeviceFallback status={device.status} />}
   </div>;
 }
 
 function MonitoringPanel({device}: {device:WithData}) {
+  const locale = useDisplayLocale();
+  const copy = useCopy();
   const {source,mode,select} = useDeviceDemo();
   const local = useLocalTime();
   const [sensor,setSensor] = useState<Sensor>("temperature");
@@ -64,73 +67,73 @@ function MonitoringPanel({device}: {device:WithData}) {
   return <>
     <div className="stream-bar">
       <div>
-        <strong className={live ? "stream-live" : ""}>{live ? "Live simulation" :
-          previous ? "Previous simulated readings" : "Simulated demonstration data"}</strong>
-        <LastUpdate at={latest.recordedAt} label={status === "disconnected" ? "Last received reading" : "Latest reading"} precision="minute" />
+        <strong className={live ? "stream-live" : ""}>{live ? copy("Live simulation") :
+          previous ? copy("Previous simulated readings") : copy("Simulated demonstration data")}</strong>
+        <LastUpdate at={latest.recordedAt} label={status === "disconnected" ? copy("Last received reading") : copy("Latest reading")} precision="minute" />
       </div>
       <div className="stream-state">
         <ConnectivityIndicator {...latest.connectivity} />
         <BatteryIndicator {...latest.battery} />
-        <span className="muted">{status === "disconnected" && freshness === "current" ? "Within demo freshness interval" : freshnessLabels[freshness]}</span>
+        <span className="muted">{status === "disconnected" && freshness === "current" ? copy("Within demo freshness interval") : copy(freshnessLabels[freshness])}</span>
       </div>
       {local && !source.fixed && (mode === "connected" || paused) &&
-        <Button variant="outline" aria-label={paused ? "Resume simulation" : "Pause simulation"}
+        <Button variant="outline" aria-label={paused ? copy("Resume simulation") : copy("Pause simulation")}
           onClick={()=>select(paused ? "connected" : "paused")}>
           {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-          {paused ? "Resume" : "Pause"}
+          {paused ? copy("Resume") : copy("Pause")}
         </Button>}
     </div>
     <DeviceNotice status={status} />
-    {sensorsUnavailable && <p className="muted">The device is connected. Sensor readings are unavailable.</p>}
-    <div className="sensor-grid" role="group" aria-label="Select a sensor to view its history">
+    {sensorsUnavailable && <p className="muted"><Text id="monitoring.the_device_is_connected_sensor_readings_are_unavailable" /></p>}
+    <div className="sensor-grid" role="group" aria-label={copy("Select a sensor to view its history")}>
       {choices.map(key=>{
         const {icon,label,unit,caption} = sensors[key];
         const value = measurement(latest,key);
         const last = value === null ? history.findLast(row=>measurement(row,key) !== null) : latest;
         return <SensorMetricCard key={key} icon={icon} label={label} value={value} unit={unit}
           selected={sensor === key} choose={()=>setSensor(key)}>
-          <span className="sensor-caption">{caption}</span>
+          <span className="sensor-caption">{copy(caption)}</span>
           {key === "force" && unavailableAssessments.pressure.status === "unavailable" &&
-            <span className="sensor-caption">Pressure classification unavailable</span>}
+            <span className="sensor-caption"><Text id="monitoring.pressure_classification_unavailable" /></span>}
           {key === "motion" && <>
             <span className="sensor-caption">{vector(latest.motion.accelerationMetersPerSecondSquared)}</span>
             {unavailableAssessments.movement.status === "unavailable" &&
-              <span className="sensor-caption">Movement classification unavailable</span>}
+              <span className="sensor-caption"><Text id="monitoring.movement_classification_unavailable" /></span>}
           </>}
           {value === null && <span className="sensor-caption">{last ?
-            <>Last valid <time dateTime={last.recordedAt}>{sampleTime(last.recordedAt,local)}</time></> : "No valid reading"}</span>}
+            <><Text id="monitoring.last_valid" /> <time dateTime={last.recordedAt}>{sampleTime(last.recordedAt,local, undefined, locale)}</time></> : copy("No valid reading")}</span>}
         </SensorMetricCard>;
       })}
       <button type="button" className="card sensor-choice orientation-choice" aria-pressed={sensor === "orientation"}
         onClick={() => setSensor("orientation")}>
-        <span><RotateCw size={18} aria-hidden="true" />Orientation</span>
-        {unavailableAssessments.orientation.status === "unavailable" && <span>Orientation estimation unavailable</span>}
-        <span className="sensor-caption">Angular velocity (rad/s) · {vector(latest.motion.angularVelocityRadiansPerSecond)}</span>
+        <span><RotateCw size={18} aria-hidden="true" /><Text id="patient.orientation" /></span>
+        {unavailableAssessments.orientation.status === "unavailable" && <span><Text id="monitoring.orientation_estimation_unavailable" /></span>}
+        <span className="sensor-caption"><Text id="monitoring.angular_velocity_rad_s" /> · {vector(latest.motion.angularVelocityRadiansPerSecond)}</span>
       </button>
     </div>
-    <section className="trend" aria-label="Synthetic sensor history">
-      <ChartContainer title={name+" history ("+unit+")"} empty={!points.some(point=>point.value !== null)}
+    <section className="trend" aria-label={copy("Synthetic sensor history")}>
+      <ChartContainer title={copy("{sensor} history ({unit})", {sensor:copy(name),unit})} empty={!points.some(point=>point.value !== null)}
         controls={<>
-          <div className="periods" role="group" aria-label="History range">
+          <div className="periods" role="group" aria-label={copy("History range")}>
             {periods.map(period=><button key={period} type="button" aria-pressed={period === range}
-              onClick={()=>setRange(period)}>{period}</button>)}
+              onClick={()=>setRange(period)}>{copy(period)}</button>)}
           </div>
-          <p className="muted">Synthetic history · {local ? "Local time" : "UTC"} · {range}</p>
-          {(sensor === "motion" || sensor === "orientation") && <div className="periods" role="group" aria-label="Motion measurement">
-            <button type="button" aria-pressed={sensor === "motion"} onClick={()=>setSensor("motion")}>Acceleration</button>
-            <button type="button" aria-pressed={sensor === "orientation"} onClick={()=>setSensor("orientation")}>Angular speed</button>
+          <p className="muted"><Text id="monitoring.synthetic_history" /> · {local ? copy("Local time") : "UTC"} · {copy(range)}</p>
+          {(sensor === "motion" || sensor === "orientation") && <div className="periods" role="group" aria-label={copy("Motion measurement")}>
+            <button type="button" aria-pressed={sensor === "motion"} onClick={()=>setSensor("motion")}><Text id="patient.acceleration" /></button>
+            <button type="button" aria-pressed={sensor === "orientation"} onClick={()=>setSensor("orientation")}><Text id="monitoring.angular_speed" /></button>
           </div>}
         </>}
         table={()=><table>
-          <caption>{name} · Synthetic history · {range}</caption>
-          <thead><tr><th scope="col">{local ? "Local time" : "UTC"}</th><th scope="col">{name} ({unit})</th></tr></thead>
+          <caption>{copy(name)} · {copy("Synthetic history")} · {copy(range)}</caption>
+          <thead><tr><th scope="col">{local ? copy("Local time") : "UTC"}</th><th scope="col">{copy(name)} ({unit})</th></tr></thead>
           <tbody>{points.map(point=>{
             const iso = new Date(point.time).toISOString();
-            return <tr key={iso}><th scope="row"><time dateTime={iso}>{sampleTime(iso,local)}</time></th>
-              <td>{point.value ?? "Unavailable"}</td></tr>;
+            return <tr key={iso}><th scope="row"><time dateTime={iso}>{sampleTime(iso,local, undefined, locale)}</time></th>
+              <td>{point.value ?? copy("Unavailable")}</td></tr>;
           })}</tbody>
         </table>}>
-        <SensorChart points={points} range={range} name={name} unit={unit} />
+        <SensorChart points={points} range={range} name={copy(name)} unit={unit} />
       </ChartContainer>
     </section>
     <SensorDetails latest={latest} local={local} />
@@ -142,33 +145,35 @@ function vector(value:Vector3 | null) {
 }
 
 function SensorDetails({latest,local}:{latest:SensorReading;local:boolean}) {
+  const locale = useDisplayLocale();
+  const copy = useCopy();
   const {motion,environment,fsr,recordedAt} = latest;
   const pressure = environment.atmosphericPressureHpa;
   return <details className="card technical">
-    <summary>Technical sensor details</summary>
+    <summary><Text id="monitoring.technical_sensor_details" /></summary>
     <div className="two-up">
       <Card>
-        <h2>{prototype.environment} · Environment</h2>
-        <p>Atmospheric pressure {pressure === null ? "unavailable" : pressure+" hPa"}</p>
-        <p className="muted">Temperature and humidity describe the environment around the sensor.</p>
+        <h2>{prototype.environment} · <Text id="monitoring.environment" /></h2>
+        <p><Text id="monitoring.atmospheric_pressure" /> {pressure === null ? "unavailable" : pressure+" hPa"}</p>
+        <p className="muted"><Text id="monitoring.temperature_and_humidity_describe_the_environment_around_the_sensor" /></p>
       </Card>
       <Card>
-        <h2>FSR · Contact variation</h2>
-        {fsr.map(s=><p key={s.sensorId}>{s.sensorId} · {s.rawAdc === null ? "Unavailable" : s.rawAdc+" ADC counts"}</p>)}
-        <p className="muted">Raw ADC counts are uncalibrated. They cannot measure pressure inside the limb.</p>
+        <h2><Text id="analyticsUI.fsr_contact_variation" /></h2>
+        {fsr.map(s=><p key={s.sensorId}>{s.sensorId} · {s.rawAdc === null ? copy("Unavailable") : s.rawAdc+" ADC counts"}</p>)}
+        <p className="muted"><Text id="monitoring.raw_adc_counts_are_uncalibrated_they_cannot_measure_pressure_inside_the_limb" /></p>
       </Card>
       <Card>
-        <h2>{prototype.motion} · Movement</h2>
+        <h2>{prototype.motion} · <Text id="landing.movement" /></h2>
         <dl>
-          <dt>Acceleration (m/s²)</dt><dd>{vector(motion.accelerationMetersPerSecondSquared)}</dd>
-          <dt>Angular velocity (rad/s)</dt><dd>{vector(motion.angularVelocityRadiansPerSecond)}</dd>
+          <dt><Text id="monitoring.acceleration_m_s" /></dt><dd>{vector(motion.accelerationMetersPerSecondSquared)}</dd>
+          <dt><Text id="monitoring.angular_velocity_rad_s" /></dt><dd>{vector(motion.angularVelocityRadiansPerSecond)}</dd>
         </dl>
       </Card>
       <Card>
-        <h2>{prototype.board} · Simulation</h2>
-        <p>Device ID {latest.deviceId}</p>
-        <p>Last received <time dateTime={latest.connectivity.lastSeenAt}>{sampleTime(latest.connectivity.lastSeenAt,local)}</time></p>
-        <p>Sample time <time dateTime={recordedAt}>{local ? localClock(recordedAt) : recordedAt.slice(11,19)+" UTC"}</time></p>
+        <h2>{prototype.board} · <Text id="monitoring.simulation" /></h2>
+        <p><Text id="monitoring.device_id" /> {latest.deviceId}</p>
+        <p><Text id="monitoring.last_received" /> <time dateTime={latest.connectivity.lastSeenAt}>{sampleTime(latest.connectivity.lastSeenAt,local, undefined, locale)}</time></p>
+        <p><Text id="monitoring.sample_time" /> <time dateTime={recordedAt}>{local ? localClock(recordedAt, locale) : recordedAt.slice(11,19)+" UTC"}</time></p>
       </Card>
     </div>
   </details>;

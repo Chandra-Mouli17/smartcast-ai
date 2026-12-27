@@ -33,7 +33,16 @@ export type ReportRequest = {
   sections: Section[];
 };
 export type Cell = string | number | null;
-export type ReportTable = { title: string; columns: string[]; rows: Cell[][]; csv?: boolean };
+export type ReportTable = {
+  title: string;
+  columns: string[];
+  rows: Cell[][];
+  csv?: boolean;
+  // Keep original entries and system labels distinguishable even when their text matches.
+  historyStatusRows?: number[];
+  symptomNames?: (readonly (string | { original: string })[] | null)[];
+  treatmentBaseline?: boolean;
+};
 export type ReportSeries = { label: string; points: { at: string; value: number | null }[] };
 export type ReportBlock = { section: Section; tables: ReportTable[]; series?: ReportSeries[]; description?: string };
 export type Report = ReportRequest & {

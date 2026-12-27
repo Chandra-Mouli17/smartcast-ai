@@ -1,7 +1,7 @@
 import { clinicalFixtures } from "../data/mock/clinical-dashboard.ts";
 import { samplePatientReference } from "../data/mock/accounts.ts";
 import { careRelationships, demoPatient, sampleDoctors } from "../data/mock/portal-accounts.ts";
-import { appointmentTypes, type Appointment, type AppointmentCommand, type AppointmentNotice,
+import { appointmentTypes, type Appointment, type AppointmentAction, type AppointmentCommand, type AppointmentNotice,
   type Revision, type Slot } from "../types/appointments.ts";
 import type { FollowUp } from "../types/clinical-dashboard.ts";
 import type { CareRelationship, PortalSession } from "../types/portal-access.ts";
@@ -13,6 +13,12 @@ export const pending = (row: Appointment) => ["Requested", "Rescheduling request
 export const upcoming = (row: Appointment, now: number) => booked(row) && Date.parse(row.startsAt) >= now;
 export const localDay = (value: string) => localInputTime(new Date(value)).slice(0, 10);
 export const appointmentZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+export const actionLabels: Record<AppointmentAction, string> = {
+  create: "Create appointment", request: "Request appointment", accept: "Accept request", decline: "Decline request",
+  reschedule: "Reschedule appointment", cancel: "Cancel appointment", complete: "Mark completed", miss: "Mark missed",
+  "request-change": "Request rescheduling", "request-cancel": "Request cancellation", withdraw: "Withdraw request",
+};
 const unavailable = "Appointment unavailable.";
 const patientActions = ["request", "request-change", "request-cancel", "withdraw"];
 const slotOf = ({ startsAt, endsAt, timezone }: Slot) => ({ startsAt, endsAt, timezone });

@@ -1,5 +1,6 @@
 "use client";
 
+import { Text, useCopy, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
@@ -22,70 +23,72 @@ function Section({ id, title, children }: { id: string; title: string; children:
 }
 
 function MedicalInformation({ medical }: Pick<AuthorizedPatientView, "medical">) {
-  return <Section id="medical-information" title="Medical information">
+  const copy = useCopy();
+  return <Section id="medical-information" title={copy("Medical information")}>
     {medical ? <>
       <div className="patient-fields">
         {historyKinds.map(kind => {
           const section = medical.history[kind];
-          return <div key={kind}><h4>{historyLabels[kind]}</h4>
-            {section.records.length === 0 ? <p className="muted">{historyStatuses[section.status]}</p> :
+          return <div key={kind}><h4>{copy(historyLabels[kind])}</h4>
+            {section.records.length === 0 ? <p className="muted">{copy(historyStatuses[section.status])}</p> :
               <ul className="clinical-list">{section.records.map(record => <li key={record.id}>
                 <strong>{record.name}</strong>
-                {record.kind === "allergies" && record.reaction && <p>Reaction · {record.reaction}</p>}
+                {record.kind === "allergies" && record.reaction && <p><Text id="medicalHistory.reaction" /> · {record.reaction}</p>}
                 {record.kind === "surgeries" && record.when && <p>{record.when}</p>}
                 {record.notes && <p>{record.notes}</p>}
-                <p className="muted">{record.source}</p>
+                <p className="muted"><Label source={record.source} /></p>
               </li>)}</ul>}
           </div>;
         })}
       </div>
-      <div><h4>Emergency contact</h4>
+      <div><h4><Text id="medicalHistory.emergency_contact" /></h4>
         <dl className="patient-fields">
-          <Detail label="Name">{medical.emergency.name || missing}</Detail>
-          <Detail label="Relationship">{medical.emergency.relationship || missing}</Detail>
-          <Detail label="Phone">{medical.emergency.phone || missing}</Detail>
+          <Detail label={copy("Name")}>{medical.emergency.name || copy(missing)}</Detail>
+          <Detail label={copy("Relationship")}>{medical.emergency.relationship || copy(missing)}</Detail>
+          <Detail label={copy("Phone")}>{medical.emergency.phone || copy(missing)}</Detail>
         </dl>
       </div>
-      <div className="patient-section" id="manual-vitals" tabIndex={-1}><h4>Manually recorded vital signs</h4>
+      <div className="patient-section" id="manual-vitals" tabIndex={-1}><h4><Text id="medicalHistory.manually_recorded_vital_signs" /></h4>
         <dl className="patient-fields">
           {vitalKinds.map(kind => {
             const record = latestVital(medical.vitals, kind);
             return <Detail key={kind} label={vitalLabels[kind].label}>{record ? <div className="patient-value">
               <strong>{record.kind === "bloodPressure" ? `${record.value}/${record.diastolic}` : record.value} {vitalLabels[kind].unit}</strong>
-              <span className="muted">{record.source} · <ClinicalTime value={record.takenAt} precise /></span>
+              <span className="muted"><Label source={record.source} /> · <ClinicalTime value={record.takenAt} precise /></span>
               {record.notes && <span>{record.notes}</span>}
             </div> : missing}</Detail>;
           })}
         </dl>
       </div>
-    </> : <p>Medical information is unavailable.</p>}
+    </> : <p><Text id="recordsUI.medical_information_is_unavailable" /></p>}
   </Section>;
 }
 
 function CastTreatment({ treatment, nextFollowUp }: Pick<AuthorizedPatientView, "treatment" | "nextFollowUp">) {
+  const copy = useCopy();
   const location = [treatment?.side, treatment?.bodyPart].filter(Boolean).join(" ");
-  return <Section id="cast-treatment" title="Cast & treatment">
+  return <Section id="cast-treatment" title={copy("Cast & treatment")}>
     <dl className="patient-fields">
-      <Detail label="Injury or treatment">{treatment?.injury}</Detail>
-      <Detail label="Fracture type">{treatment?.fractureType}</Detail>
-      <Detail label="Cast type">{treatment?.castType}</Detail>
-      <Detail label="Cast location">{location || missing}</Detail>
-      <Detail label="Injury date"><DateOnly value={treatment?.injuryDate} /></Detail>
-      <Detail label="Application date"><DateOnly value={treatment?.castDate} /></Detail>
-      <Detail label="Cast removal date"><DateOnly value={treatment?.removal} /></Detail>
-      <Detail label="Treating clinician">{treatment?.doctor}</Detail>
-      <Detail label="Clinic">{treatment?.clinic}</Detail>
-      <Detail label="Treatment status">{missing}</Detail>
-      <Detail label="Treatment instructions">{missing}</Detail>
-      <Detail label="Recorded treatment notes">{treatment?.notes}</Detail>
+      <Detail label={copy("Injury or treatment")}>{treatment?.injury}</Detail>
+      <Detail label={copy("Fracture type")}>{treatment?.fractureType}</Detail>
+      <Detail label={copy("Cast type")}>{treatment?.castType}</Detail>
+      <Detail label={copy("Cast location")}>{location || copy(missing)}</Detail>
+      <Detail label={copy("Injury date")}><DateOnly value={treatment?.injuryDate} /></Detail>
+      <Detail label={copy("Application date")}><DateOnly value={treatment?.castDate} /></Detail>
+      <Detail label={copy("Cast removal date")}><DateOnly value={treatment?.removal} /></Detail>
+      <Detail label={copy("Treating clinician")}>{treatment?.doctor}</Detail>
+      <Detail label={copy("Clinic")}>{treatment?.clinic}</Detail>
+      <Detail label={copy("Treatment status")}>{copy(missing)}</Detail>
+      <Detail label={copy("Treatment instructions")}>{copy(missing)}</Detail>
+      <Detail label={copy("Recorded treatment notes")}>{treatment?.notes}</Detail>
     </dl>
     <div className="clinical-section patient-section" id="follow-up-information" tabIndex={-1}>
-      <h4>Follow-up information</h4>
+      <h4><Text id="medicalHistory.follow_up_information" /></h4>
       <dl className="patient-fields">
-        <Detail label="Follow-up date in treatment record"><DateOnly value={treatment?.followUp} /></Detail>
-        <Detail label="Next scheduled follow-up"><div className="patient-value">
+        <Detail label={copy("Follow-up date in treatment record")}><DateOnly value={treatment?.followUp} /></Detail>
+        <Detail label={copy("Next scheduled follow-up")}><div className="patient-value">
           <strong>{nextFollowUp?.type ?? "None scheduled"}</strong>
-          {nextFollowUp && <span>{nextFollowUp.status} · <ClinicalTime value={nextFollowUp.startsAt} /></span>}
+          {nextFollowUp && <span><Label source={nextFollowUp.status} /> · <ClinicalTime value={nextFollowUp.startsAt} /></span>}
         </div></Detail>
       </dl>
     </div>
@@ -93,75 +96,76 @@ function CastTreatment({ treatment, nextFollowUp }: Pick<AuthorizedPatientView, 
 }
 
 export function PatientView() {
+  const copy = useCopy();
   const requested = useSearchParams().getAll("patient");
   const { service } = useClinicalDashboard();
   const view = requested.length === 1 ? service.patientView(requested[0] ?? "") : null;
   if (!view) return <Card className="portal-card">
     <ShieldCheck className="portal-icon" aria-hidden="true" />
-    <h2>Access denied</h2><p>An active care relationship is required for this Patient View.</p>
-    <Link className="btn outline" href="/doctor/dashboard">Return to clinical home</Link>
+    <h2><Text id="authentication.access_denied" /></h2><p><Text id="recordsUI.an_active_care_relationship_is_required_for_this_patient_view" /></p>
+    <Link className="btn outline" href="/doctor/dashboard"><Text id="recordsUI.return_to_clinical_home" /></Link>
   </Card>;
   const reviewer = clinicianDisplayName(view.reviewerId);
   return <div className="clinical-patients read-only-patient">
     <div className="patient-view-banner">
-      <ShieldCheck size={20} aria-hidden="true" /><strong>Read-only Patient View</strong>
+      <ShieldCheck size={20} aria-hidden="true" /><strong><Text id="recordsUI.read_only_patient_view" /></strong>
     </div>
     <Card className="patient-identity">
       <div className="clinical-intro">
         <div><h2>{view.name}</h2><p className="muted">{view.patientId}</p></div>
-        <div className="patient-badges"><StatusBadge tone="info">Read-only</StatusBadge><StatusBadge>Simulated data</StatusBadge></div>
+        <div className="patient-badges"><StatusBadge tone="info"><Text id="recordsUI.read_only" /></StatusBadge><StatusBadge><Text id="common.simulated_data" /></StatusBadge></div>
       </div>
-      <p>Reviewing clinician {reviewer ? <>{reviewer} (<span>{view.reviewerId}</span>)</> : <span>{view.reviewerId}</span>}</p>
-      <p className="muted">Fictional patient-facing baseline. Clinical work saved in this doctor session stays in the clinical workspace.</p>
+      <p><Text id="alertUI.reviewing_clinician" /> {reviewer ? <>{reviewer} (<span>{view.reviewerId}</span>)</> : <span>{view.reviewerId}</span>}</p>
+      <p className="muted"><Text id="portalUI.fictional_patient_facing_baseline_clinical_work_saved_in_this_doctor_session_stays_in_the_clinic" /></p>
       <div className="patient-links">
-        <Link className="portal-back" href={patientProfilePath(view.patientId) + "#patient-overview"} prefetch={false}><ArrowLeft size={18} aria-hidden="true" />Back to patient overview</Link>
-        <Link className="portal-back" href="/doctor/dashboard" title="Exit Patient View">Back to clinical home</Link>
+        <Link className="portal-back" href={patientProfilePath(view.patientId) + "#patient-overview"} prefetch={false}><ArrowLeft size={18} aria-hidden="true" /><Text id="recordsUI.back_to_patient_overview" /></Link>
+        <Link className="portal-back" href="/doctor/dashboard" title={copy("Exit Patient View")}><Text id="recordsUI.back_to_clinical_home" /></Link>
       </div>
     </Card>
-    <nav aria-label="Patient View sections" className="patient-section-nav">
+    <nav aria-label={copy("Patient View sections")} className="patient-section-nav">
       {([["patient-home", "Home"], ["patient-monitoring", "Monitoring"], ["patient-battery", "Battery"],
         ["patient-wallet", "Smart Wallet"], ["patient-details", "Profile"]] as const).map(([id, title]) =>
-        <a key={id} className="btn outline" href={`#${id}`}>{title}</a>)}
+        <a key={id} className="btn outline" href={`#${id}`}>{copy(title)}</a>)}
     </nav>
-    <Section id="patient-home" title="Patient Home">
+    <Section id="patient-home" title={copy("Patient Home")}>
       <PatientDeviceStatus device={view.device} />
       <dl className="patient-fields">
-        <Detail label="Cast type">{view.treatment?.castType}</Detail>
-        <Detail label="Next scheduled follow-up">{view.nextFollowUp ? <ClinicalTime value={view.nextFollowUp.startsAt} /> : "None scheduled"}</Detail>
+        <Detail label={copy("Cast type")}>{view.treatment?.castType}</Detail>
+        <Detail label={copy("Next scheduled follow-up")}>{view.nextFollowUp ? <ClinicalTime value={view.nextFollowUp.startsAt} /> : copy("None scheduled")}</Detail>
       </dl>
     </Section>
-    <Section id="patient-monitoring" title="Monitoring"><PatientMonitoring device={view.device} /></Section>
-    <Section id="patient-battery" title="Battery"><PatientBattery device={view.device} /></Section>
-    <Section id="patient-wallet" title="Smart Wallet">
-      <nav aria-label="Smart Wallet sections" className="patient-section-nav">
-        <a className="btn outline" href="#patient-details">Patient details</a>
-        <a className="btn outline" href="#medical-information">Medical information</a>
-        <a className="btn outline" href="#manual-vitals">Vital signs</a>
-        <a className="btn outline" href="#cast-treatment">Cast &amp; treatment</a>
-        <a className="btn outline" href="#patient-records">Medical records</a>
-        <a className="btn outline" href="#patient-symptoms">Symptom diary</a>
-        <a className="btn outline" href="#follow-up-information">Follow-up information</a>
-        <a className="btn outline" href="#patient-appointments">Appointments</a>
+    <Section id="patient-monitoring" title={copy("Monitoring")}><PatientMonitoring device={view.device} /></Section>
+    <Section id="patient-battery" title={copy("Battery")}><PatientBattery device={view.device} /></Section>
+    <Section id="patient-wallet" title={copy("Smart Wallet")}>
+      <nav aria-label={copy("Smart Wallet sections")} className="patient-section-nav">
+        <a className="btn outline" href="#patient-details"><Text id="wallet.patient_details" /></a>
+        <a className="btn outline" href="#medical-information"><Text id="recordsUI.medical_information" /></a>
+        <a className="btn outline" href="#manual-vitals"><Text id="wallet.vital_signs" /></a>
+        <a className="btn outline" href="#cast-treatment"><Text id="medicalHistory.cast_treatment" /></a>
+        <a className="btn outline" href="#patient-records"><Text id="wallet.medical_records" /></a>
+        <a className="btn outline" href="#patient-symptoms"><Text id="reports.symptom_diary" /></a>
+        <a className="btn outline" href="#follow-up-information"><Text id="medicalHistory.follow_up_information" /></a>
+        <a className="btn outline" href="#patient-appointments"><Text id="doctor.appointments" /></a>
       </nav>
     </Section>
     <MedicalInformation medical={view.medical} />
     <CastTreatment treatment={view.treatment} nextFollowUp={view.nextFollowUp} />
-    <Section id="patient-appointments" title="Appointments & follow-ups">
+    <Section id="patient-appointments" title={copy("Appointments & follow-ups")}>
       {view.appointments.length ? view.appointments.map(row => <details key={row.id} className="clinical-disclosure">
-        <summary>{row.type} · {row.status} · <ClinicalTime value={row.startsAt} /></summary>
+        <summary><Label source={row.type} /> · <Label source={row.status} /> · <ClinicalTime value={row.startsAt} /></summary>
         <AppointmentInfo row={row} />
-      </details>) : <p>No appointments in the shared baseline.</p>}
+      </details>) : <p><Text id="portalUI.no_appointments_in_the_shared_baseline" /></p>}
     </Section>
-    <Section id="patient-records" title="Medical records"><PatientRecords records={view.records} /></Section>
-    <Section id="patient-symptoms" title="Symptom diary"><PatientDiary symptoms={view.symptoms} /></Section>
-    <Section id="patient-details" title="Patient Profile">
+    <Section id="patient-records" title={copy("Medical records")}><PatientRecords records={view.records} /></Section>
+    <Section id="patient-symptoms" title={copy("Symptom diary")}><PatientDiary symptoms={view.symptoms} /></Section>
+    <Section id="patient-details" title={copy("Patient Profile")}>
       <dl className="patient-fields">
-        <Detail label="Patient name">{view.name}</Detail>
-        <Detail label="Patient reference">{view.patientId}</Detail>
-        <Detail label="Age">{view.age === null ? missing : `${view.age} years`}</Detail>
-        <Detail label="Date of birth"><DateOnly value={view.medical?.personal.birthDate} /></Detail>
-        <Detail label="Gender">{view.medical?.personal.gender || missing}</Detail>
-        <Detail label="Blood group">{view.medical?.personal.bloodGroup || missing}</Detail>
+        <Detail label={copy("Patient name")}>{view.name}</Detail>
+        <Detail label={copy("Patient reference")}>{view.patientId}</Detail>
+        <Detail label={copy("Age")}>{view.age === null ? copy(missing) : copy("{age} years", { age: view.age })}</Detail>
+        <Detail label={copy("Date of birth")}><DateOnly value={view.medical?.personal.birthDate} /></Detail>
+        <Detail label={copy("Gender")}>{view.medical?.personal.gender || copy(missing)}</Detail>
+        <Detail label={copy("Blood group")}>{view.medical?.personal.bloodGroup || copy(missing)}</Detail>
       </dl>
     </Section>
   </div>;
