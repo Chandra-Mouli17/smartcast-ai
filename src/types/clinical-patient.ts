@@ -1,6 +1,7 @@
 import type { AlertSeverity } from "./clinical-alert";
 import type { Connectivity, DashboardData, FollowUp, PatientPreview } from "./clinical-dashboard";
 import type { MedicalDocument } from "./medical-document";
+import type { Appointment } from "./appointments";
 import type { SymptomEntry } from "./symptom-diary";
 import type { OrthopaedicTreatment, PatientMedicalProfile, PersonalDetails } from "./medical-profile";
 import type { SensorReading, TelemetryFreshness } from "./telemetry";
@@ -28,6 +29,7 @@ export interface ClinicalPatientProfile {
 export interface AuthorizedPatientView {
   patientId: string;
   reviewerId: string;
+  appointments: readonly Appointment[];
   name: string;
   age: number | null;
   medical: (Pick<PatientMedicalProfile, "history" | "emergency" | "vitals"> & {

@@ -9,6 +9,7 @@ import { patientProfilePath } from "@/constants/clinical-routes";
 import { historyKinds, historyLabels, historyStatuses, latestVital, vitalKinds, vitalLabels } from "@/services/medical-profile";
 import type { AuthorizedPatientView } from "@/types/clinical-patient";
 import { clinicianDisplayName } from "./care-history";
+import { AppointmentInfo } from "./appointment-display";
 import { useClinicalDashboard } from "./clinical-workspace";
 import { PatientBattery, PatientDeviceStatus, PatientDiary, PatientMonitoring, PatientRecords } from "./patient-view-details";
 import { ClinicalTime, missing, PatientDate as DateOnly, PatientDetail as Detail } from "./patient-display";
@@ -140,10 +141,17 @@ export function PatientView() {
         <a className="btn outline" href="#patient-records">Medical records</a>
         <a className="btn outline" href="#patient-symptoms">Symptom diary</a>
         <a className="btn outline" href="#follow-up-information">Follow-up information</a>
+        <a className="btn outline" href="#patient-appointments">Appointments</a>
       </nav>
     </Section>
     <MedicalInformation medical={view.medical} />
     <CastTreatment treatment={view.treatment} nextFollowUp={view.nextFollowUp} />
+    <Section id="patient-appointments" title="Appointments & follow-ups">
+      {view.appointments.length ? view.appointments.map(row => <details key={row.id} className="clinical-disclosure">
+        <summary>{row.type} · {row.status} · <ClinicalTime value={row.startsAt} /></summary>
+        <AppointmentInfo row={row} />
+      </details>) : <p>No appointments in the shared baseline.</p>}
+    </Section>
     <Section id="patient-records" title="Medical records"><PatientRecords records={view.records} /></Section>
     <Section id="patient-symptoms" title="Symptom diary"><PatientDiary symptoms={view.symptoms} /></Section>
     <Section id="patient-details" title="Patient Profile">

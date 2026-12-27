@@ -9,7 +9,7 @@ import { ThemeMenu } from "@/components/layout/theme-menu";
 import { Button, Card, StatusBadge } from "@/components/ui/primitives";
 import { ClinicalWorkspace } from "./clinical-workspace";
 import { routes } from "@/constants/routes";
-import { isClinicalAlertPath, isClinicalPatientPath } from "@/constants/clinical-routes";
+import { isAppointmentPath, isClinicalAlertPath, isClinicalPatientPath } from "@/constants/clinical-routes";
 import { SessionControls, useDemo } from "@/features/auth/session";
 import { authorize } from "@/services/portal-access";
 import "./portal.css";
@@ -57,7 +57,7 @@ export function PatientAccessMessage({ expired }: { expired: boolean }) {
 export function DoctorLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
   const reviewSection = path.split("/")[4];
-  const title = isClinicalAlertPath(path) ? "Alert detail" : isClinicalPatientPath(path) ? reviewSection === "medical-records" ? "Medical records review"
+  const title = isAppointmentPath(path) ? "Appointment detail" : isClinicalAlertPath(path) ? "Alert detail" : isClinicalPatientPath(path) ? reviewSection === "medical-records" ? "Medical records review"
     : reviewSection === "symptoms" ? "Symptom review" : reviewSection === "clinical-notes" ? "Clinical notes"
     : reviewSection === "treatment" ? "Treatment management" : reviewSection === "timeline" ? "Clinical timeline" : "Clinical patient profile"
     : routes.find(route => route.href === path)?.title ?? "Doctor dashboard";

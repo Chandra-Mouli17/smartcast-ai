@@ -1,5 +1,17 @@
 # Development progress
 
+## Phase 08H — Appointments & Follow-ups
+
+The Doctor Portal now includes calendar, daily agenda, list, filters, patient-specific history and appointment details. Confirmed bookings support rescheduling, cancellation, completion and missed outcomes. The patient Smart Wallet supports requests, withdrawal, rescheduling and cancellation requests. A requested change retains the booked time until accepted. Completing an appointment leaves clinical documentation and treatment independent.
+
+The dashboard and profile use the clinician schedule. Home and Wallet use the patient's own session. Patient View reads the fictional baseline. Clinical timeline entries and appointment notices use source references and omit private discussions. Appointment read markers stay separate from clinical alerts. The two portal sessions require a future backend for synchronization.
+
+### Verification
+
+TypeScript, ESLint, all 114 unit tests and the production build passed. Both local servers passed all 62 smoke tests, including the custom 404. The production design system route returned 404. The appointment suite passed on both servers, covering 42 responsive layouts, System theme, enlarged text, booking conflicts, request transitions, read-only access, session isolation and browser privacy. The security suite passed 84 layouts and access checks. Reviewed all 33 refreshed appointment screenshots in both themes, including the mobile navigation, error states and confirmation dialog.
+
+All 17 development browser suites passed. Clinical review initially reported horizontal overflow at 360px with 200% text. The pain chart retained its previous width during resizing. Moving the chart styles into the shared component contained the chart on both portals. Clinical review passed again in development and production. The symptom diary and timeline with Patient View passed on rerun.
+
 ## Phase 08G — Critical alerts, notifications and escalation
 
 The doctor Alert Center supports search, priority sorting, date, status, severity and patient filters, and patient-specific history. Alert details show scoped telemetry context, delivery history and confirmed clinical actions. A recorded review and a resolution reason are required before resolution. Escalation is a separate simulated action with a verified backup assignment for the first fictional patient. Notification reads stay independent of acknowledgment, review and resolution. Dashboard, profile and timeline use the same session service.
@@ -487,10 +499,9 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 07C | Symptom diary and Wallet integration | Complete, simulated only |
 | 07D | Security architecture and portal separation | Simulated foundation |
 | 08 | Doctor portal | Dashboard, directory, profiles, sensor analytics, record and symptom review, clinical notes, treatment management, timeline, read-only Patient View and clinical alerts complete in simulation |
-| 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
-| 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 08G |
-| 12 | Frontend finalisation | Not started |
+| 08H | Appointments & Follow-ups | Complete, simulated only |
+| 08I | Reports & Doctor Portal Integration | Planned |
+| 09 | Multilingual Support | Planned |
 
 ## Limitations and outstanding work
 
@@ -499,5 +510,5 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - English interface only. Malayalam, Tamil, Hindi and Telugu are selectable preferences awaiting translation.
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
-- No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Phase 08H awaits authorization before implementation begins.
+- The active roadmap covers Patient Portal and Doctor Portal. Backend governance remains a separate permission boundary.
+- Phase 08I follows the pushed Phase 08H checkpoint.

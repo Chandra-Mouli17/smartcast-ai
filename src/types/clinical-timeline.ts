@@ -29,4 +29,5 @@ export interface TimelineEvent {
   scope: "Clinician session" | "Shared fictional baseline";
   actorId?: string;
   alertId?: string;
+  appointmentId?: string;
 }

@@ -1,5 +1,6 @@
 import type { CastEvent, ClinicalNote, TreatmentRevision } from "../types/clinical-care.ts";
 import type { DashboardAlert, FollowUp } from "../types/clinical-dashboard.ts";
+import type { Appointment } from "../types/appointments.ts";
 import type { ClinicalTreatment } from "../types/clinical-patient.ts";
 import type { TimelineCategory, TimelineDate, TimelineEvent } from "../types/clinical-timeline.ts";
 import type { MedicalDocument } from "../types/medical-document.ts";
@@ -17,6 +18,7 @@ interface TimelineSources {
   baseline?: ClinicalTreatment | null;
   alerts?: readonly DashboardAlert[];
   followUps?: readonly FollowUp[];
+  appointments?: readonly Appointment[];
 }
 
 const instant = (value: string): TimelineDate => ({ value, precision: "instant" });
@@ -82,9 +84,21 @@ export function aggregateTimeline(patientId: string, sources: TimelineSources) {
         actorId: action.actorId, session: action.id.startsWith(alert.id + "-action-") });
     }
   }
+  for (const row of sources.appointments ?? []) {
+    if (row.patientId !== patientId) continue;
+    for (const change of row.history) {
+      const title = change.status === "Confirmed" ? change.action === "reschedule" ||
+        (change.action === "accept" && change.previous === "Rescheduling requested") ? "Appointment rescheduled" :
+        change.action === "decline" ? "" : "Appointment confirmed" :
+        ["Cancelled", "Completed", "Missed"].includes(change.status) ? "Appointment " + change.status.toLowerCase() : "";
+      if (title) add({ category: "followups", source: "follow-up", reference: change.id, appointmentId: row.id,
+        title, summary: row.type, occurrence: instant(change.at), recordedAt: change.at, origin: "Clinician-authored",
+        actorId: change.actorId, session: true });
+    }
+  }
   for (const followUp of sources.followUps ?? []) {
     if (followUp.patientId !== patientId || !followUp.startsAt || followUp.status === "Cancelled") continue;
-    add({ category: "followups", source: "follow-up", reference: followUp.id, title: followUp.type,
+    add({ category: "followups", source: "follow-up", reference: followUp.id, appointmentId: followUp.id, title: followUp.type,
       summary: `Scheduled follow-up · ${followUp.status}`, occurrence: instant(followUp.startsAt),
       recordedAt: null, origin: "Shared fictional baseline" });
   }

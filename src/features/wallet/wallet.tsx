@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Activity, ArrowLeft, ChevronRight, ClipboardList, FolderOpen, HeartPulse, NotebookPen } from "lucide-react";
+import { Activity, ArrowLeft, CalendarDays, ChevronRight, ClipboardList, FolderOpen, HeartPulse, NotebookPen } from "lucide-react";
 import { Button, Card, ErrorState, Select, Spinner } from "@/components/ui/primitives";
 import { useDemo } from "@/features/auth/session";
 import { calculateAge, type WalletScenario } from "@/services/medical-profile";
@@ -24,6 +24,7 @@ function Overview({ profile, today }: { profile: PatientMedicalProfile; today: D
     { path: "treatment", title: "Cast & Treatment", subtitle: "Injury, cast and follow-up details", icon: Activity },
     { path: "medical-records", title: "Medical records", subtitle: "Prescriptions, X-rays and reports", icon: FolderOpen },
     { path: "symptom-diary", title: "Symptom diary", subtitle: "Record daily symptoms and discomfort.", icon: NotebookPen },
+    { path: "appointments", title: "Appointments & follow-ups", subtitle: "Bookings and requests", icon: CalendarDays },
   ];
   return <>
     <Card className="wallet-identity wallet-section">
@@ -34,14 +35,14 @@ function Overview({ profile, today }: { profile: PatientMedicalProfile; today: D
       <Link className="btn outline" href={walletPath + "/patient-details"}>View patient details</Link>
     </Card>
     <nav aria-label="Smart Wallet sections" className="wallet-links">
-      {sections.map(({ path, title, subtitle, icon: Icon }) => <Link className="wallet-row card" key={path} href={walletPath + "/" + path} prefetch={path === "medical-records" || path === "symptom-diary" ? false : null}>
+      {sections.map(({ path, title, subtitle, icon: Icon }) => <Link className="wallet-row card" key={path} href={walletPath + "/" + path} prefetch={path === "medical-records" || path === "symptom-diary" || path === "appointments" ? false : null}>
         <span className="wallet-icon"><Icon aria-hidden="true" /></span>
         <span><strong>{title}</strong><span className="muted">{subtitle}</span></span>
         <ChevronRight aria-hidden="true" />
       </Link>)}
     </nav>
     {profile.treatment?.followUp && <Card className="wallet-section">
-      <h2>Next follow-up</h2>
+      <h2>Planned review in treatment record</h2>
       <p><time dateTime={profile.treatment.followUp}>{dateLabel(profile.treatment.followUp)}</time>
         {profile.treatment.clinic && <span className="muted"> · {profile.treatment.clinic}</span>}</p>
     </Card>}

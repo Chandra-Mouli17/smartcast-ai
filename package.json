@@ -31,6 +31,7 @@
     "test:clinical-treatment": "node tests/browser/clinical-treatment.mjs",
     "test:clinical-timeline": "node tests/browser/clinical-timeline-patient-view.mjs",
     "test:clinical-alerts": "node tests/browser/clinical-alerts.mjs",
+    "test:appointments": "node tests/browser/appointments-followups.mjs",
     "verify": "npm run type-check && npm run lint && npm test && npm run build"
   },
   "dependencies": {

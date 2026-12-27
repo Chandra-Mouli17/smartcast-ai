@@ -17,7 +17,7 @@ export interface FollowUp {
   patientId: string;
   startsAt: string;
   type: string;
-  status: "Scheduled" | "Confirmed" | "Cancelled";
+  status: "Scheduled" | "Confirmed" | "Cancelled" | "Completed" | "Missed";
 }
 export interface ClinicalActivity {
   id: string;

@@ -21,7 +21,7 @@ export interface CareRelationship {
 }
 
 export type PatientPermission = "medical.read" | "telemetry.read" | "records.read" | "records.manage" |
-  "diary.read" | "diary.manage" | "treatment.read" | "treatment.manage" | "followup.read" | "followup.manage" |
+  "diary.read" | "diary.manage" | "treatment.read" | "treatment.manage" | "followup.read" | "followup.manage" | "followup.request" |
   "patients.read" | "observations.create" | "alerts.read" | "alerts.receive" | "alerts.acknowledge" | "alerts.review" |
   "alerts.escalate" | "alerts.resolve" | "patient-view.read" |
   "notes.read" | "notes.create" | "notes.draft" | "notes.finalize" | "notes.amend" | "cast-events.create" | "timeline.read";

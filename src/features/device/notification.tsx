@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Card } from "@/components/ui/primitives";
+import { Button, Card } from "@/components/ui/primitives";
 import { useDemo } from "@/features/auth/session";
 import { patientNotices } from "@/services/patient-notifications";
 import type { DeviceHistory } from "@/types/telemetry";
 import { useDevice } from "./demo";
 import { DeviceEvent } from "./status";
+import { usePatientAppointments } from "../wallet/appointment-preview";
 
 export function NotificationPreview({history}: {history: DeviceHistory}) {
   const device = useDevice(history);
   const { access, sessionExpired } = useDemo();
   const notices = patientNotices(access, !sessionExpired && !access);
+  const { appointments, ready } = usePatientAppointments();
   return <Card className="stack items-start">
     <h2>Demo notifications</h2>
     <p>This demo is not an emergency response service. If you need urgent medical attention, seek help immediately.</p>
@@ -25,6 +27,11 @@ export function NotificationPreview({history}: {history: DeviceHistory}) {
       </li>)}
     </ul>
     {device.latest && <DeviceEvent device={device} />}
+    {ready && appointments.notices().map(item => <div key={item.id} className="stack items-start">
+      <strong>{item.title}</strong>
+      {item.read ? <span>Read</span> : <Button variant="outline" onClick={() => appointments.markRead(item.id)}>Mark appointment notice as read</Button>}
+    </div>)}
+    <Link href="/patient/wallet/appointments" prefetch={false} className="btn outline">View appointments</Link>
     <Link href="/patient/dashboard" className="btn outline">Return to patient home</Link>
   </Card>;
 }

@@ -7,7 +7,7 @@ import { Activity, Bell, CalendarDays, ClipboardList, LayoutDashboard, Settings,
 import { Brand } from "@/components/layout/brand";
 import { ThemeMenu } from "@/components/layout/theme-menu";
 import { Button, IconButton, StatusBadge } from "@/components/ui/primitives";
-import { alertPath, clinicalRoutes, isClinicalAlertPath, isClinicalPatientPath } from "@/constants/clinical-routes";
+import { alertPath, appointmentPath, clinicalRoutes, isAppointmentPath, isClinicalAlertPath, isClinicalPatientPath } from "@/constants/clinical-routes";
 import { samples } from "@/data/mock/accounts";
 import { useDemo } from "@/features/auth/session";
 import { createClinicalDashboard } from "@/services/clinical-dashboard";
@@ -30,6 +30,7 @@ function Notifications() {
   const trigger = useRef<HTMLButtonElement>(null);
   const title = useId();
   const unread = state.status === "ready" ? state.data.unread : null;
+  const notices = service.appointments.notices();
   const patientName = (id: string) => state.status === "ready" ? state.data.patients.find(patient => patient.patientId === id)?.name : undefined;
   return <>
     <IconButton ref={trigger} className="clinical-bell" label={unread === null ? "Notifications, count unavailable" : `Notifications, ${unread} unread`}
@@ -41,6 +42,17 @@ function Notifications() {
         <Button ref={close} variant="outline" onClick={() => dialog.current?.close()}>Close</Button>
       </div>
       <p className="muted">Simulated alerts. Reading a preview leaves acknowledgment and clinical review unchanged.</p>
+      {notices.length > 0 && <details className="clinical-demo"><summary>Appointment notices · {notices.filter(item => !item.read).length} unread</summary>
+        <ul className="clinical-list">{notices.map(item => <li key={item.id}>
+          <strong>{item.title}</strong><div className="review-actions">
+            <Link className="patient-jump" href={appointmentPath(item.appointmentId)} prefetch={false} onClick={() => dialog.current?.close()}>Open appointment</Link>
+            {item.read ? <span>Read</span> : <Button variant="outline" onClick={() => {
+              service.appointments.markRead(item.id);
+              close.current?.focus();
+            }}>Read appointment notice</Button>}
+          </div>
+        </li>)}</ul>
+      </details>}
       {unread !== null && <div className="review-actions"><span role="status">{unread} unread</span>
         <Button variant="outline" disabled={!unread} onClick={() => { service.markRead(); close.current?.focus(); }}>Mark all as read</Button>
       </div>}
@@ -101,8 +113,9 @@ export function ClinicalWorkspace({ access, title, path, children }: {
             const Icon = icons[index] ?? Settings;
             const patientArea = isClinicalPatientPath(path) || path === "/doctor/patient-view";
             const current = path === href ? "page" : href === "/doctor/patients" && patientArea ||
-              href === "/doctor/alerts" && isClinicalAlertPath(path) ? "location" : undefined;
-            return <Link key={href} href={href} aria-current={current} data-secondary={index >= 5 || undefined}>
+              href === "/doctor/alerts" && isClinicalAlertPath(path) ||
+              href === "/doctor/appointments" && isAppointmentPath(path) ? "location" : undefined;
+            return <Link key={href} href={href} prefetch={href === "/doctor/appointments" ? false : null} aria-current={current} data-secondary={index >= 5 || undefined}>
               <Icon aria-hidden="true" />{label}
             </Link>;
           })}

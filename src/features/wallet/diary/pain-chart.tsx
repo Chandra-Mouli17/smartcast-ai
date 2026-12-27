@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/primitives";
 import { painHistory } from "@/services/symptom-diary";
 import type { SymptomEntry } from "@/types/symptom-diary";
 import { localDateTime } from "../controls";
+import "./pain-chart.css";
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 const ticks = [0, 2, 4, 6, 8, 10];

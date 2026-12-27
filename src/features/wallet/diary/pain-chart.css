@@ -1,0 +1,5 @@
+.diary-chart { display: grid; gap: .8rem; min-width: 0; }
+.diary-chart .chart { height: clamp(11rem, 30vw, 14rem); margin-block: .35rem .65rem; overflow: clip; }
+.diary-chart summary { min-height: 44px; padding-block: .5rem; cursor: pointer; }
+.diary-chart td, .diary-chart th { overflow-wrap: anywhere; }
+.diary-tooltip { padding: .55rem .75rem; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control); }

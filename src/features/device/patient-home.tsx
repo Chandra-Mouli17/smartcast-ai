@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BatteryMedium, ChevronRight, UserRound, Wallet } from "lucide-react";
 import { samples } from "@/data/mock/accounts";
 import { HomeDevice } from "./home";
+import { AppointmentPreview } from "../wallet/appointment-preview";
 import type { DeviceHistory } from "@/types/telemetry";
 
 
@@ -15,6 +16,7 @@ export function PatientHome({history}: {history: DeviceHistory}) {
   return <div className="patient-home stack">
     <p className="greeting">Hello, {samples.profile.name.split(" ")[0]}</p>
     <HomeDevice history={history}><QuickAccess /></HomeDevice>
+    <AppointmentPreview />
   </div>;
 }
 

@@ -10,12 +10,13 @@ import { createSymptomDiaryService } from "@/services/symptom-diary";
 import { createMedicalRecordService } from "@/services/medical-records";
 import { createMedicalProfileService } from "@/services/medical-profile";
 import { createTelemetryProvider } from "@/services/telemetry-stream";
+import { createAppointments } from "@/services/appointments";
 import type { PortalSession } from "@/types/portal-access";
 import type { AuthService, Session } from "@/types/auth";
 import type { DeviceMode } from "@/types/telemetry";
 import { DeviceDemo } from "@/features/device/demo";
 
-function createScope(session: Session | null) {
+function createScope(session: Session | null, access: PortalSession | null = null, active = () => true) {
   const patient = session?.role === "patient" ? session : null;
   const includeFixtures = session === null || patient?.identity.reference === samplePatientReference;
   const source = createTelemetryProvider({
@@ -23,6 +24,7 @@ function createScope(session: Session | null) {
   });
   if (patient && !patient.paired) source.setMode("unpaired");
   return {
+    appointments: createAppointments(access, { active, preview: session === null }),
     medicalProfile: createMedicalProfileService(patient?.identity),
     medicalRecords: createMedicalRecordService({ includeFixtures }),
     symptomDiary: createSymptomDiaryService({ includeFixtures }),
@@ -55,7 +57,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     if (!next) service.revokeSession();
     active.current = next;
     updateSession(next);
-    setScope(createScope(next));
+    setScope(next ? createScope(next, service.resolveSession(next), () => active.current === next && !!service.resolveSession(next)) : createScope(null));
     setExpired(false);
     setScenario(null);
   }

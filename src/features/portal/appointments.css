@@ -1,0 +1,11 @@
+.appointment-calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.25rem; text-align:center }
+.appointment-calendar span { color:var(--muted); font-size:.85rem; overflow-wrap:anywhere }
+.appointment-calendar button { min-height:48px; border:1px solid var(--border); border-radius:.5rem; display:grid; place-items:center; padding:.2rem; cursor:pointer }
+.appointment-calendar button[aria-pressed=true] { background:var(--action); color:var(--on-action) }
+.appointment-calendar button:not([aria-pressed=true]):hover { background:var(--soft) }
+.appointment-calendar small { font-weight:700; font-size:.75rem; min-width:1.25rem; border-radius:1rem; background:var(--soft); color:var(--action) }
+.clinical-review .care-disclosure { overflow-wrap:anywhere }
+@media (max-width: 31rem) {
+  .appointment-calendar { gap:.1rem }
+  .appointment-calendar button { padding:0; min-height:44px }
+}

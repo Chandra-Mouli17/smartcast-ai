@@ -2,7 +2,7 @@
 
 ## Phase 07D and the target system
 
-The current repository serves one Next.js application and a shared design system. Patient navigation stays within the patient shell. Protected-demo clinician pages use the nested `/doctor/(clinical)` layout. Both portals share the identity demo adapter. The Admin Portal is a future interface with a defined governance permission boundary.
+The current repository serves one Next.js application and a shared design system. Patient navigation stays within the patient shell. Protected-demo clinician pages use the nested `/doctor/(clinical)` layout. Both portals share the identity demo adapter. Governance permissions belong to authorized backend roles.
 
 **Simulated access controls do not establish production security.** Demo sessions, policy inputs, sample identities and bundled data are visible to the browser. Direct clinician URLs serve a generic sign-in screen before any authorized demo content is shown. The patient preview remains public for fictional data. Client checks, route names, robots settings and unlinked pages provide no protection for real records.
 
@@ -44,12 +44,15 @@ The session-scoped service checks the verified doctor, patient ownership, active
 
 The patient notices service authorizes the patient-facing fixture independently. The public preview uses a fictional baseline and has no clinical workspace access. Clinical action text stays out of notification previews, patient notices, timeline summaries, URLs and persistent storage. Production requires server authorization, approved recipient policy, transaction-safe transitions and a durable audit and delivery system.
 
+### Phase 08H appointment authorization
+
+The scheduling service checks the authenticated actor and resource owner on each read and command. Doctor management requires an active verified account, assigned clinician and active relationship. Patient requests require the patient's own reference and explicit request permission. The public preview and Patient View are read-only. A separate patient-facing baseline excludes clinician edits and operational history. Appointment notices are scoped to the authorized rows and have independent session read markers.
+
 ```mermaid
 flowchart LR
   Public["Public website"]
   Patient["Patient Portal"]
   Doctor["Doctor Portal"]
-  Admin["Future Admin Portal"]
   Identity["Proposed Supabase Auth"]
   BFF["Portal servers / BFF"]
   API["Medical API and authorization"]
@@ -60,7 +63,6 @@ flowchart LR
   Public --> Doctor
   Patient --> BFF
   Doctor --> BFF
-  Admin --> BFF
   BFF <--> Identity
   BFF --> API
   API --> DB
@@ -68,7 +70,7 @@ flowchart LR
   API --> Audit
 ```
 
-Possible future hosts include `smartcastai.com`, `patient.smartcastai.com`, `doctor.smartcastai.com`, `admin.smartcastai.com` and `api.smartcastai.com`. These names are illustrative. Keep one codebase initially. Independent deployments can reuse the domain contracts and UI while giving each portal its own same-origin server and host-scoped session.
+Possible future hosts include `smartcastai.com`, `patient.smartcastai.com`, `doctor.smartcastai.com` and `api.smartcastai.com`. These names are illustrative. Keep one codebase initially. Independent deployments can reuse the domain contracts and UI while giving each portal its own same-origin server and host-scoped session.
 
 ## Sign-in, verification and session lifecycle
 

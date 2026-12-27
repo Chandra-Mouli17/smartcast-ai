@@ -28,7 +28,7 @@ function directoryPatient(patient: PatientPreview, data: DashboardData, allowed:
     device: allowed("telemetry.read", patientId) ? patient.device : "Unknown",
     age: calculateAge(birthDate, new Date(data.asOf)),
     lastActivityAt: (lastActivity ?? "") > (observedAt ?? "") ? lastActivity : observedAt,
-    nextFollowUp: data.followUps.find(item => item.patientId === patientId && item.startsAt >= data.asOf) ?? null,
+    nextFollowUp: data.followUps.find(item => item.patientId === patientId && item.status === "Confirmed" && item.startsAt >= data.asOf) ?? null,
     unresolved: data.alertHistory.filter(item => item.patientId === patientId && !item.resolved).map(item => item.severity),
   };
 }
@@ -69,7 +69,7 @@ export function projectPatient(patientId: string, data: DashboardData, allowed: 
 }
 
 export function projectPatientView(patientId: string, allowed: PatientAccess, followUps: readonly FollowUp[], now: Date):
-  Omit<AuthorizedPatientView, "records" | "symptoms" | "device" | "reviewerId"> | null {
+  Omit<AuthorizedPatientView, "records" | "symptoms" | "device" | "reviewerId" | "appointments"> | null {
   if (!allowed("patient-view.read", patientId)) return null;
   const identity = demoPatient(patientId);
   if (!identity) return null;

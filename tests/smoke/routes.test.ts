@@ -103,3 +103,13 @@ for (const id of ["DEMO-A01", "DEMO-A04", "DEMO-A05", "unknown"]) {
     assert.doesNotMatch(html, /id="primary-nav"/);
   });
 }
+
+for (const id of ["DEMO-F01", "DEMO-F03", "unknown"]) {
+  test(`GET /doctor/appointments/${id} protects appointment data`, async () => {
+    const response = await fetch(new URL(`/doctor/appointments/${id}`, origin), { signal: AbortSignal.timeout(60000) });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /Doctor sign-in required/);
+    assert.doesNotMatch(html, /Ari Sample|Cast review|Revoked fixture|id="primary-nav"/);
+  });
+}

@@ -10,7 +10,7 @@
 
 `/doctor/patients/[patientId]` reads a patient-scoped projection after checking the active demo session and care relationship. An identifier with insufficient access and an unknown identifier show the same generic result. Directory and dashboard profile links use internal patient IDs. The workspace adapter checks the current authentication adapter session on every clinical read. Account switching, sign-out, expiry and reset discard the scoped workspace.
 
-The overview uses recorded age, gender, fracture type, cast application date and anatomical location and laterality. Its telemetry, alert and activity details open on demand. A fixed packet is replayed at the mapped patient's recorded observation time and marked stale when older than the simulated engineering interval. Other patients retain their connectivity state and any missing reading. The alert projection preserves authorized recipient and resolution checks, including acknowledged alerts that are still unresolved. The detailed record opens from **View complete patient information**. **More clinical tools** links to medical records, symptom review, clinical notes, treatment management and the clinical timeline. Appointments and reports remain planned.
+The overview uses recorded age, gender, fracture type, cast application date and anatomical location and laterality. Its telemetry, alert and activity details open on demand. A fixed packet is replayed at the mapped patient's recorded observation time and marked stale when older than the simulated engineering interval. Other patients retain their connectivity state and any missing reading. The alert projection preserves authorized recipient and resolution checks, including acknowledged alerts that are still unresolved. The detailed record opens from **View complete patient information**. **More clinical tools** links to medical records, symptom review, clinical notes, treatment management the clinical timeline and patient-specific appointment history. Reports remain planned.
 
 | Phase 08 area | Intended capability |
 | --- | --- |
@@ -69,6 +69,14 @@ The Patient Portal and read-only Patient View continue to show baseline fixtures
 The occurrence may be an exact timestamp, a calendar date with unknown time, or missing. Recorded time is independent and appears only when supplied by the relevant source. For notes, the encounter is the occurrence and finalization is the recorded time. Exact times group and filter by local day. Date-only events preserve the original day and follow known times within that day. Undated events sort last, timestamp ties use stable IDs, and active date filters exclude undated events. Upcoming fixture appointments carry their scheduled status.
 
 Timeline summaries omit note bodies, amendment and revision reasons, cast narratives and document attachments. Source labels distinguish clinician, patient, device and fictional baseline provenance from session scope. Clinician attribution requires an actual source actor reference. Links open the existing authorized clinical workspaces, where the source is available in full.
+
+## Phase 08H appointments and follow-ups
+
+The appointment service extends the existing follow-up fixtures. The doctor calendar, list, detail, profile and dashboard share the active workspace. The patient Wallet, Home and notices use an independent session. Read-only Patient View uses the shared baseline. The treatment review date stays separate from booked time.
+
+Start and end are UTC instants. Forms use local wall time, retain the browser timezone and reject invalid dates, nonfuture starts and reversed intervals. The service checks overlapping confirmed slots for the clinician and patient within authorized data. Adjacent slots are allowed. Requests remain pending. Rescheduling and cancellation requests preserve the confirmed slot until accepted. Declining or withdrawing an amendment restores the booking. Completion and missed status require explicit action. A clinician can flag a follow-up during either action.
+
+Confirmed actions record an immutable revision ID, actor, time, status change, prior slot and reason. Expected versions and submission tokens reject stale or duplicate writes. Timeline entries use the revision references and omit private reasons. Appointment notice reads are independent of alert reads. A future backend needs durable ownership checks, transactional conflict handling, versioned writes, recipient validation and authorized synchronization.
 
 ## Clinical alerts and escalation
 

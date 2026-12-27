@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Bell, CalendarDays, Clipboard, FileText, HeartPulse, NotebookPen, WrapText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, Card, EmptyState, ErrorState, Input, Select, Spinner, StatusBadge } from "@/components/ui/primitives";
-import { alertPath, patientCarePath, patientProfilePath, patientReviewPath } from "@/constants/clinical-routes";
+import { alertPath, appointmentPath, patientCarePath, patientProfilePath, patientReviewPath } from "@/constants/clinical-routes";
 import { filterTimeline, timelineDefaults } from "@/services/clinical-timeline";
 import { timelineCategories, type TimelineCategory, type TimelineEvent, type TimelineSource } from "@/types/clinical-timeline";
 import { clinicianLabel } from "./care-history";
@@ -19,7 +19,7 @@ const sources: Record<TimelineSource, string> = {
   "treatment-baseline": "Treatment baseline", alert: "Clinical alert fixture", "follow-up": "Follow-up schedule",
 };
 
-function sourceLink({ source, patientId, alertId }: TimelineEvent) {
+function sourceLink({ source, patientId, alertId, appointmentId }: TimelineEvent) {
   switch (source) {
     case "note": case "amendment":
       return { href: patientCarePath(patientId, "clinical-notes"), label: "Open Clinical Notes" };
@@ -30,6 +30,7 @@ function sourceLink({ source, patientId, alertId }: TimelineEvent) {
     case "medical-record":
       return { href: patientReviewPath(patientId, "medical-records"), label: "Open Medical Records Review" };
     case "follow-up":
+      if (appointmentId) return { href: appointmentPath(appointmentId), label: "Open appointment" };
       return { href: patientProfilePath(patientId) + "#patient-overview", label: "Open clinical profile" };
     case "alert":
       return alertId ? { href: alertPath(alertId), label: "Open alert detail" } : null;

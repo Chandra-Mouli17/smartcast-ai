@@ -4,9 +4,10 @@ import { DEMO_DEVICE_ID } from "../data/mock/telemetry.ts";
 import { careRelationships } from "../data/mock/portal-accounts.ts";
 import { authorize } from "./portal-access.ts";
 import { createClinicalAlerts } from "./clinical-alerts.ts";
+import { booked, createAppointments } from "./appointments.ts";
 import type { AlertCommand } from "../types/clinical-alert.ts";
 import { createClinicalSampleReader, projectClinicalDevice, projectDirectory, projectPatient, projectPatientView } from "./clinical-patients.ts";
-import type { DashboardData, DashboardMode, DashboardSnapshot } from "../types/clinical-dashboard.ts";
+import type { DashboardData, DashboardMode, DashboardSnapshot, FollowUp } from "../types/clinical-dashboard.ts";
 import type { AuthorizedPatientView } from "../types/clinical-patient.ts";
 import type { CareRelationship, PatientPermission, PortalSession } from "../types/portal-access.ts";
 import type { AnalyticsRead, AnalyticsScenario, AnalyticsSelection } from "../types/doctor-analytics.ts";
@@ -34,6 +35,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
   const canEnter = () => isCurrent() && authorize(session, { permission: "doctor.enter" }, relationships, now().getTime()) === "allowed";
   const telemetry = createClinicalSampleReader();
   const alertService = createClinicalAlerts(session, relationships, canEnter, now, fixtures.alerts, fixtures.archivedAlerts);
+  const appointments = createAppointments(session, { now, active: canEnter, relationships, followUps: fixtures.followUps });
   const allows = (permission: PatientPermission, patientId: string, clock = now()) =>
     authorize(session, { permission, patientId, surface: "clinical" }, relationships, clock.getTime()) === "allowed";
 
@@ -45,8 +47,11 @@ export function createClinicalDashboard(session: PortalSession | null, {
       .sort((a, b) => (b.observedAt ?? "").localeCompare(a.observedAt ?? ""));
     const alertHistory = mode === "sample" ? alertService.rows(target) : [];
     const alerts = alertHistory.filter(row => fixtures.alerts.some(item => item.id === row.id));
-    const followUps = fixtures.followUps.filter(row => allowed("followup.read", row.patientId) && row.status !== "Cancelled")
-      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    const followUps = appointments.rows(target).filter(row => allowed("followup.read", row.patientId) &&
+      (booked(row) || row.status === "Completed" || row.status === "Missed")).map((row): FollowUp => ({
+      id: row.id, patientId: row.patientId, startsAt: row.startsAt, type: row.type,
+      status: row.status === "Completed" || row.status === "Missed" ? row.status : "Confirmed",
+    }));
     const activity = fixtures.activity.filter(row => allowed(row.permission, row.patientId))
       .sort((a, b) => b.at.localeCompare(a.at));
     const connectivity = { Connected: 0, Offline: 0, Unknown: 0, "No device assigned": 0 };
@@ -54,7 +59,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
     return { patients, alerts, alertHistory, followUps, activity, connectivity, asOf: clock.toISOString(),
       metrics: { patients: patients.length, connected: connectivity.Connected,
         critical: alertHistory.filter(row => row.severity === "critical" && !row.resolved).length,
-        today: followUps.filter(row => localDay(new Date(row.startsAt)) === localDay(clock)).length },
+        today: followUps.filter(row => row.status === "Confirmed" && localDay(new Date(row.startsAt)) === localDay(clock)).length },
       unread: alertHistory.filter(row => !row.read).length };
   }
 
@@ -94,6 +99,9 @@ export function createClinicalDashboard(session: PortalSession | null, {
     subject(patientId) ? session?.actor.id ?? null : null, canEnter, now);
   const canReadTimeline = (id: string) =>
     canEnter() && allows("patients.read", id) && allows("timeline.read", id) && !!subject(id);
+  appointments.subscribe(() => {
+    if (snapshot.status === "ready" && canEnter()) publish({ status: "ready", mode: active, data: project() });
+  });
 
   function readAnalytics(patientId: string, scenario: AnalyticsScenario): AnalyticsRead {
     if (!canReadAnalytics(patientId)) return { status: "denied" };
@@ -117,6 +125,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
     readAnalytics,
     review,
     care,
+    appointments,
     canReadTimeline,
     timeline(patientId: string) {
       if (!canReadTimeline(patientId)) return null;
@@ -129,6 +138,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
       return { patientId, name: patient.name, authorId: session!.actor.id, events: aggregateTimeline(patientId, {
         notes: notes?.rows ?? [], revisions: treatment?.history ?? [], cast: treatment?.events ?? [],
         baseline: treatment ? clinicalTreatment(patientId) : null, alerts, followUps,
+        appointments: appointments.rows(patientId),
         records: records.status === "ready" ? records.rows : [],
         symptoms: symptoms.status === "ready" ? symptoms.rows : [],
       }) };
@@ -159,7 +169,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
           battery: sample.battery, connectivity: sample.connectivity },
         history: sample ? telemetry.history(sample.recordedAt, 4).filter(packet => packet.deviceId === reading.id)
           .map(({ recordedAt, battery }) => ({ recordedAt, battery })) : [] };
-      return { ...view, reviewerId: session!.actor.id, device, symptoms: symptoms.status === "ready" ? symptoms.rows : null,
+      return { ...view, appointments: appointments.patientBaseline(patientId), reviewerId: session!.actor.id, device, symptoms: symptoms.status === "ready" ? symptoms.rows : null,
         records: records.status === "ready" ? records.rows.map(({ id, title, category, documentDate, provider, source, addedAt, notes }) =>
           ({ id, title, category, documentDate, provider, source, addedAt, notes })) : null };
     },
@@ -169,7 +179,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
     },
     open,
     retry: () => open(active),
-    dispose: () => { clearTimeout(timer); care.clear(); alertService.clear(); snapshot = denied; },
+    dispose: () => { clearTimeout(timer); care.clear(); alertService.clear(); appointments.clear(); snapshot = denied; },
     alertDetail(id: string, patientId?: string) {
       const detail = alertService.detail(id, patientId);
       if (!detail) return null;

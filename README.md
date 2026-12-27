@@ -107,6 +107,8 @@ Run `npm run test:clinical-review` with Chrome for the medical records and sympt
 
 **Alerts** opens the simulated Alert Center. Select a patient from the filters or open **Patient alert history** from a clinical profile. Use the bell to read notifications and open details. Acknowledgment, review, simulated escalation and resolution are separate actions. Patient notifications use the fictional patient-facing baseline. Run `npm run test:clinical-alerts` against a local build with Chrome. Set `CLINICAL_ALERT_SCREENSHOTS=1` for captures under `artifacts/phase-08g/`.
 
+**Appointments** opens the doctor calendar and list at `/doctor/appointments`. Open a booking at `/doctor/appointments/[appointmentId]` or select a patient from the profile. **Smart Wallet → Appointments & follow-ups** opens `/patient/wallet/appointments`. Sign in as the demo patient to submit requests. Separate sessions start from the same fictional baseline. Run `npm run test:appointments` with Chrome and set `APPOINTMENT_SCREENSHOTS=1` to capture `artifacts/phase-08h/`.
+
 See [security architecture](docs/SECURITY_ARCHITECTURE.md), [Doctor Portal contract](docs/DOCTOR_PORTAL_ARCHITECTURE.md), [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).

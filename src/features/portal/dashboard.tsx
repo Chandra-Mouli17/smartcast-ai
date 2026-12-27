@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Activity, CalendarDays, CircleAlert, UsersRound } from "lucide-react";
 import { Button, Card, ErrorState, Select, Spinner, StatusBadge } from "@/components/ui/primitives";
-import { alertPath, patientAnalyticsPath, patientProfilePath, patientViewPath } from "@/constants/clinical-routes";
+import { alertPath, appointmentPath, patientAnalyticsPath, patientProfilePath, patientViewPath } from "@/constants/clinical-routes";
 import { samplePatientReference } from "@/data/mock/accounts";
 import { connectivityLabels } from "@/services/clinical-dashboard";
 import type { DashboardAlert, DashboardData, DashboardMode } from "@/types/clinical-dashboard";
@@ -55,8 +55,8 @@ function DashboardSections({ data, canReadAnalytics }: { data: DashboardData; ca
   const priorities = data.alerts.filter(alert => !alert.resolved).sort((a, b) =>
     ["critical", "warning", "technical", "informational"].indexOf(a.severity)
       - ["critical", "warning", "technical", "informational"].indexOf(b.severity));
-  const upcoming = data.followUps.filter(item => Date.parse(item.startsAt) >= Date.parse(data.asOf));
-  const past = data.followUps.filter(item => Date.parse(item.startsAt) < Date.parse(data.asOf));
+  const upcoming = data.followUps.filter(item => item.status === "Confirmed" && Date.parse(item.startsAt) >= Date.parse(data.asOf));
+  const past = data.followUps.filter(item => item.status !== "Confirmed" || Date.parse(item.startsAt) < Date.parse(data.asOf));
   return <>
     <Card className="clinical-section" id="priority-alerts">
       <div className="clinical-section-heading"><h2>Priority alerts</h2>
@@ -90,13 +90,14 @@ function DashboardSections({ data, canReadAnalytics }: { data: DashboardData; ca
     </Card>
     <div className="clinical-columns">
       <Card className="clinical-section">
-        <h2>Upcoming follow-ups</h2>
+        <div className="clinical-section-heading"><h2>Upcoming follow-ups</h2><Link href="/doctor/appointments" prefetch={false}>Appointment Center</Link></div>
         {upcoming.length ? <ul className="clinical-list">{upcoming.slice(0, 4).map(item => <li key={item.id}>
           <strong>{name(item.patientId)}</strong><p>{item.type} · {item.status}</p><Timestamp value={item.startsAt} />
+          <Link className="patient-jump" href={appointmentPath(item.id)} prefetch={false}>Appointment details</Link>
         </li>)}</ul> : <p className="muted">No upcoming follow-ups.</p>}
         <details className="clinical-demo"><summary>Past appointments</summary>
           {past.length ? <ul className="clinical-list">{past.slice(-4).reverse().map(item => <li key={item.id}>
-            <strong>{name(item.patientId)}</strong><p>{item.type}</p><Timestamp value={item.startsAt} />
+            <strong>{name(item.patientId)}</strong><p>{item.type} · {item.status}</p><Timestamp value={item.startsAt} />
           </li>)}</ul> : <p className="muted">No past appointments in this view.</p>}
         </details>
       </Card>

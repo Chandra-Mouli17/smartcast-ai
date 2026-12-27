@@ -63,7 +63,8 @@ async function verifyState(route,mode) {
   const content = await main.innerText();
   assert.ok(content.toLowerCase().includes(states[mode].toLowerCase()),route+" "+mode+" "+content.slice(0,180));
   if (["error","unpaired","connecting","loading","unavailable"].includes(mode)) {
-    assert.equal(await main.locator(".battery,time,.chart,.sensor-strip,[role=meter]").count(),0);
+    assert.equal(await main.locator(".battery,time:not(.appointment-preview time),.chart,.sensor-strip,[role=meter]").count(),0);
+    if (route === "Home") await main.locator(".appointment-preview time").waitFor();
     return;
   }
   assert.equal(await time.getAttribute("datetime"),last.recordedAt);

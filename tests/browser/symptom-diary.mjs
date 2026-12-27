@@ -117,7 +117,8 @@ try {
     await visible(link(/^Symptom diary/));
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), theme);
     const sections = page.getByRole("navigation", { name: "Smart Wallet sections" }).getByRole("link");
-    assert.equal(await sections.count(), 5);
+    assert.equal(await sections.count(), 6);
+    assert.match(await sections.nth(5).innerText(), /^Appointments & follow-ups/);
     assert.match(await sections.nth(3).innerText(), /^Medical records/);
     assert.match(await sections.nth(4).innerText(), /^Symptom diary/);
     assert.deepEqual(await nav.getByRole("link").allTextContents(), ["Home", "Monitoring", "Battery", "Smart Wallet", "Profile"]);
