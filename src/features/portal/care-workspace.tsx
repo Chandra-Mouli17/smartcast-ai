@@ -27,6 +27,7 @@ export function CareWorkspace({ patientId, section }: { patientId: string; secti
   function change(next: string) { setLoaded(false); setScenario(next); }
   return <div className="clinical-review care-workspace">
     <Link href={patientProfilePath(patientId)} className="portal-back" prefetch={false}>Back to clinical profile</Link>
+    <Link className="patient-jump" href={`/doctor/reports?patient=${patientId}&type=${section === "treatment" ? "treatment" : "recovery"}`} prefetch={false}>Generate report</Link>
     <Card className="review-card">
       <div className="clinical-intro"><div><h2 ref={title} tabIndex={-1}>{overview.patient.name}</h2>
         <p className="muted">{patientId} · Reviewing clinician {clinicianName}</p></div>

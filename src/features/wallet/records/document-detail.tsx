@@ -60,6 +60,7 @@ export function DocumentDetail({ record, service, removed }: {
   return <>
     <Card className="wallet-section">
       <h2 ref={details} tabIndex={-1}>{record.title}</h2>
+      {record.patientVisibleReportFor && <p>Patient-visible fictional report · Issued by {record.provider}</p>}
       <p className="wallet-feedback" role="status">{notice}</p>
       {editing ? <DocumentForm record={record} service={service} close={() => finish("Edit cancelled.")}
         saved={() => finish("Document details saved.")} /> : <>

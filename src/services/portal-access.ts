@@ -4,7 +4,7 @@ import type { AccessDecision, AccessRequest, CareRelationship, Permission, Porta
 const permissions: Record<PortalRole, readonly Permission[]> = {
   patient: ["medical.read", "telemetry.read", "records.read", "records.manage", "diary.read", "diary.manage",
     "treatment.read", "followup.read", "followup.request", "alerts.receive"],
-  doctor: ["doctor.enter", "patients.read", "medical.read", "records.read", "diary.read", "telemetry.read",
+  doctor: ["doctor.enter", "patients.read", "reports.read", "reports.export", "medical.read", "records.read", "diary.read", "telemetry.read",
     "observations.create", "treatment.read", "treatment.manage", "followup.read", "followup.manage",
     "alerts.read", "alerts.receive", "alerts.acknowledge", "alerts.review", "alerts.escalate", "alerts.resolve",
     "patient-view.read", "notes.read", "notes.create",

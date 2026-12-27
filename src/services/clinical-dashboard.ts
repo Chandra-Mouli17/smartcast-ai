@@ -15,6 +15,7 @@ import { analyticsCsv, analyticsDevice, analyzeTelemetry } from "./doctor-analyt
 import { createClinicalReview } from "./clinical-review.ts";
 import { createClinicalCare } from "./clinical-care.ts";
 import { aggregateTimeline } from "./clinical-timeline.ts";
+import { createClinicalReports } from "./clinical-reports.ts";
 
 export const connectivityLabels = ["Connected", "Offline", "Unknown", "No device assigned"] as const;
 
@@ -114,7 +115,14 @@ export function createClinicalDashboard(session: PortalSession | null, {
     return { status: "ready", device: analyticsDevice({ patientId, name: row.name }, row.device, deviceId, packets, now().getTime(), scenario) };
   }
 
+  const reports = createClinicalReports({
+    now, clinicianId: session?.actor.id ?? "",
+    allowed: (permission, id) => canEnter() && !!subject(id) && allows(permission, id),
+    patient: id => projectPatientView(id, permission => allowsPatientView(permission, id), fixtures.followUps, now()),
+    readAnalytics, care, review, alerts: alertService.rows, appointments,
+  });
   return {
+    reports,
     snapshot: () => canEnter() ? snapshot : denied,
     directory: () => canEnter() && snapshot.status === "ready" ? projectDirectory(project(), allows) : [],
     patientProfile: (patientId: string) => canEnter() && allows("patients.read", patientId)
@@ -179,7 +187,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
     },
     open,
     retry: () => open(active),
-    dispose: () => { clearTimeout(timer); care.clear(); alertService.clear(); appointments.clear(); snapshot = denied; },
+    dispose: () => { clearTimeout(timer); reports.clear(); care.clear(); alertService.clear(); appointments.clear(); snapshot = denied; },
     alertDetail(id: string, patientId?: string) {
       const detail = alertService.detail(id, patientId);
       if (!detail) return null;

@@ -26,7 +26,7 @@ function createScope(session: Session | null, access: PortalSession | null = nul
   return {
     appointments: createAppointments(access, { active, preview: session === null }),
     medicalProfile: createMedicalProfileService(patient?.identity),
-    medicalRecords: createMedicalRecordService({ includeFixtures }),
+    medicalRecords: createMedicalRecordService({ includeFixtures, patientId: patient?.identity.reference ?? samplePatientReference }),
     symptomDiary: createSymptomDiaryService({ includeFixtures }),
     source,
   };

@@ -48,6 +48,12 @@ The patient notices service authorizes the patient-facing fixture independently.
 
 The scheduling service checks the authenticated actor and resource owner on each read and command. Doctor management requires an active verified account, assigned clinician and active relationship. Patient requests require the patient's own reference and explicit request permission. The public preview and Patient View are read-only. A separate patient-facing baseline excludes clinician edits and operational history. Appointment notices are scoped to the authorized rows and have independent session read markers.
 
+### Phase 08I report access
+
+Report generation requires the current verified clinician, an active care relationship, patient access, reports.read and every selected source permission. The service binds a random reference to a patient and clinician session. Reopening checks the same permissions. Downloads also require reports.export and a final authorization check after asynchronous PDF generation. Patient View has neither report permission.
+
+Snapshots remain in memory until the clinical workspace is disposed. PDF and CSV exports use local blobs and reference-only filenames. CSV text escapes quotes and spreadsheet formulas. The patient-facing lab sample has an explicit owner and the existing Medical Records preview and download path. Generated clinician reports never enter the patient record. Real sharing requires server-side authorization, private storage, recipient checks, secure delivery, retention policy and durable audit logging.
+
 ```mermaid
 flowchart LR
   Public["Public website"]

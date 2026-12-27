@@ -115,7 +115,7 @@ export function ClinicalWorkspace({ access, title, path, children }: {
             const current = path === href ? "page" : href === "/doctor/patients" && patientArea ||
               href === "/doctor/alerts" && isClinicalAlertPath(path) ||
               href === "/doctor/appointments" && isAppointmentPath(path) ? "location" : undefined;
-            return <Link key={href} href={href} prefetch={href === "/doctor/appointments" ? false : null} aria-current={current} data-secondary={index >= 5 || undefined}>
+            return <Link key={href} href={href} prefetch={href === "/doctor/appointments" || href === "/doctor/reports" ? false : null} aria-current={current} data-secondary={index >= 5 || undefined}>
               <Icon aria-hidden="true" />{label}
             </Link>;
           })}

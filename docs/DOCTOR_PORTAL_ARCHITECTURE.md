@@ -10,7 +10,7 @@
 
 `/doctor/patients/[patientId]` reads a patient-scoped projection after checking the active demo session and care relationship. An identifier with insufficient access and an unknown identifier show the same generic result. Directory and dashboard profile links use internal patient IDs. The workspace adapter checks the current authentication adapter session on every clinical read. Account switching, sign-out, expiry and reset discard the scoped workspace.
 
-The overview uses recorded age, gender, fracture type, cast application date and anatomical location and laterality. Its telemetry, alert and activity details open on demand. A fixed packet is replayed at the mapped patient's recorded observation time and marked stale when older than the simulated engineering interval. Other patients retain their connectivity state and any missing reading. The alert projection preserves authorized recipient and resolution checks, including acknowledged alerts that are still unresolved. The detailed record opens from **View complete patient information**. **More clinical tools** links to medical records, symptom review, clinical notes, treatment management the clinical timeline and patient-specific appointment history. Reports remain planned.
+The overview uses recorded age, gender, fracture type, cast application date and anatomical location and laterality. Its telemetry, alert and activity details open on demand. A fixed packet is replayed at the mapped patient's recorded observation time and marked stale when older than the simulated engineering interval. Other patients retain their connectivity state and any missing reading. The alert projection preserves authorized recipient and resolution checks, including acknowledged alerts that are still unresolved. The detailed record opens from **View complete patient information**. **More clinical tools** links to medical records, symptom review, clinical notes, treatment management, the clinical timeline, patient-specific appointment history and reports.
 
 | Phase 08 area | Intended capability |
 | --- | --- |
@@ -19,7 +19,13 @@ The overview uses recorded age, gender, fracture type, cast application date and
 | Care | Attributed clinical notes, treatment management, clinical timeline, appointments and follow-ups |
 | Patient View | Read-only approved patient-facing fields with the clinician's identity and access audit |
 | Alerts | Critical clinical notifications, acknowledgment, escalation and documented clinical review |
-| Reports | Scoped clinical report generation, with audit and private document handling |
+| Reports | Session snapshots, local PDF and CSV exports, and authorized history |
+
+### Phase 08I reports
+
+The clinical dashboard owns the report service. Patient profiles and related workspaces link to Reports with a fictional patient selector. The comprehensive report supports patient information, fracture and treatment, telemetry, symptoms, finalized notes, alerts and appointments. Five focused reports select the corresponding sensor, symptom, treatment, alert or appointment section. The service projects existing authorized sources into detached tables and series. Regeneration creates a separate reference and timestamp.
+
+Reporting dates include both UTC days. Patient details reflect generation time. Treatment uses the latest revision through the period end or the fictional baseline. Notes use encounter dates, observations use recorded times, alerts use creation times and appointments use scheduled starts. Changes and cast events use their own dates. Sensor statistics reuse the analytics window and preserve invalid and missing cells. CSV includes eligible raw readings and history rows. PDF includes summaries, compact charts and paginated records. Only the explicitly issued lab sample is available through the patient's Medical Records.
 
 ### Dashboard service and metrics
 

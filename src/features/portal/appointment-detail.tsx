@@ -52,6 +52,7 @@ export function AppointmentDetail({ id }: { id: string }) {
       {row.requiresFollowUp && <p>Follow-up required</p>}
       <nav aria-label="Clinical workspaces" className="patient-links">
         <Link href={patientProfilePath(patientId)} className="patient-jump" prefetch={false}>Clinical profile</Link>
+        <Link href={`/doctor/reports?patient=${patientId}&type=appointments`} className="patient-jump" prefetch={false}>Appointment report</Link>
         {service.canReadTimeline(patientId) && <Link href={patientTimelinePath(patientId)} className="patient-jump" prefetch={false}>Clinical timeline</Link>}
         {service.care.can(patientId, "notes.read") && <Link href={patientCarePath(patientId, "clinical-notes")} className="patient-jump" prefetch={false}>Clinical notes</Link>}
         {service.care.can(patientId, "treatment.read") && <Link href={patientCarePath(patientId, "treatment")} className="patient-jump" prefetch={false}>Treatment management</Link>}

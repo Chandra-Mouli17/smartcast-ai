@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Download } from "lucide-react";
 import { Button, Card, EmptyState, ErrorState, Input, Select, Spinner, StatusBadge } from "@/components/ui/primitives";
@@ -25,6 +26,7 @@ function DeviceSummary({ device }: { device: AnalyticsDevice }) {
   return <Card className="analytics-surface">
     <div className="analytics-header">
       <div><h3>{device.patient.name}</h3><p className="muted">{device.patient.patientId}</p></div>
+        <Link className="patient-jump" href={`/doctor/reports?patient=${device.patient.patientId}&type=sensors`} prefetch={false}>Sensor report</Link>
       <DeviceStatus status={device.connectivity} />
     </div>
     <dl className="analytics-fields">

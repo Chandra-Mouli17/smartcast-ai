@@ -20,6 +20,7 @@ export interface DocumentMetadata {
 }
 
 export interface MedicalDocument extends DocumentMetadata {
+  patientVisibleReportFor?: string;
   id: string;
   addedAt: string;
   source: DocumentSource;

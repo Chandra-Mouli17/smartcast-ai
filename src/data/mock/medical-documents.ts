@@ -1,4 +1,5 @@
 import type { DocumentAttachment, MedicalDocument, SampleId } from "../../types/medical-document.ts";
+import { samplePatientReference } from "./accounts.ts";
 
 export const documentSamples = {
   prescription: {
@@ -33,6 +34,7 @@ export const medicalDocuments: readonly MedicalDocument[] = [
   },
   {
     id: "lab", title: "Lab report sample", category: "labs",
+    patientVisibleReportFor: samplePatientReference,
     documentDate: "2026-12-19", addedAt: "2026-12-20T08:00:00Z", provider: "Example Laboratory",
     notes: "", source: "Fictional clinician-issued", attachment: documentSamples.lab,
   },

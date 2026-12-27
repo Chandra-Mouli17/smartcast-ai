@@ -115,7 +115,7 @@ export function ClinicalProfile({ patientId }: { patientId: string }) {
       <Disclosure id="clinical-previews" title="More clinical tools">
         <div className="patient-links">
           <Link className="patient-jump" href={`/doctor/appointments?patient=${patientId}`} prefetch={false}>Appointments &amp; follow-ups</Link>
-          <Link className="patient-jump" href="/doctor/reports">Reports &amp; exports</Link>
+          <Link className="patient-jump" href={`/doctor/reports?patient=${patientId}`} prefetch={false}>Reports &amp; exports</Link>
         </div>
         <div className="patient-links" id="records-symptoms">
           {service.review.canReviewRecords(patientId) &&

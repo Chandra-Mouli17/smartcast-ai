@@ -33,6 +33,7 @@ export function ClinicalReview({ patientId, section }: { patientId: string; sect
 
   return <div className="clinical-review">
     <Link href={patientProfilePath(patientId)} className="portal-back" prefetch={false}>Back to clinical profile</Link>
+    {diary && <Link href={`/doctor/reports?patient=${patientId}&type=symptoms`} className="patient-jump" prefetch={false}>Symptom report</Link>}
     <Card className="review-card">
       <div className="clinical-intro"><div><h2 ref={heading} tabIndex={-1}>{patient.name}</h2>
         <p className="muted">{patient.patientId} · Reviewing clinician {clinicianName}</p></div>

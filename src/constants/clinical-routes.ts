@@ -3,9 +3,9 @@ export const clinicalSections = [
   { key: "monitoring", title: "Monitoring", description: "Review simulated historical sensor analytics for authorized patients." },
   { key: "alerts", title: "Alerts", description: "Review simulated alerts and manage their clinical history." },
   { key: "appointments", title: "Appointments", description: "Review the fictional appointment calendar and manage follow-ups." },
-  { key: "reports", title: "Reports", description: "Clinical report generation will arrive in a later phase." },
-  { key: "settings", title: "Settings", description: "Clinical settings will arrive in a later phase. Use the appearance control in the header." },
-  { key: "profile", title: "Profile", description: "Clinician profile management will arrive in a later phase. The header shows your demo identity." },
+  { key: "reports", title: "Reports", description: "Generate and export fictional clinical reports for assigned patients." },
+  { key: "settings", title: "Settings", description: "Appearance preferences apply to this browser. Account and security settings require a backend." },
+  { key: "profile", title: "Profile", description: "Verified demo clinician. Profile changes and credential verification require a backend." },
 ] as const;
 export const clinicalRoutes = clinicalSections.map(section => ({
   href: `/doctor/${section.key}` as const, title: section.title, group: "doctor" as const, description: section.description,

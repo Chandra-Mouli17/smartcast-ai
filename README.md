@@ -109,6 +109,10 @@ Run `npm run test:clinical-review` with Chrome for the medical records and sympt
 
 **Appointments** opens the doctor calendar and list at `/doctor/appointments`. Open a booking at `/doctor/appointments/[appointmentId]` or select a patient from the profile. **Smart Wallet → Appointments & follow-ups** opens `/patient/wallet/appointments`. Sign in as the demo patient to submit requests. Separate sessions start from the same fictional baseline. Run `npm run test:appointments` with Chrome and set `APPOINTMENT_SCREENSHOTS=1` to capture `artifacts/phase-08h/`.
 
+**Reports** opens `/doctor/reports` for verified demo clinicians. Choose an assigned patient, inclusive UTC dates and sections for a recovery, sensor, symptom, treatment, alert or appointment report. Generate a preview, then download a local PDF or a CSV of eligible rows. Session history clears on exit, account change, expiry, reset or reload. Smart Wallet retains seven modules. Medical Records includes an explicitly issued fictional lab report for its owner.
+
+Run `npm run test:clinical-reports` with Chrome. Set `REPORT_SCREENSHOTS=1` to save screenshots and sample exports under `artifacts/phase-08i/`. The two user-facing portals are Patient and Doctor. Phase 09 covers multilingual support.
+
 See [security architecture](docs/SECURITY_ARCHITECTURE.md), [Doctor Portal contract](docs/DOCTOR_PORTAL_ARCHITECTURE.md), [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).

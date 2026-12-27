@@ -1,5 +1,17 @@
 # Development progress
 
+## Phase 08I — Reports & Doctor Portal Integration
+
+The Reports Center at `/doctor/reports` generates six types of fictional clinical snapshots from the existing authorized services. Clinicians can select an assigned patient, inclusive UTC dates and sections, then preview, reopen or export a report. Profile, analytics, symptom, care, timeline, alert and appointment workspaces preserve patient context. Settings offers appearance controls and Profile shows the demo clinician. The patient Wallet retains seven modules and the existing fictional lab report is explicitly issued to its owner.
+
+PDFMake 0.3.16 and its TypeScript definitions support local PDF generation, embedded fonts, charts and pagination. CSV uses the analytics encoder with units, empty cells and formula protection. The service rechecks access before downloads and keeps generated content in memory. Production sharing, persistence, access logs and secure delivery require a backend.
+
+### Verification
+
+TypeScript, ESLint, 122 unit tests and the production build passed. Both servers passed 62 smoke tests, including the custom 404. The production design system route returned 404. All 17 previous development browser suites passed. The reports suite passed in development and production across seven widths in both themes, System theme, 200% text, keyboard focus, validation, exports, access, expiry, account changes and storage checks. Separate sign-out and reset checks cleared history.
+
+Reviewed 24 report and portal screenshots and four rendered PDF pages. The first PDF clipped wide tables. Labeled fields now preserve alert and appointment columns. A three-page stress test retained 540 fictional observations and the final amendment within page bounds. The production appointment suite initially caught a stylesheet preload warning. Moving report styles to the clinical layout and disabling report prefetch resolved it on rerun.
+
 ## Phase 08H — Appointments & Follow-ups
 
 The Doctor Portal now includes calendar, daily agenda, list, filters, patient-specific history and appointment details. Confirmed bookings support rescheduling, cancellation, completion and missed outcomes. The patient Smart Wallet supports requests, withdrawal, rescheduling and cancellation requests. A requested change retains the booked time until accepted. Completing an appointment leaves clinical documentation and treatment independent.
@@ -500,7 +512,7 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 07D | Security architecture and portal separation | Simulated foundation |
 | 08 | Doctor portal | Dashboard, directory, profiles, sensor analytics, record and symptom review, clinical notes, treatment management, timeline, read-only Patient View and clinical alerts complete in simulation |
 | 08H | Appointments & Follow-ups | Complete, simulated only |
-| 08I | Reports & Doctor Portal Integration | Planned |
+| 08I | Reports & Doctor Portal Integration | Complete, simulated only |
 | 09 | Multilingual Support | Planned |
 
 ## Limitations and outstanding work
@@ -511,4 +523,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - The active roadmap covers Patient Portal and Doctor Portal. Backend governance remains a separate permission boundary.
-- Phase 08I follows the pushed Phase 08H checkpoint.
+- Phase 09 multilingual support is the remaining planned frontend phase.

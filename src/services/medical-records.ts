@@ -1,4 +1,5 @@
 import { documentSamples, medicalDocuments } from "../data/mock/medical-documents.ts";
+import { samplePatientReference } from "../data/mock/accounts.ts";
 import type {
   DocumentCategory, DocumentMetadata, DocumentTransfer, MedicalDocument, MedicalRecordService, RecordMode,
   RecordSnapshot, SampleId,
@@ -55,9 +56,10 @@ function pause(milliseconds: number, signal: AbortSignal) {
   });
 }
 
-export function createMedicalRecordService({ includeFixtures = true, now = () => new Date(), stepMs = 350 } = {}): MedicalRecordService {
+export function createMedicalRecordService({ includeFixtures = true, patientId = samplePatientReference, now = () => new Date(), stepMs = 350 } = {}): MedicalRecordService {
+  const visible = medicalDocuments.filter(record => record.category !== "labs" || record.patientVisibleReportFor === patientId);
   const recordsByMode: Record<"records" | "empty", readonly MedicalDocument[]> = {
-    records: includeFixtures ? structuredClone(medicalDocuments) : [], empty: [],
+    records: includeFixtures && patientId === samplePatientReference ? structuredClone(visible) : [], empty: [],
   };
   let dataset: "records" | "empty" = "records";
   let snapshot: RecordSnapshot = { status: "ready", mode: dataset, records: recordsByMode[dataset] };

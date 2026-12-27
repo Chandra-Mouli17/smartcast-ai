@@ -20,7 +20,7 @@ export interface CareRelationship {
   readonly status: "pending" | "active" | "revoked";
 }
 
-export type PatientPermission = "medical.read" | "telemetry.read" | "records.read" | "records.manage" |
+export type PatientPermission = "reports.read" | "reports.export" | "medical.read" | "telemetry.read" | "records.read" | "records.manage" |
   "diary.read" | "diary.manage" | "treatment.read" | "treatment.manage" | "followup.read" | "followup.manage" | "followup.request" |
   "patients.read" | "observations.create" | "alerts.read" | "alerts.receive" | "alerts.acknowledge" | "alerts.review" |
   "alerts.escalate" | "alerts.resolve" | "patient-view.read" |

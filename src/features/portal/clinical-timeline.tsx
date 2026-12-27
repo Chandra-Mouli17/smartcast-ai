@@ -88,6 +88,7 @@ export function ClinicalTimeline({ patientId }: { patientId: string }) {
   const invalidRange = !!filters.start && !!filters.end && filters.start > filters.end;
   return <div className="clinical-review care-workspace">
     <Link href={patientProfilePath(patientId) + "#patient-overview"} className="portal-back" prefetch={false}>Back to clinical profile</Link>
+    <Link className="patient-jump" href={`/doctor/reports?patient=${patientId}`} prefetch={false}>Recovery report</Link>
     <Card className="review-card">
       <div className="clinical-intro"><div><h2 ref={title} tabIndex={-1}>{timeline.name}</h2>
         <p className="muted">{patientId} · Reviewing clinician {clinicianLabel(timeline.authorId)}</p></div>

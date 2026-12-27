@@ -66,6 +66,7 @@ export function AlertDetail({ id }: { id: string }) {
       </dl>
       <nav className="patient-links" aria-label="Clinical workspaces">
         {profile && <Link className="patient-jump" href={patientProfilePath(patientId)} prefetch={false}>Clinical profile</Link>}
+        {profile && <Link className="patient-jump" href={`/doctor/reports?patient=${patientId}&type=alerts`} prefetch={false}>Alert report</Link>}
         {service.canReadAnalytics(patientId) && <Link className="patient-jump" href={patientAnalyticsPath(patientId)} prefetch={false}>Advanced sensor analytics</Link>}
         {service.canReadTimeline(patientId) && <Link className="patient-jump" href={patientTimelinePath(patientId)} prefetch={false}>Clinical timeline</Link>}
         {service.care.can(patientId, "notes.read") && <Link className="patient-jump" href={patientCarePath(patientId, "clinical-notes")} prefetch={false}>Clinical notes</Link>}
