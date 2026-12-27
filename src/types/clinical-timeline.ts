@@ -28,4 +28,5 @@ export interface TimelineEvent {
   origin: TimelineOrigin;
   scope: "Clinician session" | "Shared fictional baseline";
   actorId?: string;
+  alertId?: string;
 }

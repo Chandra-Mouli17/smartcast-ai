@@ -1,5 +1,19 @@
 # Development progress
 
+## Phase 08G — Critical alerts, notifications and escalation
+
+The doctor Alert Center supports search, priority sorting, date, status, severity and patient filters, and patient-specific history. Alert details show scoped telemetry context, delivery history and confirmed clinical actions. A recorded review and a resolution reason are required before resolution. Escalation is a separate simulated action with a verified backup assignment for the first fictional patient. Notification reads stay independent of acknowledgment, review and resolution. Dashboard, profile and timeline use the same session service.
+
+Patient notifications show monitoring, connection, battery and permitted treatment reminders from the fictional baseline. They carry no clinician discussion. Clinical actions and read markers stay in memory. The demo provides no emergency response or external delivery. Production needs approved escalation policy, clinician availability, backup assignment, authorized delivery, retries, deduplication, background jobs, durable audit and separately validated clinical algorithms.
+
+### Verification
+
+TypeScript and ESLint passed. All 108 unit tests passed, including six new alert and patient notification tests. Production generated 34/34 static pages. Smoke passed 58/58 in both builds. Chrome passed 14/14 layouts each for the Alert Center, detail, notification panel and patient notices in each build. The matrix covered Light and Dark at 360, 390, 430, 768, 1280, 1366 and 1920px, System theme, enlarged clinician layouts, keyboard focus, clinical transitions, unauthorized access, session cleanup and privacy.
+
+The responsive check caught a nested patient shell on alert detail routes. The route matcher now keeps these pages in the clinician shell, with dedicated regression checks. The dashboard test now expects the Alert Center, and the timeline test checks authorship within the finalized note. All 15 existing development browser suites and 14 applicable production suites passed after reruns. The development-only design system returned 404 in production. All 29 screenshots in `artifacts/phase-08g/` were visually reviewed and excluded from Git.
+
+Physical devices, other browser engines, assistive technology, clinical validity and real delivery remain unverified. The public website responded before implementation. Private Vercel settings were unavailable. The repository uses Node 24 through its package engine range.
+
 ## Phase 08F — Clinical Timeline and Read-only Patient View
 
 The patient profile links to a timeline that groups authorized clinical events from finalized notes, amendments, treatment revisions, cast documentation, patient diary observations, record metadata, existing alert fixtures, treatment baseline dates and scheduled follow-ups. Stable source-derived IDs keep repeated navigation free of duplicates. Occurrence and recording times retain their source precision. Date-only and undated events remain distinct, and summary details keep note bodies, audit metadata and document attachments in their respective workspaces.
@@ -472,10 +486,10 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 | 07B | Medical records and document management | Complete, simulated only |
 | 07C | Symptom diary and Wallet integration | Complete, simulated only |
 | 07D | Security architecture and portal separation | Simulated foundation |
-| 08 | Doctor portal | Dashboard, directory, profiles, sensor analytics, record and symptom review, clinical notes, treatment management, timeline and read-only Patient View complete in simulation |
+| 08 | Doctor portal | Dashboard, directory, profiles, sensor analytics, record and symptom review, clinical notes, treatment management, timeline, read-only Patient View and clinical alerts complete in simulation |
 | 09 | Notifications, settings and languages | Theme and language preferences only, translations pending |
 | 10 | Frontend integration | Not started |
-| 11 | Testing and optimisation | Regression checks through Phase 08F |
+| 11 | Testing and optimisation | Regression checks through Phase 08G |
 | 12 | Frontend finalisation | Not started |
 
 ## Limitations and outstanding work
@@ -486,4 +500,4 @@ ESLint compatibility limitation: npm marks ESLint 9.39.5 as unsupported. ESLint 
 - No Supabase, FastAPI, MQTT, physical hardware or cloud connection.
 - FSR calibration and hardware acquisition configuration remain experimental work.
 - No remote push or deployment. Git commands use the exact workspace `safe.directory` setting per invocation because of differing repository ownership. Global trust settings are unchanged.
-- Phase 08G awaits authorization before implementation begins.
+- Phase 08H awaits authorization before implementation begins.

@@ -37,12 +37,14 @@ export function clinicalFixtures(now: Date) {
   const alert = (id: string, patientId: string, description: string, severity: DashboardAlert["severity"], offset: number): DashboardAlert => ({
     id, patientId, description, severity, deviceId: clinicalTreatment(patientId)?.deviceId ?? "fixture-" + patientId,
     source: severity === "technical" ? "device-service" : "clinician",
-    createdAt: at(offset), observations: [], recipients: [{ accountId: actorId, audience: "doctor", delivery: [] }],
+    createdAt: at(offset), observations: [], recipients: [{ accountId: actorId, audience: "doctor",
+      delivery: [{ channel: "in-app", status: "delivered", attempt: 1, updatedAt: at(offset) }] }],
     acknowledgment: { status: "unacknowledged" }, review: { status: "pending" }, escalations: [], resolutions: [],
   });
   const alerts: DashboardAlert[] = [
     { ...alert("DEMO-A01", "DEMO-P001", "Cast concern flagged for clinical review", "critical", -25),
-      acknowledgment: { status: "acknowledged", actorId, at: at(-20) }, review: { status: "in-review", actorId, at: at(-19) } },
+      acknowledgment: { status: "acknowledged", actorId, at: at(-20) }, review: { status: "in-review", actorId, at: at(-19) },
+      observations: [{ id: "DEMO-O01", kind: "clinician-observation", observedAt: at(-26) }] },
     alert("DEMO-A02", "DEMO-P104", "Device connection interrupted", "technical", -10),
     { ...alert("DEMO-A03", "DEMO-P105", "Earlier sample review completed", "critical", -180),
       resolutions: [{ actorId, at: at(-100), outcome: "resolved", reasonCode: "demo-review" }],
@@ -50,6 +52,12 @@ export function clinicalFixtures(now: Date) {
     alert("DEMO-A04", "DEMO-P103", "Revoked fixture alert", "critical", -1),
     { ...alert("DEMO-A05", "DEMO-P001", "Alert addressed to a different clinician", "critical", -1), recipients: [] },
   ];
+  const archivedAlerts = (["warning", "informational"] as const).map((severity, index): DashboardAlert => ({
+    ...alert("DEMO-A0" + (6 + index), "DEMO-P105", index ? "Care update recorded" : "Earlier review request", severity, -300 - index),
+    acknowledgment: { status: "acknowledged", actorId, at: at(-290) },
+    review: { status: "reviewed", actorId, at: at(-280) },
+    resolutions: [{ actorId, at: at(-270), outcome: "resolved", reasonCode: "demo-review" }],
+  }));
   const followUps: FollowUp[] = [
     { id: "DEMO-F01", patientId: "DEMO-P001", startsAt: at(10), type: "Cast review", status: "Confirmed" },
     { id: "DEMO-F02", patientId: "DEMO-P104", startsAt: tomorrow.toISOString(), type: "Routine follow-up", status: "Scheduled" },
@@ -64,5 +72,5 @@ export function clinicalFixtures(now: Date) {
     { id: "DEMO-E05", patientId: "DEMO-P104", at: at(-145), description: "Follow-up scheduled", source: "Clinic schedule", permission: "followup.read" },
     { id: "DEMO-E06", patientId: "DEMO-P103", at: at(-1), description: "Revoked fixture activity", source: "Clinical team", permission: "medical.read" },
   ];
-  return { patients, alerts, followUps, activity };
+  return { patients, alerts, archivedAlerts, followUps, activity };
 }

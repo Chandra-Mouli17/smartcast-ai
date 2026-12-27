@@ -38,6 +38,12 @@ The timeline gate requires an active verified clinician, a known patient with an
 
 The routes carry the fictional patient reference only. Filters and clinical content stay in memory, and a fresh page starts without a clinician session. Production requires server-enforced source and relationship checks, resource ownership, database RLS, durable event attribution and an explicit patient visibility policy.
 
+### Phase 08G clinical alerts
+
+The session-scoped service checks the verified doctor, patient ownership, active relationship, read access and intended recipient before returning an alert. Each mutation additionally checks the applicable permission, confirmation, expected history version and unique submission token. A backup must be an eligible verified clinician with an active assignment to that patient. Delivery, read markers and clinical actions have independent records. Sign-out, expiry, reset, account replacement and reload dispose the workspace.
+
+The patient notices service authorizes the patient-facing fixture independently. The public preview uses a fictional baseline and has no clinical workspace access. Clinical action text stays out of notification previews, patient notices, timeline summaries, URLs and persistent storage. Production requires server authorization, approved recipient policy, transaction-safe transitions and a durable audit and delivery system.
+
 ```mermaid
 flowchart LR
   Public["Public website"]

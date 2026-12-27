@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Card, StatusBadge } from "@/components/ui/primitives";
-import { patientAnalyticsPath, patientCarePath, patientReviewPath, patientTimelinePath, patientViewPath } from "@/constants/clinical-routes";
+import { alertPath, patientAnalyticsPath, patientCarePath, patientReviewPath, patientTimelinePath, patientViewPath } from "@/constants/clinical-routes";
 import { useDemo } from "@/features/auth/session";
 import type { ClinicalPatientProfile } from "@/types/clinical-patient";
 import { useClinicalDashboard } from "./clinical-workspace";
@@ -49,10 +49,12 @@ function PatientAlerts({ profile }: { profile: ClinicalPatientProfile }) {
   const actorId = useDemo().access?.actor.id;
   const alerts = profile.alerts.filter(alert => !alert.resolved);
   return <Disclosure id="patient-alerts" title="Patient-specific alerts">
+    <Link className="patient-jump" href={`/doctor/alerts?patient=${encodeURIComponent(profile.patient.patientId)}`} prefetch={false}>Patient alert history</Link>
     {alerts.length ? <ul className="clinical-list">{alerts.map(alert => {
       const delivery = alert.recipients.find(recipient => recipient.accountId === actorId)?.delivery.at(-1)?.status;
       return <li key={alert.id}>
         <AlertPreview alert={alert} patientName={profile.patient.name} headingLevel={4} />
+        <Link className="patient-jump" href={alertPath(alert.id)} prefetch={false}>View details</Link>
         <dl className="patient-fields patient-alert-details">
           <Detail label="Resolution">Unresolved</Detail>
           <Detail label="Notification preview">{alert.read ? "Read" : "Unread"}</Detail>

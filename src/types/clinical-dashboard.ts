@@ -11,6 +11,7 @@ export interface PatientPreview {
   review: "Review pending" | "Reviewed";
 }
 export interface DashboardAlert extends ClinicalAlert { description: string }
+export type AlertRow = DashboardAlert & { read: boolean; resolved: boolean };
 export interface FollowUp {
   id: string;
   patientId: string;
@@ -28,7 +29,8 @@ export interface ClinicalActivity {
 }
 export interface DashboardData {
   patients: readonly PatientPreview[];
-  alerts: readonly (DashboardAlert & { read: boolean; resolved: boolean })[];
+  alerts: readonly AlertRow[];
+  alertHistory: readonly AlertRow[];
   followUps: readonly FollowUp[];
   activity: readonly ClinicalActivity[];
   connectivity: Record<Connectivity, number>;

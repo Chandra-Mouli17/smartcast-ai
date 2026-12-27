@@ -92,3 +92,14 @@ test("a direct Patient View selector remains behind the generic clinical gate", 
   assert.match(html, /Doctor sign-in required/);
   assert.doesNotMatch(html, /Ari Sample|Adhesive tape|Read-only Patient View/);
 });
+
+for (const id of ["DEMO-A01", "DEMO-A04", "DEMO-A05", "unknown"]) {
+  test(`GET /doctor/alerts/${id} returns only the generic clinical gate`, async () => {
+    const response = await fetch(new URL(`/doctor/alerts/${id}`, origin), { signal: AbortSignal.timeout(60000) });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /Doctor sign-in required/);
+    assert.doesNotMatch(html, /Ari Sample|Cast concern flagged|Revoked fixture|different clinician/);
+    assert.doesNotMatch(html, /id="primary-nav"/);
+  });
+}

@@ -194,7 +194,7 @@ try {
   await readyTimeline();
   assert.equal(await timelineItems.count(), baselineCount + 1);
   await expand(summary(marker));
-  await main.getByText("Dr Mira Sample (DEMO-D001)", { exact: true }).waitFor();
+  await summary(marker).locator("..").getByText("Dr Mira Sample (DEMO-D001)", { exact: true }).waitFor();
   assert.doesNotMatch(await main.innerText(), new RegExp(privateNote));
   await shot("after-finalization", summary(marker).locator(".."));
   await link("Open Clinical Notes").click();

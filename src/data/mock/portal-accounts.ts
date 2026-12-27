@@ -8,6 +8,9 @@ export const sampleDoctors = [
 ] as const satisfies readonly { id: string; number: string; verification: DoctorVerification }[];
 
 const doctorId = sampleDoctors[0].id;
+export const escalationClinician = {
+  id: "DEMO-D004", name: "Dr Jules Sample", role: "doctor", verification: "verified", status: "active",
+} as const;
 const patients = [
   { id: samplePatientReference, name: samples.profile.name },
   { id: "DEMO-P101", name: "Ren Sample" },
@@ -25,6 +28,7 @@ export const careRelationships: readonly CareRelationship[] = [
   { doctorId, patientId: "DEMO-P104", status: "active" },
   { doctorId, patientId: "DEMO-P105", status: "active" },
   { doctorId, patientId: "DEMO-P106", status: "active" },
+  { doctorId: escalationClinician.id, patientId: samplePatientReference, status: "active" },
 ];
 
 export function demoPatient(patientId: string) {

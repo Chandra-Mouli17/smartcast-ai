@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Activity, CalendarDays, CircleAlert, UsersRound } from "lucide-react";
 import { Button, Card, ErrorState, Select, Spinner, StatusBadge } from "@/components/ui/primitives";
-import { patientAnalyticsPath, patientProfilePath, patientViewPath } from "@/constants/clinical-routes";
+import { alertPath, patientAnalyticsPath, patientProfilePath, patientViewPath } from "@/constants/clinical-routes";
 import { samplePatientReference } from "@/data/mock/accounts";
 import { connectivityLabels } from "@/services/clinical-dashboard";
 import type { DashboardAlert, DashboardData, DashboardMode } from "@/types/clinical-dashboard";
@@ -24,7 +24,8 @@ export function AlertPreview({ alert, patientName, headingLevel = 3 }: {
   return <div className="clinical-alert" data-critical={critical || undefined}>
     <div className="clinical-alert-label">
       {critical && <CircleAlert size={18} aria-hidden="true" />}
-      <StatusBadge tone={critical ? "danger" : "neutral"}>{alert.severity[0]?.toUpperCase()}{alert.severity.slice(1)}</StatusBadge>
+      <StatusBadge tone={critical ? "danger" : alert.severity === "warning" ? "warning" : "neutral"}>{alert.severity[0]?.toUpperCase()}{alert.severity.slice(1)}</StatusBadge>
+      {alert.escalations.length > 0 && <span>Escalated</span>}
       {alert.resolved && <span>Resolved</span>}
     </div>
     <Heading tabIndex={-1}>{alert.description}</Heading>
@@ -58,9 +59,11 @@ function DashboardSections({ data, canReadAnalytics }: { data: DashboardData; ca
   const past = data.followUps.filter(item => Date.parse(item.startsAt) < Date.parse(data.asOf));
   return <>
     <Card className="clinical-section" id="priority-alerts">
-      <h2>Priority alerts</h2>
+      <div className="clinical-section-heading"><h2>Priority alerts</h2>
+        <Link href="/doctor/alerts">Alert Center · {data.unread} unread</Link></div>
       {priorities.length ? <ul className="clinical-list clinical-priorities">{priorities.slice(0, 3).map(alert => (
-        <li key={alert.id}><AlertPreview alert={alert} patientName={name(alert.patientId)} /></li>
+        <li key={alert.id}><AlertPreview alert={alert} patientName={name(alert.patientId)} />
+          <Link className="patient-jump" href={alertPath(alert.id)} prefetch={false}>View details</Link></li>
       ))}</ul> : <p className="muted">No unresolved alerts in this view.</p>}
     </Card>
     <Card className="clinical-section" id="recent-patients">

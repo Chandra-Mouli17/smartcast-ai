@@ -88,7 +88,7 @@
 .clinical-columns { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 17rem),1fr)); gap: 1rem; align-items: start; }
 .clinical-connectivity div { display: flex; flex-wrap: wrap; justify-content: space-between; border-top: 1px solid var(--border); padding: .4rem 0; }
 .clinical-connectivity dd { font-weight: 660; }
-.clinical-notifications { max-height: calc(100dvh - 2rem); overflow: auto; width: min(29rem, calc(100% - 1.25rem)); margin: 1rem 1rem auto auto; }
+.clinical-notifications { max-height: calc(100dvh - 2rem); overflow: auto; width: min(29rem, calc(100% - 2rem)); margin: 1rem 1rem auto auto; overflow-wrap:anywhere; }
 .clinical-notifications[open] { display: grid; gap: .8rem; }
 .clinical-demo { max-width: 22rem; }
 .clinical-demo summary { min-height: 44px; padding-block: .5rem; cursor: pointer; }

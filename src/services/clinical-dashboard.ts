@@ -2,7 +2,9 @@ import { clinicalFixtures, clinicalTreatment } from "../data/mock/clinical-dashb
 import { samplePatientReference } from "../data/mock/accounts.ts";
 import { DEMO_DEVICE_ID } from "../data/mock/telemetry.ts";
 import { careRelationships } from "../data/mock/portal-accounts.ts";
-import { authorize, authorizeAlert } from "./portal-access.ts";
+import { authorize } from "./portal-access.ts";
+import { createClinicalAlerts } from "./clinical-alerts.ts";
+import type { AlertCommand } from "../types/clinical-alert.ts";
 import { createClinicalSampleReader, projectClinicalDevice, projectDirectory, projectPatient, projectPatientView } from "./clinical-patients.ts";
 import type { DashboardData, DashboardMode, DashboardSnapshot } from "../types/clinical-dashboard.ts";
 import type { AuthorizedPatientView } from "../types/clinical-patient.ts";
@@ -24,7 +26,6 @@ export function createClinicalDashboard(session: PortalSession | null, {
 }: { now?: () => Date; delay?: number; relationships?: readonly CareRelationship[]; isCurrent?: () => boolean } = {}) {
   const anchor = now();
   const fixtures = clinicalFixtures(anchor);
-  const read = new Set<string>();
   const listeners = new Set<() => void>();
   let active: "sample" | "empty" = "sample";
   let snapshot: DashboardSnapshot = { status: "loading", mode: active };
@@ -32,6 +33,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
   const denied: DashboardSnapshot = { status: "denied", mode: "sample" };
   const canEnter = () => isCurrent() && authorize(session, { permission: "doctor.enter" }, relationships, now().getTime()) === "allowed";
   const telemetry = createClinicalSampleReader();
+  const alertService = createClinicalAlerts(session, relationships, canEnter, now, fixtures.alerts, fixtures.archivedAlerts);
   const allows = (permission: PatientPermission, patientId: string, clock = now()) =>
     authorize(session, { permission, patientId, surface: "clinical" }, relationships, clock.getTime()) === "allowed";
 
@@ -41,21 +43,19 @@ export function createClinicalDashboard(session: PortalSession | null, {
       mode === "sample" && (target === undefined || target === patientId) && allows(permission, patientId, clock);
     const patients = fixtures.patients.filter(row => allowed("patients.read", row.patientId))
       .sort((a, b) => (b.observedAt ?? "").localeCompare(a.observedAt ?? ""));
-    const alerts = fixtures.alerts.filter(row => allowed("alerts.read", row.patientId)
-      && authorizeAlert(session, row, "receive", relationships, clock.getTime()) === "allowed")
-      .map(row => ({ ...row, read: read.has(row.id), resolved: row.resolutions.at(-1)?.outcome === "resolved" }))
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const alertHistory = mode === "sample" ? alertService.rows(target) : [];
+    const alerts = alertHistory.filter(row => fixtures.alerts.some(item => item.id === row.id));
     const followUps = fixtures.followUps.filter(row => allowed("followup.read", row.patientId) && row.status !== "Cancelled")
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     const activity = fixtures.activity.filter(row => allowed(row.permission, row.patientId))
       .sort((a, b) => b.at.localeCompare(a.at));
     const connectivity = { Connected: 0, Offline: 0, Unknown: 0, "No device assigned": 0 };
     for (const patient of patients) connectivity[patient.device]++;
-    return { patients, alerts, followUps, activity, connectivity, asOf: clock.toISOString(),
+    return { patients, alerts, alertHistory, followUps, activity, connectivity, asOf: clock.toISOString(),
       metrics: { patients: patients.length, connected: connectivity.Connected,
-        critical: alerts.filter(row => row.severity === "critical" && !row.resolved).length,
+        critical: alertHistory.filter(row => row.severity === "critical" && !row.resolved).length,
         today: followUps.filter(row => localDay(new Date(row.startsAt)) === localDay(clock)).length },
-      unread: alerts.filter(row => !row.read).length };
+      unread: alertHistory.filter(row => !row.read).length };
   }
 
   function publish(next: DashboardSnapshot) {
@@ -121,7 +121,7 @@ export function createClinicalDashboard(session: PortalSession | null, {
     timeline(patientId: string) {
       if (!canReadTimeline(patientId)) return null;
       const patient = subject(patientId)!;
-      const { alerts, followUps } = project("sample", patientId);
+      const { alertHistory: alerts, followUps } = project("sample", patientId);
       const notes = care.notes(patientId);
       const treatment = care.treatment(patientId);
       const records = review.records(patientId);
@@ -169,10 +169,22 @@ export function createClinicalDashboard(session: PortalSession | null, {
     },
     open,
     retry: () => open(active),
-    dispose: () => { clearTimeout(timer); care.clear(); },
-    markRead(id: string) {
-      if (!canEnter() || snapshot.status !== "ready" || !snapshot.data.alerts.some(alert => alert.id === id)) return false;
-      read.add(id);
+    dispose: () => { clearTimeout(timer); care.clear(); alertService.clear(); snapshot = denied; },
+    alertDetail(id: string, patientId?: string) {
+      const detail = alertService.detail(id, patientId);
+      if (!detail) return null;
+      const patient = subject(detail.alert.patientId);
+      if (!patient) return null;
+      const device = canReadAnalytics(patient.patientId) && clinicalTreatment(patient.patientId)?.deviceId === detail.alert.deviceId
+        ? projectClinicalDevice(patient, now().getTime(), telemetry.latest) : null;
+      return { ...detail, patientName: patient.name, device };
+    },
+    submitAlert(command: AlertCommand) {
+      alertService.submit(command);
+      if (snapshot.status === "ready") publish({ status: "ready", mode: active, data: project() });
+    },
+    markRead(id?: string) {
+      if (!canEnter() || snapshot.status !== "ready" || active !== "sample" || !alertService.markRead(id)) return false;
       publish({ status: "ready", mode: active, data: project() });
       return true;
     },

@@ -6,6 +6,7 @@ import type { MedicalDocument } from "../types/medical-document.ts";
 import type { SymptomEntry } from "../types/symptom-diary.ts";
 import { documentCategories } from "./medical-records.ts";
 import { localInputTime } from "./symptom-diary.ts";
+import { actionLabels } from "./clinical-alerts.ts";
 
 interface TimelineSources {
   notes?: readonly ClinicalNote[];
@@ -70,10 +71,16 @@ export function aggregateTimeline(patientId: string, sources: TimelineSources) {
       occurrence: date(baseline.removal), recordedAt: null, origin: "Shared fictional baseline" });
   }
   for (const alert of sources.alerts ?? []) if (alert.patientId === patientId) {
-    add({ category: "alerts", source: "alert", reference: alert.id, title: alert.description,
-      summary: "Existing simulated alert.", occurrence: instant(alert.createdAt),
+    add({ category: "alerts", source: "alert", reference: alert.id, alertId: alert.id, title: alert.description,
+      summary: "Existing simulated alert.", occurrence: instant(alert.observations[0]?.observedAt ?? alert.createdAt),
       recordedAt: alert.createdAt, origin: alert.source === "device-service" ? "Device-generated" :
         alert.source === "clinician" ? "Clinician-authored" : "Shared fictional baseline" });
+    for (const action of alert.history ?? []) {
+      if (action.patientId !== patientId || action.alertId !== alert.id) continue;
+      add({ category: "alerts", source: "alert", reference: action.id, alertId: alert.id, title: actionLabels[action.step],
+        summary: alert.description, occurrence: instant(action.at), recordedAt: action.at, origin: "Clinician-authored",
+        actorId: action.actorId, session: action.id.startsWith(alert.id + "-action-") });
+    }
   }
   for (const followUp of sources.followUps ?? []) {
     if (followUp.patientId !== patientId || !followUp.startsAt || followUp.status === "Cancelled") continue;

@@ -29,7 +29,7 @@ function directoryPatient(patient: PatientPreview, data: DashboardData, allowed:
     age: calculateAge(birthDate, new Date(data.asOf)),
     lastActivityAt: (lastActivity ?? "") > (observedAt ?? "") ? lastActivity : observedAt,
     nextFollowUp: data.followUps.find(item => item.patientId === patientId && item.startsAt >= data.asOf) ?? null,
-    unresolved: data.alerts.filter(item => item.patientId === patientId && !item.resolved).map(item => item.severity),
+    unresolved: data.alertHistory.filter(item => item.patientId === patientId && !item.resolved).map(item => item.severity),
   };
 }
 
@@ -63,7 +63,7 @@ export function projectPatient(patientId: string, data: DashboardData, allowed: 
       fractureType: treatment.fractureType ?? "", castDate: treatment.castDate ?? "",
       bodyPart: treatment.bodyPart ?? "", side: treatment.side ?? "",
     } : null,
-    device, alerts: data.alerts.filter(item => item.patientId === patientId),
+    device, alerts: data.alertHistory.filter(item => item.patientId === patientId),
     activity: data.activity.filter(item => item.patientId === patientId),
   };
 }

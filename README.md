@@ -105,6 +105,8 @@ Run `npm run test:clinical-review` with Chrome for the medical records and sympt
 
 **Clinical timeline** in the same menu groups authorized baseline and session events by date. **View complete patient information** opens the read-only patient-facing Home, Monitoring, Battery, Smart Wallet and Profile under the clinician's active account. Run `npm run test:clinical-timeline` against a local build with Chrome. Set `CLINICAL_TIMELINE_SCREENSHOTS=1` to capture evidence under `artifacts/phase-08f/`.
 
+**Alerts** opens the simulated Alert Center. Select a patient from the filters or open **Patient alert history** from a clinical profile. Use the bell to read notifications and open details. Acknowledgment, review, simulated escalation and resolution are separate actions. Patient notifications use the fictional patient-facing baseline. Run `npm run test:clinical-alerts` against a local build with Chrome. Set `CLINICAL_ALERT_SCREENSHOTS=1` for captures under `artifacts/phase-08g/`.
+
 See [security architecture](docs/SECURITY_ARCHITECTURE.md), [Doctor Portal contract](docs/DOCTOR_PORTAL_ARCHITECTURE.md), [project architecture](docs/PROJECT_ARCHITECTURE.md), [development progress and roadmap](docs/DEVELOPMENT_PROGRESS.md), and [agent conventions](AGENTS.md). The original `Mimir_SmartCast_Master_Handover.md` remains the authoritative product reference.
 
 Next.js, React, Tailwind CSS and Recharts versions are pinned; the lockfile records the complete dependency resolution. Tailwind's Next.js integration follows the [official PostCSS setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).

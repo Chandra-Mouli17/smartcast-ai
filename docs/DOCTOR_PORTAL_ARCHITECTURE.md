@@ -72,6 +72,12 @@ Timeline summaries omit note bodies, amendment and revision reasons, cast narrat
 
 ## Clinical alerts and escalation
 
+Phase 08G adds `/doctor/alerts`, the optional patient selector and `/doctor/alerts/[alertId]`. The session service projects the authorized alert history for the center, bell, profile and timeline. The dashboard priority list uses the current fixture set. Two historical resolved examples start read and demonstrate warning and informational notifications. Counts use the full authorized projection. Acknowledged critical alerts remain unresolved until explicitly resolved.
+
+New alerts can be acknowledged, then reviewed. Resolution requires a documented review and a separate reason. An escalation request records the eligible backup, reason and simulated delivery independently of the review phase. Only the first sample patient has an assigned backup. Confirmed actions carry a stable ID, actor, subject, time and before and after phases. The service checks the expected history length and submission token. Timeline events omit the private discussion. Patient notices use the patient treatment baseline and shared device presentation.
+
+The diagram below describes a possible future backend. Integration requires approved clinical algorithms, escalation policy, availability and backup assignment, notification delivery retries, background processing, deduplication and durable audit history. The demo records delivery locally.
+
 ```mermaid
 flowchart LR
   Device["Hardware observations"] --> API["Secure backend ingestion"]

@@ -1,7 +1,7 @@
 export const clinicalSections = [
   { key: "patients", title: "Patients", description: "Search assigned patients and open their read-only clinical profiles." },
   { key: "monitoring", title: "Monitoring", description: "Review simulated historical sensor analytics for authorized patients." },
-  { key: "alerts", title: "Alerts", description: "Full alert management arrives in Phase 08G. Use the bell for notification previews." },
+  { key: "alerts", title: "Alerts", description: "Review simulated alerts and manage their clinical history." },
   { key: "appointments", title: "Appointments", description: "Appointment management will arrive in a later phase. The dashboard shows a read-only preview." },
   { key: "reports", title: "Reports", description: "Clinical report generation will arrive in a later phase." },
   { key: "settings", title: "Settings", description: "Clinical settings will arrive in a later phase. Use the appearance control in the header." },
@@ -29,6 +29,14 @@ export function isClinicalPatientPath(path: string) {
 
 export function patientTimelinePath(patientId: string) {
   return `${patientProfilePath(patientId)}/timeline`;
+}
+
+export function alertPath(id: string) {
+  return `/doctor/alerts/${encodeURIComponent(id)}`;
+}
+
+export function isClinicalAlertPath(path: string) {
+  return /^\/doctor\/alerts\/[^/]+$/.test(path);
 }
 
 export type ReviewSection = "medical-records" | "symptoms";

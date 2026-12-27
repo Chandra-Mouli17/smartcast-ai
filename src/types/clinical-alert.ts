@@ -34,4 +34,30 @@ export interface ClinicalAlert {
     ({ readonly status: "in-review" | "reviewed" } & ClinicalAction);
   readonly escalations: readonly (ClinicalAction & { readonly recipientId: string; readonly reasonCode: string })[];
   readonly resolutions: readonly (ClinicalAction & { readonly outcome: "resolved" | "reopened"; readonly reasonCode: string })[];
+  readonly history?: readonly AlertAction[];
+}
+
+export type AlertStep = "acknowledge" | "review" | "escalate" | "resolve";
+export type AlertPhase = "New" | "Acknowledged" | "Under review" | "Resolved";
+export interface AlertAction extends ClinicalAction {
+  id: string;
+  alertId: string;
+  patientId: string;
+  step: AlertStep;
+  previous: AlertPhase;
+  resulting: AlertPhase;
+  note: string;
+  recipientId?: string;
+  delivery?: AlertDelivery;
+}
+
+export interface AlertCommand {
+  alertId: string;
+  patientId: string;
+  version: number;
+  token: string;
+  step: AlertStep;
+  confirmed: boolean;
+  note: string;
+  recipientId?: string;
 }

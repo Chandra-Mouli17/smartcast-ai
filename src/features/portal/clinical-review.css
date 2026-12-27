@@ -35,3 +35,7 @@
 .timeline-item > summary::after { content:""; margin-inline-start:auto; border:solid var(--muted); border-width:0 2px 2px 0; width:.45rem; height:.45rem; transform:rotate(45deg); flex:none }
 .timeline-item[open] > summary::after { transform:rotate(225deg) }
 .timeline-item > .review-card { padding-block:.4rem .8rem }
+.clinical-review .review-fields > .field { min-width:0; align-content:end }
+.clinical-review .review-fields :is(input,select) { max-width:100%; min-width:0 }
+.clinical-review .review-records > li { min-width:0; overflow-wrap:anywhere }
+.clinical-review .clinical-metrics .card { min-width:0; overflow-wrap:anywhere }
