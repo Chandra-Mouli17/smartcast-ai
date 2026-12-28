@@ -1,5 +1,9 @@
 # SmartCast AI security architecture
 
+## Phase 10 connected demonstration
+
+The connected routes use Supabase Auth, a server-only session cookie, an active account, live session checks, doctor TOTP and patient-specific RLS. The operator assigns roles and relationships outside the web app. The previous sections describe the separate public simulation and the longer-term production design. See [connected demo](CONNECTED_DEMO.md) for the implemented controls and limits.
+
 ## Phase 07D and the target system
 
 The current repository serves one Next.js application and a shared design system. Patient navigation stays within the patient shell. Protected-demo clinician pages use the nested `/doctor/(clinical)` layout. Both portals share the identity demo adapter. Governance permissions belong to authorized backend roles.

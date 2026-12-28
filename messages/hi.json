@@ -1593,5 +1593,17 @@
     "count_recorded": "{count} दर्ज हुए",
     "amendment_to_title": "{title} में संशोधन",
     "finalized_note_category": "अंतिम नोट · {category}"
+  },
+  "connected": {
+    "portal": "कनेक्टेड साइन इन",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "totp": "प्रमाणीकरण ऐप का कोड",
+    "connected": "कनेक्टेड डेमो",
+    "received": "प्राप्त हुआ",
+    "error": "अपनी पहुँच जाँचें और फिर कोशिश करें।",
+    "refresh": "रीफ़्रेश करें",
+    "loginError": "साइन इन विवरण जाँचें और फिर कोशिश करें।",
+    "demo": "सिमुलेशन मोड"
   }
 }

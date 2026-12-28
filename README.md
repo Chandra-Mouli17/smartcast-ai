@@ -4,7 +4,7 @@ SmartCast AI is an orthopaedic cast monitoring and early-warning research protot
 
 ## Requirements and installation
 
-Use Node.js 24.14+ within the Node 24 major and npm 11. Git is required for version control. No Supabase account, Python runtime or hardware is needed for this frontend phase.
+Use Node.js 24.14+ within the Node 24 major and npm 11. Git is required for version control. The public demo runs without a Supabase account, Python runtime or hardware.
 
 Run in PowerShell:
 
@@ -14,7 +14,11 @@ npm ci
 npm run dev
 ```
 
-Visit http://127.0.0.1:3000. The dev server binds to loopback. No `.env` is required. Optionally copy `.env.example` to `.env.local`; the only supported data source is `simulated`. Never put secrets in `NEXT_PUBLIC_*` variables. Unsupported data-source settings fail explicitly.
+Visit http://127.0.0.1:3000. The dev server binds to loopback. No `.env` is required for the simulation. Never put secrets in `NEXT_PUBLIC_*` variables.
+
+## Connected fictional demo
+
+Phase 10 adds a separate connected sign-in on both portal sign-in screens. Use [the backend runbook](docs/CONNECTED_DEMO.md) to apply the migrations, provision the fictional accounts and enable the connected pages locally. The public preview and simulated sign-in remain available.
 
 ## Verification
 
@@ -127,4 +131,4 @@ PDF headings, labels and system statuses follow the selected language. PDFMake u
 
 Run `npm test` for catalog parity, placeholders, native scripts and authorization. Run `npm run test:multilingual` with Chrome against the local server. Set `MULTILINGUAL_SCREENSHOTS=1` to save fictional screenshots and PDFs under `artifacts/phase-09/`. The translations require qualified language and clinical review before real use.
 
-No production database, medical algorithms, physical telemetry, notification delivery or deployment is included.
+The connected demo supports in-app notices and database-backed records. All telemetry remains simulated. The app includes no clinical algorithms, hardware integration or external notification delivery.

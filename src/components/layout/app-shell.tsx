@@ -49,7 +49,7 @@ export function AppShell({children}: {children: ReactNode}) {
   const path = usePathname();
   const { access, sessionExpired } = useDemo();
   const [collapsed, setCollapsed] = useState(false);
-  if (path === "/") return children;
+  if (path === "/" || path === "/patient/records" || path === "/doctor/records") return children;
 
   const route = routes.find(item => item.href === path);
   if (route?.group === "public") return <AuthFrame>{children}</AuthFrame>;

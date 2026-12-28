@@ -23,6 +23,9 @@ artifacts/phase-08g/
 artifacts/phase-08h/
 artifacts/phase-08i/
 artifacts/phase-09/
+artifacts/phase-10/
+supabase/.temp/
+supabase/.branches/
 artifacts/pdf-tools/
 artifacts/view*.jpg
 *.tsbuildinfo

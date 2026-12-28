@@ -27,7 +27,8 @@ export function reportCell(section: Section, table: ReportTable, row: Cell[], in
   if (value == null || value === "") return copy("Not recorded");
   if (typeof value === "number") return value;
   if (section === "notes" && index === 0 && value.startsWith("Amendment · ")) return copy("Amendment") + value.slice(9);
-  if (section === "alerts" && index === 2) return copy(value[0]!.toUpperCase() + value.slice(1));
+  if (section === "alerts" && index === 2 && table.columns[index] === "Severity") return copy(value[0]!.toUpperCase() + value.slice(1));
+  if (section === "alerts" && table.columns[index] === "Status") return copy(value);
   if (section === "alerts" && index === 4) return copy(value === "acknowledged" ? "Acknowledged" : "Not acknowledged");
   if (section === "alerts" && index === 5) return copy(value === "in-review" ? "In review" : value === "reviewed" ? "Reviewed" : "Awaiting review");
   if (section === "alerts" && index === 7) return value.replace(/\b(resolved|reopened)\b/g, word => copy(word === "resolved" ? "Resolved" : "Reopened"));

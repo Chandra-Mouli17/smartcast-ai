@@ -1593,5 +1593,17 @@
     "count_recorded": "{count} recorded",
     "amendment_to_title": "Amendment to {title}",
     "finalized_note_category": "Finalized note · {category}"
+  },
+  "connected": {
+    "portal": "Connected sign-in",
+    "email": "Email",
+    "password": "Password",
+    "totp": "Authenticator code",
+    "connected": "Connected demo",
+    "received": "Received",
+    "error": "Check your access and try again.",
+    "refresh": "Refresh",
+    "loginError": "Check your sign-in details and try again.",
+    "demo": "Simulation mode"
   }
 }

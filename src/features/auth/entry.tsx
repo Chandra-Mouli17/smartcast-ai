@@ -26,7 +26,7 @@ function SampleNumber({ number, fill, pin }: {number: string; fill: () => void; 
   </div>;
 }
 
-export function Login({ role }: {role: Role | null}) {
+export function Login({ role, connected = false }: {role: Role | null; connected?: boolean}) {
   const copy = useCopy();
   const { flow, go } = useFlow();
   const { service, setSession } = useDemo();
@@ -58,6 +58,9 @@ export function Login({ role }: {role: Role | null}) {
   }
   return <Screen icon={doctor ? Stethoscope : UserRound} title={doctor ? copy("Doctor Portal") : copy("Patient Portal")}
     subtitle={doctor ? copy("Clinical demo sign-in for approved accounts. Use the displayed sample code. Professional verification is simulated.") : copy("Sign in with a sample mobile number and PIN.")}>
+    {connected && <Link className="btn outline" href={`/${role}/records`} prefetch={false}>
+      <Text id="connected.portal" />
+    </Link>}
     <AuthForm task={task} label={doctor ? copy("Get demo code") : copy("Sign in")} action={login}>
       <SampleNumber number={example} pin={doctor ? "" : samples.pin} fill={() => {
         setPhone({prefix:"+91",number:example});

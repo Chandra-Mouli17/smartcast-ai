@@ -1,5 +1,21 @@
 # Development progress
 
+## Phase 10A–10E — Connected fictional demo
+
+The backend checkpoint extends Phase 09 (`5d20cd2`). The connected portals are opt-in at `/patient/records` and `/doctor/records`. The two sign-in pages link to them when `SMARTCAST_CONNECTED=true`. The default build serves the public simulation. See [operator setup and interview walkthrough](CONNECTED_DEMO.md).
+
+The Mumbai SmartCast-AI project matched the configured URL and publishable key. The CLI reported an empty application schema before migration. Five reviewed migrations were applied after local PostgreSQL tests and dry runs. Local and remote migration histories match. All five application tables have RLS. Anonymous users lack read grants and authenticated users lack direct update grants. The private bucket holds only scoped documents. The application uses the Supabase SDK and a publishable key. Operator-only provisioning uses the Auth administration API and a separate CLI session.
+
+The connected patient workspace persists all seven Wallet areas. Clinicians can review assigned records, write treatment revisions, finalize notes, respond to appointments, manage fictional alerts and export authorized reports. Recipient notification reads are independent of clinical transitions. The final migration checks current Auth sessions and verified doctor factors, including after logout.
+
+### Verification on 28 December 2026
+
+- TypeScript and ESLint passed. All 135 Node tests passed, including seven PostgreSQL policy and workflow tests and a connected report test. A clean copy of the staged source built 38/38 static pages with the default configuration. Next.js warned about a parent lockfile outside the temporary build directory. The production server returned 404 for `/design-system`.
+- Smoke passed 63/63 on development with connected mode enabled and 63/63 on the local default production build. Both runs included custom 404, connected entry points and cross-origin checks.
+- All 19 development Chrome suites passed. The multilingual suite covered 1,125 layouts. A separate connected sign-in run checked 60 layouts across the five languages, two themes, two portals and three viewport widths. Reviewed patient and doctor screenshots, the two-page connected PDF and representative pages from all five language exports.
+- A hosted Chrome run with temporary fictional accounts verified patient login, doctor TOTP, role escalation denial, patient isolation, record persistence, appointment acceptance, treatment, finalized and draft notes, private byte-for-byte document retrieval, notification reads, alert transitions, PDF export, assignment revocation, logout and rejected cookie replay. Temporary accounts, objects and records were removed. The initial run exposed a localhost origin mismatch and a notification label issue. Both were corrected and retested.
+- The interview account pair still requires operator enrollment. The connected workflow was tested on the local development server against hosted Supabase. No production deployment was requested or performed. The connected workspace has limited editing and report options. Physical devices, clinical validity and professional translation review remain outside this demonstration.
+
 ## Phase 09 — Multilingual support and frontend finalization
 
 The public preview and both demo portals share a next-intl provider. The language order is English, Malayalam (മലയാളം), Tamil (தமிழ்), Hindi (हिन्दी), Telugu (తెలుగు). Each of the five local JSON catalogs contains 1,547 keys. The root provider applies the document language, falls back to English for unsupported codes and restores `smartcast.language` after reload. A blocked storage operation leaves the preference in memory. The session, telemetry provider and form controls stay mounted on language changes.
