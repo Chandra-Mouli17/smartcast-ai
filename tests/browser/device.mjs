@@ -17,7 +17,7 @@ const time = main.locator(".device-update time");
 const last = telemetryFixtures.at(-1);
 const states = {
   connected:"Connected", disconnected:"Device disconnected.", stale:"Stale telemetry.",
-  connecting:"Connecting to SmartCast", loading:"Loading device data", unavailable:"Data unavailable",
+  connecting:"Connecting to sample device", loading:"Loading device data", unavailable:"Data unavailable",
   error:"Could not load", unpaired:"Device not paired", "missing-charge":"Charge unavailable",
   charging:"charging",
 };
@@ -139,7 +139,7 @@ try {
       await verifyState(route,mode);
     }
     if (mode === "error") {
-      await main.getByRole("button",{name:"Retry demo"}).click();
+      await main.getByRole("button",{name:"Retry readings"}).click();
       await meter.waitFor();
     }
   }

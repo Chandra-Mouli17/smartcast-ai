@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -92,10 +93,10 @@ export function AlertCenter() {
       state.status === "loading" ? <Card><Spinner label={copy("Loading alerts")} /></Card> :
         <Card className="review-card"><ErrorState><Text id="alerts.alert_service_temporarily_unavailable" /></ErrorState>
           <Button variant="outline" onClick={service.retry}><Text id="common.retry" /></Button></Card>}
-    <details className="clinical-demo"><summary><Text id="alerts.alert_demo_options" /></summary>
+    {diagnosticsEnabled && <details className="clinical-demo"><summary><Text id="alerts.alert_demo_options" /></summary>
       <Select label={copy("Alert scenario")} value={state.mode} onChange={event => service.open(event.target.value as DashboardMode)}>
         <option value="sample"><Text id="common.session_data" /></option><option value="empty"><Text id="alertUI.empty_alerts" /></option><option value="error"><Text id="doctor.simulated_error" /></option>
       </Select>
-    </details>
+    </details>}
   </div>;
 }

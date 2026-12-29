@@ -59,7 +59,7 @@ async function doctorLogin(number) {
   await heading("Doctor Portal").waitFor();
   if (number) await phone.fill(number);
   else await btn("Fill example").click();
-  await btn("Get demo code").click();
+  await btn("Get sample code").click();
   await code.fill("123456");
   await btn("Verify code").click();
   await heading("Doctor dashboard").waitFor();
@@ -92,7 +92,7 @@ try {
     await heading("Doctor Portal").waitFor();
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), mode);
     await matrix("Doctor Portal", "doctor-sign-in", mode);
-    await link("Explore doctor demo").click();
+    await link("Explore doctor preview").click();
     await heading("Doctor sign-in required").waitFor();
     assert.equal(await patientNav.count(), 0);
     await matrix("Doctor sign-in required", "doctor-sign-in-required", mode);
@@ -101,18 +101,18 @@ try {
     await doctorNav.waitFor();
     assert.equal(await patientNav.count(), 0);
     await matrix("Welcome, Dr Mira Sample", "doctor-placeholder", mode);
-    await link("Open assigned sample").click();
+    await link("Open Patient View").click();
     await heading("Ari Sample").waitFor();
     await main.getByText("Read-only", { exact: true }).waitFor();
     await matrix("Ari Sample", "patient-view", mode);
     await link("Choose a portal").click();
     await link("Patient Portal").click();
-    await link("Explore patient demo").click();
+    await link("Explore patient preview").click();
     await heading("Access denied").waitFor();
     await matrix("Access denied", "access-denied", mode);
     assert.equal(await patientNav.count(), 0);
     await link("Return to Doctor Portal").click();
-    await link("Open assigned sample").click();
+    await link("Open Patient View").click();
     await main.getByText("DEMO-D001", { exact: true }).waitFor();
   }
   console.log("84/84 layouts at seven viewport widths in Light and Dark passed for the separate authentication and portal states");
@@ -143,7 +143,7 @@ try {
   await layout("Patient Portal", true);
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   await btn("Fill example").click();
-  await btn("Sign in").click();
+  await btn("Preview sign-in").click();
   await heading("Home").waitFor();
   assert.equal(await patientNav.getByRole("link").count(), 5);
   await page.locator(".preview-links summary").click();
@@ -167,13 +167,13 @@ try {
   await link("Doctor dashboard").click();
   await link("Use another doctor account").click();
   await doctorLogin();
-  await link("Open assigned sample").click();
+  await link("Open Patient View").click();
   await heading("Ari Sample").waitFor();
   assert.doesNotMatch(await main.innerText(), /Phase 07D privacy marker/);
   await link("Choose a portal").click();
   await link("Patient Portal").click();
   await btn("Fill example").click();
-  await btn("Sign in").click();
+  await btn("Preview sign-in").click();
   await heading("Home").waitFor();
   await link("Smart Wallet").click();
   await main.getByRole("link", { name: /^Symptom diary/ }).click();
@@ -185,15 +185,15 @@ try {
   console.log("Assigned, unassigned, pending and revoked relationship checks, read-only Patient View and cross-portal account isolation passed");
 
   for (const [number, message] of [
-    ["0000000005", "Demo request pending. An approved clinical demo account is required."],
-    ["0000000006", "This clinical demo account is suspended."],
+    ["0000000005", "Review pending. Access requires an approved doctor account."],
+    ["0000000006", "This doctor account is suspended."],
   ]) {
     await link("Switch to doctor").click();
     await doctorLogin(number);
     await heading("Access denied").waitFor();
     await main.getByText(message, { exact: true }).waitFor();
     assert.equal(await doctorNav.count(), 0);
-    await btn("Reset demo").click();
+    await btn("Reset preview").click();
     await heading("Choose your portal").waitFor();
     await link("Patient Portal").click();
   }
@@ -206,13 +206,13 @@ try {
   await doctorLogin();
   await heading("Welcome, Dr Mira Sample").waitFor();
   await page.clock.fastForward(30 * 60 * 1000 + 1000);
-  await heading("Demo session expired").waitFor();
+  await heading("Session expired").waitFor();
   assert.equal(await doctorNav.count(), 0);
   await link("Doctor sign-in").click();
   await doctorLogin();
   await btn("Sign out").click();
   await page.waitForURL("**/doctor/sign-in");
-  await link("Explore doctor demo").click();
+  await link("Explore doctor preview").click();
   await heading("Doctor sign-in required").waitFor();
   await privacy();
   assert.ok(requests.length);

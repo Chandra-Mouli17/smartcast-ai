@@ -11,6 +11,12 @@ export function generateStaticParams() {
   return [{ section: "settings" }, { section: "profile" }];
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ section: string }> }) {
+  const { section } = await params;
+  const match = clinicalSections.find(item => item.key === section);
+  return match ? { title: match.title, description: match.description } : {};
+}
+
 export default async function Page({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
   const match = clinicalSections.find(item => item.key === section);
@@ -22,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
       <LanguageSelector />
     </> : <>
       <h2><Text id="doctor.clinician_profile" /></h2><h3>{clinician.name}</h3>
-      <p>{clinician.speciality} · {clinician.clinic}</p>
+      <p><Label source={clinician.speciality} /> · {clinician.clinic}</p>
       <p><Text id="recordsUI.demo_registration" /> {clinician.registration}</p>
     </>}
     <p><Label source={match.description} /></p>

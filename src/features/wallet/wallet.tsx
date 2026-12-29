@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy, useDisplayLocale } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -70,7 +71,7 @@ function Treatment({ record }: { record: OrthopaedicTreatment | null }) {
       <Fields items={[
         ["Assigned doctor", record.doctor], ["Hospital or clinic", record.clinic],
         ["Injury date", dateLabel(record.injuryDate, locale)], ["Cast application date", dateLabel(record.castDate, locale)],
-        ["SmartCast device ID", record.deviceId], ["Treatment notes", record.notes],
+        ["SmartCast AI device ID", record.deviceId], ["Treatment notes", record.notes],
       ]} />
     </Card>
   </>;
@@ -100,7 +101,7 @@ export function Wallet({ screen }: { screen: Screen }) {
       {screen === "vital-signs" && <VitalSigns profile={snapshot.profile} service={service} today={today} />}
       {screen === "treatment" && <Treatment record={snapshot.profile.treatment} />}
     </>}
-    {screen === "overview" && <details className="wallet-demo">
+    {screen === "overview" && diagnosticsEnabled && <details className="wallet-demo">
       <summary><Text id="monitoring.wallet_demo_options" /></summary>
       <Select label={copy("Simulated medical profile")} value={snapshot.scenario}
         onChange={event => service.open(event.target.value as WalletScenario)}>

@@ -18,8 +18,8 @@ export function NotificationPreview({history}: {history: DeviceHistory}) {
   const notices = patientNotices(access, !sessionExpired && !access);
   const { appointments, ready } = usePatientAppointments();
   return <Card className="stack items-start">
-    <h2><Text id="patient.demo_notifications" /></h2>
-    <p><Text id="portalUI.this_demo_is_not_an_emergency_response_service_if_you_need_urgent_medical_attention_seek_help_im" /></p>
+    <h2><Text id="alerts.notification_previews" /></h2>
+    {device.latest && <DeviceEvent device={device} />}
     <ul className="stack">
       <li><strong><Text id="analyticsUI.monitoring_update" /></strong><p>{device.latest ? copy("A simulated reading is available.") : copy("No sample readings available.")}</p></li>
       <li><strong><Text id="doctor.device_connectivity" /></strong><p>{device.latest ? device.latest.connectivity.status === "connected" ? copy("Connected") : copy("Disconnected") : copy("No device update available.")}</p></li>
@@ -29,7 +29,6 @@ export function NotificationPreview({history}: {history: DeviceHistory}) {
         <p>{copy(notice.message)} {notice.date && <time dateTime={notice.date}>{new Date(notice.date).toLocaleDateString(locale, { dateStyle: "medium", timeZone: "UTC" })}</time>}</p>
       </li>)}
     </ul>
-    {device.latest && <DeviceEvent device={device} />}
     {ready && appointments.notices().map(item => <div key={item.id} className="stack items-start">
       <strong>{copy(item.title)}</strong>
       {item.read ? <span><Text id="common.read" /></span> : <Button variant="outline" onClick={() => appointments.markRead(item.id)}><Text id="alerts.mark_appointment_notice_as_read" /></Button>}

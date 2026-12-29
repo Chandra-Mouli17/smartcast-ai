@@ -54,7 +54,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const { source, ...patientServices } = scope;
 
   function setSession(next: Session | null) {
-    if (next && !service.resolveSession(next)) throw new Error("Start a new demo sign-in.");
+    if (next && !service.resolveSession(next)) throw new Error("Please sign in again.");
     if (!next) service.revokeSession();
     active.current = next;
     updateSession(next);
@@ -108,15 +108,15 @@ export function SessionControls({ doctor = false }: { doctor?: boolean }) {
   const role = doctor ? "doctor" : "patient";
   const current = session?.role === role ? session : null;
   return <div className="grid gap-3">
-    <p className="muted">{!current ? copy("Public demo. No active account for this portal.")
-      : current.role === "doctor" ? `Clinical demo account · ${current.review}.`
-      : copy(current.paired ? copy("Patient demo · Sample device paired.") : copy("Patient demo · Device pairing skipped. You can explore a separate sample device."))}</p>
+    <p className="muted">{!current ? copy("Public preview. Sign in to use a preview account.")
+      : current.role === "doctor" ? copy("Doctor preview account") + " · " + copy(current.review)
+      : copy(current.paired ? "Patient account · Sample device paired." : "Patient account · No device paired.")}</p>
     <div className="flex flex-wrap gap-3">
       {current ? <Button onClick={async () => {
         await service.signOut();
         setSession(null);
         router.replace(signInPath(role));
-      }}><Text id="common.sign_out" /></Button> : <Button onClick={() => router.push(signInPath(role))}><Text id="authentication.demo_sign_in" /></Button>}
+      }}><Text id="common.sign_out" /></Button> : <Button onClick={() => router.push(signInPath(role))}><Text id="authentication.sign_in" /></Button>}
       <Button variant="outline" onClick={() => { reset(); router.replace("/login"); }}><Text id="common.reset_demo" /></Button>
     </div>
   </div>;

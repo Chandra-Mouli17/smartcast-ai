@@ -116,6 +116,9 @@ async function exercise(name, title) {
   for (const {code} of languages) {
     await change(code);
     await heading(t(title)).first().waitFor();
+    if (name === "home" || name === "dashboard" || name === "doctor-profile") {
+      assert.equal(await page.title(), t(title) + " | SmartCast AI");
+    }
     if (name === "landing") {
       const trigger = page.locator("header button[popovertarget]").filter({ has: page.locator(".lucide-languages") });
       await trigger.focus();
@@ -146,7 +149,7 @@ try {
   await page.locator("input[type=tel]").fill(samples.patient);
   await exercise("patient-login", "common.patient_portal");
   assert.equal(await page.locator("input[type=tel]").inputValue(), samples.patient);
-  await button(t("authentication.sign_in")).click();
+  await button(t("authentication.demo_sign_in")).click();
   await main.getByRole("alert").waitFor();
   for (const {code} of languages) {
     await change(code);
@@ -155,7 +158,7 @@ try {
     await shot("validation");
   }
   await button(t("authentication.fill_example")).click();
-  await button(t("authentication.sign_in")).click();
+  await button(t("authentication.demo_sign_in")).click();
   await heading(t("common.home")).waitFor();
   await exercise("home", "common.home");
   await navigate("/patient/monitoring");

@@ -68,13 +68,13 @@ function MonitoringPanel({device}: {device:WithData}) {
     <div className="stream-bar">
       <div>
         <strong className={live ? "stream-live" : ""}>{live ? copy("Live simulation") :
-          previous ? copy("Previous simulated readings") : copy("Simulated demonstration data")}</strong>
+          previous ? copy("Previous simulated readings") : copy("Simulated device readings")}</strong>
         <LastUpdate at={latest.recordedAt} label={status === "disconnected" ? copy("Last received reading") : copy("Latest reading")} precision="minute" />
       </div>
       <div className="stream-state">
         <ConnectivityIndicator {...latest.connectivity} />
         <BatteryIndicator {...latest.battery} />
-        <span className="muted">{status === "disconnected" && freshness === "current" ? copy("Within demo freshness interval") : copy(freshnessLabels[freshness])}</span>
+        <span className="muted">{status === "disconnected" && freshness === "current" ? copy("Recent reading") : copy(freshnessLabels[freshness])}</span>
       </div>
       {local && !source.fixed && (mode === "connected" || paused) &&
         <Button variant="outline" aria-label={paused ? copy("Resume simulation") : copy("Pause simulation")}
@@ -96,7 +96,7 @@ function MonitoringPanel({device}: {device:WithData}) {
           {key === "force" && unavailableAssessments.pressure.status === "unavailable" &&
             <span className="sensor-caption"><Text id="monitoring.pressure_classification_unavailable" /></span>}
           {key === "motion" && <>
-            <span className="sensor-caption">{vector(latest.motion.accelerationMetersPerSecondSquared)}</span>
+            <span className="sensor-caption">{copy(vector(latest.motion.accelerationMetersPerSecondSquared))}</span>
             {unavailableAssessments.movement.status === "unavailable" &&
               <span className="sensor-caption"><Text id="monitoring.movement_classification_unavailable" /></span>}
           </>}
@@ -108,10 +108,10 @@ function MonitoringPanel({device}: {device:WithData}) {
         onClick={() => setSensor("orientation")}>
         <span><RotateCw size={18} aria-hidden="true" /><Text id="patient.orientation" /></span>
         {unavailableAssessments.orientation.status === "unavailable" && <span><Text id="monitoring.orientation_estimation_unavailable" /></span>}
-        <span className="sensor-caption"><Text id="monitoring.angular_velocity_rad_s" /> · {vector(latest.motion.angularVelocityRadiansPerSecond)}</span>
+        <span className="sensor-caption"><Text id="monitoring.angular_velocity_rad_s" /> · {copy(vector(latest.motion.angularVelocityRadiansPerSecond))}</span>
       </button>
     </div>
-    <section className="trend" aria-label={copy("Synthetic sensor history")}>
+    <section className="trend" aria-label={copy("Sensor history")}>
       <ChartContainer title={copy("{sensor} history ({unit})", {sensor:copy(name),unit})} empty={!points.some(point=>point.value !== null)}
         controls={<>
           <div className="periods" role="group" aria-label={copy("History range")}>
@@ -125,7 +125,7 @@ function MonitoringPanel({device}: {device:WithData}) {
           </div>}
         </>}
         table={()=><table>
-          <caption>{copy(name)} · {copy("Synthetic history")} · {copy(range)}</caption>
+          <caption>{copy(name)} · {copy("Simulated history")} · {copy(range)}</caption>
           <thead><tr><th scope="col">{local ? copy("Local time") : "UTC"}</th><th scope="col">{copy(name)} ({unit})</th></tr></thead>
           <tbody>{points.map(point=>{
             const iso = new Date(point.time).toISOString();
@@ -154,7 +154,7 @@ function SensorDetails({latest,local}:{latest:SensorReading;local:boolean}) {
     <div className="two-up">
       <Card>
         <h2>{prototype.environment} · <Text id="monitoring.environment" /></h2>
-        <p><Text id="monitoring.atmospheric_pressure" /> {pressure === null ? "unavailable" : pressure+" hPa"}</p>
+        <p><Text id="monitoring.atmospheric_pressure" /> {pressure === null ? copy("Unavailable") : pressure+" hPa"}</p>
         <p className="muted"><Text id="monitoring.temperature_and_humidity_describe_the_environment_around_the_sensor" /></p>
       </Card>
       <Card>
@@ -165,8 +165,8 @@ function SensorDetails({latest,local}:{latest:SensorReading;local:boolean}) {
       <Card>
         <h2>{prototype.motion} · <Text id="landing.movement" /></h2>
         <dl>
-          <dt><Text id="monitoring.acceleration_m_s" /></dt><dd>{vector(motion.accelerationMetersPerSecondSquared)}</dd>
-          <dt><Text id="monitoring.angular_velocity_rad_s" /></dt><dd>{vector(motion.angularVelocityRadiansPerSecond)}</dd>
+          <dt><Text id="monitoring.acceleration_m_s" /></dt><dd>{copy(vector(motion.accelerationMetersPerSecondSquared))}</dd>
+          <dt><Text id="monitoring.angular_velocity_rad_s" /></dt><dd>{copy(vector(motion.angularVelocityRadiansPerSecond))}</dd>
         </dl>
       </Card>
       <Card>

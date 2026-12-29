@@ -70,10 +70,10 @@ function PairDevice({profile,proof,pin,back}: {profile: PatientProfile; proof: s
       router.replace(dashboard(session.role));
     });
   }
-  return <Screen title={device ? copy("Device paired") : copy("Pair your SmartCast")} icon={device ? CircleCheck : Radio} step={[6,6]}
+  return <Screen title={device ? copy("Device paired") : copy("Pair your SmartCast AI device")} icon={device ? CircleCheck : Radio} step={[6,6]}
     back={back} subtitle={copy("Simulated pairing only. No nearby devices are scanned.")}>
     {device ? <>
-      <Alert tone="positive">{copy("Connected to {device} in this demo.", { device })}</Alert>
+      <Alert tone="positive">{copy("Simulated pairing with {device}.", { device })}</Alert>
       <Button disabled={task.busy} onClick={finish}><Text id="authentication.open_patient_dashboard" /></Button>
     </> : <>
       <div className="sample"><Text id="authentication.device_code" /> <strong>{samples.device}</strong>

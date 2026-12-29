@@ -1,5 +1,13 @@
 # Development progress
 
+## Professional polish for the public demonstration
+
+The release applies the interface changes from e7b18ed to the public baseline at 5d20cd2. Both portals retain fictional accounts and simulated readings. The five catalogs each contain 1,553 keys. Scenario selectors and diagnostic navigation require a development server with NEXT_PUBLIC_SMARTCAST_DIAGNOSTICS=true.
+
+TypeScript, ESLint, 127 Node tests and the production build passed. All 62 production smoke checks passed. The records API, both connected records pages and the design system returned 404. All 19 Chrome suites passed on the development server, including 84 security layouts and 1,125 multilingual layouts. The checks covered both portals, read-only Patient View and localized report exports.
+
+Deployment awaits approval. Qualified medical translation review remains outstanding.
+
 ## Phase 09 — Multilingual support and frontend finalization
 
 The public preview and both demo portals share a next-intl provider. The language order is English, Malayalam (മലയാളം), Tamil (தமிழ்), Hindi (हिन्दी), Telugu (తెలుగు). Each of the five local JSON catalogs contains 1,547 keys. The root provider applies the document language, falls back to English for unsupported codes and restores `smartcast.language` after reload. A blocked storage operation leaves the preference in memory. The session, telemetry provider and form controls stay mounted on language changes.

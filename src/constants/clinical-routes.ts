@@ -4,8 +4,8 @@ export const clinicalSections = [
   { key: "alerts", title: "Alerts", description: "Review simulated alerts and manage their clinical history." },
   { key: "appointments", title: "Appointments", description: "Review the fictional appointment calendar and manage follow-ups." },
   { key: "reports", title: "Reports", description: "Generate and export fictional clinical reports for assigned patients." },
-  { key: "settings", title: "Settings", description: "Appearance preferences apply to this browser. Account and security settings require a backend." },
-  { key: "profile", title: "Profile", description: "Verified demo clinician. Profile changes and credential verification require a backend." },
+  { key: "settings", title: "Settings", description: "Language and appearance preferences apply to this browser." },
+  { key: "profile", title: "Profile", description: "This example profile is read-only. Credentials are fictional." },
 ] as const;
 export const clinicalRoutes = clinicalSections.map(section => ({
   href: `/doctor/${section.key}` as const, title: section.title, group: "doctor" as const, description: section.description,

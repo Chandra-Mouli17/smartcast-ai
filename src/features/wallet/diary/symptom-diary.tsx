@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy, useDisplayLocale, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight } from "lucide-react";
@@ -151,7 +152,7 @@ export function SymptomDiary() {
           navigate({ kind: "detail", id: detail.id }, "diary-entry-title", "Changes saved.");
         }} />
     </Card>}
-    {view.kind === "history" && <details className="wallet-demo">
+    {view.kind === "history" && diagnosticsEnabled && <details className="wallet-demo">
       <summary><Text id="symptomDiary.diary_demo_options" /></summary>
       <Select label={copy("Simulated diary view")} value={snapshot.mode} onChange={event => {
         setNotice("");

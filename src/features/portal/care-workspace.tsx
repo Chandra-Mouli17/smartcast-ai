@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -40,10 +41,10 @@ export function CareWorkspace({ patientId, section }: { patientId: string; secti
       <Card className="review-card"><ErrorState><Text id="clinicalUI.the_clinical_workspace_is_temporarily_unavailable" /></ErrorState>
         <Button variant="outline" onClick={() => { change("sample"); title.current?.focus(); }}><Text id="common.retry" /></Button>
       </Card> : section === "clinical-notes" ? <ClinicalNotes patientId={patientId} /> : <TreatmentManagement patientId={patientId} />}
-    <details className="clinical-demo"><summary><Text id="clinicalUI.clinical_workspace_demo_options" /></summary>
+    {diagnosticsEnabled && <details className="clinical-demo"><summary><Text id="clinicalUI.clinical_workspace_demo_options" /></summary>
       <Select label={copy("Workspace scenario")} value={scenario} onChange={event => change(event.target.value)}>
         <option value="sample"><Text id="common.session_data" /></option><option value="error"><Text id="recordsUI.simulated_service_failure" /></option>
       </Select>
-    </details>
+    </details>}
   </div>;
 }

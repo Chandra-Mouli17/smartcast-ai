@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy, Label } from "@/components/ui/language-provider";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -32,7 +33,7 @@ function DeviceSummary({ device }: { device: AnalyticsDevice }) {
       <DeviceStatus status={device.connectivity} />
     </div>
     <dl className="analytics-fields">
-      <PatientDetail label={copy("Device identifier")}>{device.deviceId ?? "Not assigned"}</PatientDetail>
+      <PatientDetail label={copy("Device identifier")}>{device.deviceId ?? copy("No device assigned")}</PatientDetail>
       <PatientDetail label={copy("Last received")}><ClinicalTime value={device.latest?.connectivity.lastSeenAt} precise /></PatientDetail>
       <PatientDetail label={copy("Telemetry freshness")}><FreshnessStatus freshness={device.freshness} /></PatientDetail>
       <PatientDetail label={copy("Battery charge")}>{device.latest?.battery.chargePercent == null ? copy("Unavailable") : `${device.latest.battery.chargePercent}%`}</PatientDetail>
@@ -93,11 +94,9 @@ function SensorDetails() {
   return <Disclosure title={copy("Technical sensor information")}>
     <dl className="analytics-fields">
       <PatientDetail label={prototype.environment}><Text id="analyticsUI.environmental_temperature_in_c_relative_humidity_in_rh_and_environmental_air_pressure_in_hpa" /></PatientDetail>
-      <PatientDetail label="FSR · fsr-1"><Text id="analyticsUI.one_uncalibrated_channel_in_raw_adc_counts_final_hardware_configuration_is_pending" /></PatientDetail>
+      <PatientDetail label="FSR · fsr-1"><Text id="monitoring.raw_adc_counts_are_uncalibrated_they_cannot_measure_pressure_inside_the_limb" /></PatientDetail>
       <PatientDetail label={prototype.motion}><Text id="analyticsUI.acceleration_axes_and_magnitude_in_m_s_angular_velocity_axes_in_rad_s" /></PatientDetail>
       <PatientDetail label={copy("Battery")}><Text id="analyticsUI.reported_percentage_when_present" /></PatientDetail>
-      <PatientDetail label={copy("Algorithm outputs")}><Text id="analyticsUI.movement_classification_contact_pressure_classification_orientation_estimation_and_clinical_aler" /></PatientDetail>
-      <PatientDetail label={copy("Freshness setting")}><Text id="additional.15_seconds_for_this_simulation_historical_packets_stay_at_their_recorded_timestamps" /></PatientDetail>
     </dl>
   </Disclosure>;
 }
@@ -156,7 +155,7 @@ function SensorAnalysis({ device, download }: { device: AnalyticsDevice; downloa
       </div>}
       {"error" in result ? <ErrorState>{result.error}</ErrorState> : <>
         <div className="analytics-header analytics-chart-heading">
-          <div><h4><Label source={result.label} /> · {result.unit}</h4><p className="muted"><Text id="analyticsUI.simulated_history_local_time" />{selection.sensor === "fsr" && ` · ${copy("Uncalibrated")}`}</p></div>
+          <div><h4><Label source={result.label} /> · {result.unit}</h4><p className="muted"><Text id="analyticsUI.simulated_history_local_time" />{selection.sensor === "fsr" && ` · ${copy("Uncalibrated · raw ADC only")}`}</p></div>
           <Button variant="outline" onClick={exportCsv} disabled={!result.rows.length}><Download size={18} aria-hidden="true" /><Text id="analyticsUI.export_simulated_csv" /></Button>
         </div>
         {message && <p role="status">{copy(message)}</p>}
@@ -228,7 +227,7 @@ function Workspace({ requested }: { requested: string | null }) {
     </Card> : <Card><EmptyState title={copy("No assigned patients")}><Text id="analyticsUI.analytics_is_available_for_patients_assigned_to_your_clinician_account" /></EmptyState></Card>}
     {authorized ? <PatientAnalytics key={selection + scenario} patientId={selection} scenario={scenario}
       retry={() => { setScenario("sample"); title.current?.focus(); }} /> : (requested !== null || patients.length > 0) && <Denied />}
-    {authorized && <details className="clinical-demo"><summary><Text id="analyticsUI.analytics_demo_options" /></summary>
+    {authorized && diagnosticsEnabled && <details className="clinical-demo"><summary><Text id="analyticsUI.analytics_demo_options" /></summary>
       <Select label={copy("Analytics scenario")} value={scenario} onChange={event => setScenario(event.target.value as AnalyticsScenario)}>
         {Object.entries(scenarios).map(([value, label]) => <option key={value} value={value}>{copy(label)}</option>)}
       </Select>

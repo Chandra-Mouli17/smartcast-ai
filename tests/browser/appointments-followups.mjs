@@ -37,7 +37,7 @@ async function navigate(path) {
 async function login(number = samples.doctor) {
   await title("Doctor Portal").waitFor();
   await page.getByLabel("Mobile number", { exact: true }).fill(number);
-  await button("Get demo code").click();
+  await button("Get sample code").click();
   await page.getByLabel("Six-digit code").fill("123456");
   await button("Verify code").click();
   await title(number === samples.doctor ? "Welcome, Dr Mira Sample" : "Access denied").waitFor();
@@ -262,7 +262,7 @@ try {
   await action("Mark completed");
   await main.getByText("Completed", { exact: true }).waitFor();
   await page.clock.fastForward(16 * 60000);
-  await title("Demo session expired").waitFor();
+  await title("Session expired").waitFor();
   for (const doctor of sampleDoctors.slice(1)) {
     await navigate("/doctor/sign-in");
     await login(doctor.number);
@@ -271,7 +271,7 @@ try {
   }
   await navigate("/patient/sign-in");
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await title("Home").waitFor();
   await title("Next confirmed appointment").waitFor();
   await navigate("/patient/wallet");

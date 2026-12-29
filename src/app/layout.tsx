@@ -20,7 +20,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "SmartCast AI", template: "%s | SmartCast AI" },
-  description: "SmartCast AI is an orthopaedic cast monitoring research prototype with simulated readings.",
+  description: "Explore SmartCast AI, an orthopaedic cast monitoring prototype with fictional records and simulated readings.",
   robots: { index: false, follow: false },
 };
 
@@ -28,7 +28,7 @@ export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   preinit("/theme.css", {as:"style", precedence:"default"});
-  return <html lang="en" suppressHydrationWarning data-development={process.env.NODE_ENV === "development" || undefined}>
+  return <html lang="en" suppressHydrationWarning>
     <body>
       <Script id="smartcast-theme" strategy="beforeInteractive">{themeBootstrap}</Script>
       <Script id="smartcast-language" strategy="beforeInteractive">{languageBootstrap}</Script>

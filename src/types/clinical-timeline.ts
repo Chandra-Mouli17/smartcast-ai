@@ -13,7 +13,7 @@ export type TimelineDate = { value: string; precision: "instant" | "date" };
 export type TimelineSource = "note" | "amendment" | "treatment-revision" | "cast-event" | "symptom" |
   "medical-record" | "treatment-baseline" | "alert" | "follow-up";
 export type TimelineOrigin = "Clinician-authored" | "Patient-reported" | "Clinician-issued" |
-  "Device-generated" | "Shared fictional baseline";
+  "Device-generated" | "Initial sample record";
 
 export interface TimelineEvent {
   id: string;
@@ -26,7 +26,7 @@ export interface TimelineEvent {
   source: TimelineSource;
   reference: string;
   origin: TimelineOrigin;
-  scope: "Clinician session" | "Shared fictional baseline";
+  scope: "Clinician session" | "Initial sample record";
   actorId?: string;
   alertId?: string;
   appointmentId?: string;

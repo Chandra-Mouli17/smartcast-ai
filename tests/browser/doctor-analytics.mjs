@@ -51,7 +51,7 @@ async function navigate(path) {
 async function login(number = samples.doctor) {
   await heading("Doctor Portal").waitFor();
   await page.getByLabel("Mobile number", { exact: true }).fill(number);
-  await button("Get demo code").click();
+  await button("Get sample code").click();
   await page.getByLabel("Six-digit code").fill("123456");
   await button("Verify code").click();
   await heading(number === samples.doctor ? "Welcome, Dr Mira Sample" : "Access denied").waitFor();
@@ -256,7 +256,7 @@ try {
   await navigate(route);
   await chart.waitFor();
   await page.clock.fastForward(30 * 60_000 + 1000);
-  await heading("Demo session expired").waitFor();
+  await heading("Session expired").waitFor();
   assert.equal(await exportButton.count(), 0);
   for (const doctor of sampleDoctors.slice(1)) {
     await navigate("/doctor/sign-in");
@@ -267,7 +267,7 @@ try {
   }
   await navigate("/patient/sign-in");
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await heading("Home").waitFor();
   await navigate(route);
   await heading("Access denied").waitFor();
@@ -285,7 +285,7 @@ try {
   await chart.waitFor();
   assert.equal(await search.inputValue(), "");
   assert.equal(await choose("Time range").inputValue(), "1 hour");
-  await button("Reset demo").click();
+  await button("Reset preview").click();
   await page.waitForURL("**/login");
   await navigate(route);
   await heading("Doctor sign-in required").waitFor();

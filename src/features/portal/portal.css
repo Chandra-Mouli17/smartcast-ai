@@ -106,5 +106,11 @@
   .clinical-account { position: static; }
   .clinical-account > div { inset-inline-end: 1rem; }
   .clinical-sidebar nav { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); }
+  .clinical-metrics .card { padding: .8rem; }
+  .clinical-metrics dt { align-items: flex-start; }
+  .clinical-metrics dt svg { margin-top: .2rem; }
   .clinical-sidebar svg { display: none; }
+  .clinical-sidebar :is(a,button) { min-width:0; overflow-wrap:anywhere }
+  .clinical-tools { justify-content:space-between }
+  .clinical-account summary span { max-width:9rem; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
 }

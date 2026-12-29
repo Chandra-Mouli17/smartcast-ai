@@ -43,7 +43,7 @@ function CodeForm({flow, challenge, phone}: {flow: Flow; challenge: Challenge; p
   }
 
   async function verify() {
-    if (!/^\d{6}$/.test(code)) throw new Error("Enter all six digits of the demo code.");
+    if (!/^\d{6}$/.test(code)) throw new Error("Enter all six digits of the sample code.");
     const proof = await service.verify(challenge.id, code);
     if (doctorLogin) {
       const session = await service.doctorSignIn(proof);
@@ -86,7 +86,7 @@ export function PinSetup() {
   const [confirm, setConfirm] = useState("");
   const [done, setDone] = useState(false);
   const task = useTask();
-  if (done) return <Screen title={copy("Demo PIN updated")} icon={CircleCheck} subtitle={copy("Use your new PIN until you refresh or reset this demo.")}>
+  if (done) return <Screen title={copy("PIN updated")} icon={CircleCheck} subtitle={copy("Your new PIN works until you refresh or reset the preview.")}>
     <Button onClick={() => go(null,signInPath("patient"))}><Text id="authentication.return_to_sign_in" /></Button>
   </Screen>;
   if (!flow?.proof || (flow.purpose !== "patient" && flow.purpose !== "recovery")) return <Restart />;
@@ -104,7 +104,7 @@ export function PinSetup() {
   }
   return <Screen title={recovery ? copy("Reset your PIN") : copy("Create your PIN")} icon={KeyRound} step={recovery ? [3,3] : [4,6]}
     back={() => go({purpose,...(phone && {phone})},recovery ? signInPath("patient") : "/register?role=patient")}
-    subtitle={copy("Choose four digits only for this demo. Never reuse a real PIN.")}>
+    subtitle={copy("Choose a four-digit PIN for this preview only.")}>
     <AuthForm task={task} action={save} label={recovery ? copy("Reset PIN") : copy("Continue")}>
       <PinField label="New PIN" value={pin} change={setPin} />
       <PinField label="Confirm PIN" value={confirm} change={setConfirm} />

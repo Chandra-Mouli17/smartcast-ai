@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -50,10 +51,10 @@ export function ClinicalReview({ patientId, section }: { patientId: string; sect
         <Card><EmptyState title={copy("No medical records")}><Text id="medicalRecords.this_patient_has_no_documents_in_the_fictional_record" /></EmptyState></Card>
       : diary?.status === "ready" && (diary.rows.length ? <SymptomsReview patientId={patientId} entries={diary.rows} /> :
         <Card><EmptyState title={copy("No symptom observations")}><Text id="symptomDiary.this_patient_has_no_observations_in_the_fictional_diary" /></EmptyState></Card>)}
-    <details className="clinical-demo"><summary><Text id="portalUI.review_demo_options" /></summary>
+    {diagnosticsEnabled && <details className="clinical-demo"><summary><Text id="portalUI.review_demo_options" /></summary>
       <Select label={copy("Review scenario")} value={scenario} onChange={event => changeScenario(event.target.value)}>
         <option value="sample"><Text id="portalUI.fictional_review_data" /></option><option value="error"><Text id="recordsUI.simulated_service_failure" /></option>
       </Select>
-    </details>
+    </details>}
   </div>;
 }

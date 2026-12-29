@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { Bell, CalendarDays, Clipboard, FileText, HeartPulse, NotebookPen, WrapText } from "lucide-react";
@@ -17,7 +18,7 @@ const icons = { notes: NotebookPen, treatment: Clipboard, cast: WrapText, sympto
 const sources: Record<TimelineSource, string> = {
   note: "Finalized clinical note", amendment: "Clinical note amendment", "treatment-revision": "Treatment revision",
   "cast-event": "Cast documentation", symptom: "Symptom diary", "medical-record": "Medical record metadata",
-  "treatment-baseline": "Treatment baseline", alert: "Clinical alert fixture", "follow-up": "Follow-up schedule",
+  "treatment-baseline": "Treatment baseline", alert: "Clinical alert entry", "follow-up": "Follow-up schedule",
 };
 
 function sourceLink({ source, patientId, alertId, appointmentId }: TimelineEvent) {
@@ -134,10 +135,10 @@ export function ClinicalTimeline({ patientId }: { patientId: string }) {
             <ol>{entries.map(event => <TimelineItem key={event.id} event={event} />)}</ol>
           </section>)}
       </>}
-    <details className="clinical-demo"><summary><Text id="portalUI.timeline_demo_options" /></summary>
+    {diagnosticsEnabled && <details className="clinical-demo"><summary><Text id="portalUI.timeline_demo_options" /></summary>
       <Select label={copy("Timeline scenario")} value={scenario} onChange={event => change(event.target.value)}>
         <option value="sample"><Text id="clinicalUI.session_and_baseline_data" /></option><option value="error"><Text id="recordsUI.simulated_service_failure" /></option>
       </Select>
-    </details>
+    </details>}
   </div>;
 }

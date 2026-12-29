@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
@@ -100,10 +101,10 @@ export function PatientDirectory() {
           <Text id="portalUI.try_another_name_or_reference_id_or_clear_the_filters" />
         </EmptyState></Card> : <DirectoryTable patients={results} canReadAnalytics={service.canReadAnalytics} />}
     </section>
-    <details className="clinical-demo"><summary><Text id="portalUI.directory_demo_options" /></summary>
+    {diagnosticsEnabled && <details className="clinical-demo"><summary><Text id="portalUI.directory_demo_options" /></summary>
       <Select label={copy("Directory scenario")} value={state.mode} onChange={event => service.open(event.target.value as DashboardMode)}>
         <option value="sample"><Text id="portalUI.sample_patients" /></option><option value="empty"><Text id="portalUI.empty_directory" /></option><option value="error"><Text id="doctor.simulated_error" /></option>
       </Select>
-    </details>
+    </details>}
   </div>;
 }

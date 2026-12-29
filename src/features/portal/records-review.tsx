@@ -46,7 +46,7 @@ function RecordDialog({ record, close, download }: { record: MedicalDocument; cl
       <Button ref={dismiss} variant="outline" onClick={() => dialog.current?.close()}><Text id="reports.close_preview" /></Button>
     </div>
     <RecordFields record={record} />
-    <p>{record.notes || "Notes not recorded."}</p>
+    <p>{record.notes || copy(missing)}</p>
     {view && !failed && !denied ? <figure>
       <figcaption>{record.attachment?.format === "PDF" ? copy("PDF preview · bundled page image") : copy("Image preview")}</figcaption>
       <Image src={view.path} alt={view.description} width={view.width} height={view.height} unoptimized

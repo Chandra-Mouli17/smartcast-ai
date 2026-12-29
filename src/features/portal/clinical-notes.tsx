@@ -83,7 +83,7 @@ export function ClinicalNotes({ patientId }: { patientId: string }) {
       <h3 ref={editorHeading} tabIndex={-1}>{copy(editorLabels[editor.mode])}</h3>
       <CareForm label={editor.mode === "create" || editor.mode === "edit" ? copy("Save draft") : editorLabels[editor.mode]}
         {...(editor.mode === "finalize" ? { confirmation: "Finalize this note? The original will be read-only." } :
-          editor.mode === "discard" ? { confirmation: "Discard this draft from the demo session?" } : {})}
+          editor.mode === "discard" ? { confirmation: "Discard this draft?" } : {})}
         onSave={save} cancel={() => finish("Editor closed.")}>
         {(editor.mode === "create" || editor.mode === "edit") && <>
           <div className="review-fields">

@@ -109,7 +109,7 @@ export async function localizedDocument(report: Report, locale: string, copy: Tr
   return {
     info: { title, author: report.clinician, subject: "SmartCast AI" },
     pageSize: "A4", pageMargins: [36, 40, 36, 54], content,
-    footer: (page, total) => ({ stack: render("SmartCast AI  ·  " + copy("Confidential fictional demonstration") +
+    footer: (page, total) => ({ stack: render("SmartCast AI  ·  " + copy("Confidential · Fictional records") +
       "  ·  " + copy("Page {page} of {total}", { page, total }), 9, "#546478"), margin: [36, 12, 36, 0] }),
   };
 }

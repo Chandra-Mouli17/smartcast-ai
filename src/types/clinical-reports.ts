@@ -51,4 +51,4 @@ export type Report = ReportRequest & {
   clinician: string;
   blocks: ReportBlock[];
 };
-export const disclaimer = "Confidential fictional demonstration. Simulated data only. No validated medical assessment.";
+export const disclaimer = "Confidential · Fictional records and simulated data. No validated medical assessment.";

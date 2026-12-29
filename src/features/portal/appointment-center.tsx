@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy, useDisplayLocale } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -78,11 +79,11 @@ export function AppointmentCenter() {
       state.status === "loading" ? <Spinner label={copy("Loading appointments")} /> :
         <Card className="review-card"><ErrorState><Text id="appointments.appointment_service_temporarily_unavailable" /></ErrorState>
           <Button onClick={service.retry}><Text id="common.retry" /></Button></Card>}
-    <details className="clinical-demo"><summary><Text id="appointments.appointment_demo_options" /></summary>
+    {diagnosticsEnabled && <details className="clinical-demo"><summary><Text id="appointments.appointment_demo_options" /></summary>
       <Select label={copy("Appointment scenario")} value={state.mode} onChange={event => service.open(event.target.value as typeof state.mode)}>
         <option value="sample"><Text id="common.session_data" /></option><option value="empty"><Text id="appointments.empty_schedule" /></option><option value="error"><Text id="common.simulated_failure" /></option>
       </Select>
-    </details>
+    </details>}
   </div>;
 }
 
