@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { Brand } from "@/components/layout/brand";
 import { ThemeMenu } from "@/components/layout/theme-menu";
 import { LanguageMenu } from "@/components/ui/language-selector";
-import { StatusBadge } from "@/components/ui/primitives";
 import type { Challenge, PatientProfile, ProfessionalProfile, Purpose } from "@/types/auth";
 import { useDemo } from "./session";
+import { StatusBadge } from "@/components/ui/primitives";
 import "./auth.css";
 
 export type Phone = { prefix: string; number: string };
@@ -56,7 +56,7 @@ export function AuthFrame({ children }: {children: ReactNode}) {
     <div className="auth-frame">
       <a href="#main-content" className="skip"><Text id="common.skip_to_main_content" /></a>
       <header><Brand /><div className="flex items-center gap-3">
-        <StatusBadge tone="positive"><Text id="common.demo_mode" /></StatusBadge><LanguageMenu /><ThemeMenu />
+        <StatusBadge tone="info"><Text id="common.demo_mode" /></StatusBadge><LanguageMenu /><ThemeMenu />
       </div></header>
       <main id="main-content" tabIndex={-1} key={revision}>
         {children}

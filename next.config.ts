@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   reactStrictMode: true,
-  devIndicators: { position:"top-left" },
+  devIndicators: false,
   poweredByHeader: false,
   async rewrites() {
     return [{source:"/favicon.ico",destination:"/icon.svg"}];

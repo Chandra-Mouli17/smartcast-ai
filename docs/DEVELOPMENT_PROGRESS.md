@@ -1,5 +1,18 @@
 # Development progress
 
+## Professional interface review · 29 December 2026
+
+The feature branch starts from the connected workspace checkpoint. The patient and doctor previews use fictional records and simulated telemetry. Sign In opens the connected workspace when enabled. Preview accounts, the public Explore Demo route and the seven Wallet modules remain available. The five catalogs use the approved language order. The interface translates labels and tab titles while preserving clinical text, identifiers and document names.
+
+Scenario selectors and the diagnostic navigation require a development server with `NEXT_PUBLIC_SMARTCAST_DIAGNOSTICS=true`. Restart the server after setting this flag. The production build excludes these controls. The idle Next.js indicator is disabled. The existing ECG icon serves both favicon paths.
+
+### Verification
+
+- TypeScript, ESLint, 135 Node tests and the production build passed. The connected local production server passed all 63 smoke checks, including both record entry points and the custom 404. The design system returned 404 in production.
+- All 19 Chrome suites passed on the development server. The multilingual suite covered 1,125 layouts. The local production audit captured 140 screenshots across 38 screens. A separate check covered 60 connected sign-in layouts and localized tab titles. The review included both themes, five languages, phone, tablet and desktop layouts, keyboard access, portal boundaries and PDF exports in each language.
+- The initial checks caught title mismatches, mobile header wrapping, a clipped report selector and missing notification and read-only labels. The final check verified localized tab titles after hydration and navigation.
+- Connected sign-in screens were checked without using hosted credentials. Hosted account provisioning, hardware, clinical validation and qualified translation review remain separate work. The existing provisioning script changes are outside this branch’s commits.
+
 ## Phase 10A–10E — Connected fictional demo
 
 The backend checkpoint extends Phase 09 (`5d20cd2`). The connected portals are opt-in at `/patient/records` and `/doctor/records`. The two sign-in pages link to them when `SMARTCAST_CONNECTED=true`. The default build serves the public simulation. See [operator setup and interview walkthrough](CONNECTED_DEMO.md).

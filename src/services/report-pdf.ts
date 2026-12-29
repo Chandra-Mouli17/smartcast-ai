@@ -84,10 +84,10 @@ export function reportDocument(report: Report): TDocumentDefinitions {
     }
   }
   return {
-    info: { title, author: report.clinician, subject: "SmartCast AI fictional demonstration" },
+    info: { title, author: report.clinician, subject: "SmartCast AI · Fictional records" },
     pageSize: "A4", pageMargins: [36, 40, 36, 54],
     defaultStyle: { fontSize: 10, color: "#142b3a", lineHeight: 1.15 },
-    footer: (page, total) => ({ columns: ["SmartCast AI · Confidential fictional demonstration",
+    footer: (page, total) => ({ columns: ["SmartCast AI · Confidential · Fictional records",
       { text: "Page " + page + " of " + total, alignment: "right" }], margin: [36, 14, 36, 0], fontSize: 9, color: "#546478" }),
     content,
   };

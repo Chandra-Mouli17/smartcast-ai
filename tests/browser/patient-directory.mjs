@@ -53,7 +53,7 @@ async function doctorLogin(number) {
   await heading("Doctor Portal").waitFor();
   if (number) await page.getByLabel("Mobile number", { exact: true }).fill(number);
   else await button("Fill example").click();
-  await button("Get demo code").click();
+  await button("Get sample code").click();
   await page.getByLabel("Six-digit code").fill("123456");
   await button("Verify code").click();
   await page.waitForURL("**/doctor/dashboard");
@@ -274,7 +274,7 @@ try {
   await heading("Patient View").waitFor();
   await main.getByText("Adhesive tape",{exact:true}).waitFor();
   await page.clock.fastForward(30 * 60_000 + 1000);
-  await heading("Demo session expired").waitFor();
+  await heading("Session expired").waitFor();
   assert.equal(await heading("Ari Sample").count(), 0);
   await link("Doctor sign-in").click();
   await doctorLogin();
@@ -293,7 +293,7 @@ try {
   assert.equal(await heading("Ari Sample").count(), 0);
   await navigate("/patient/sign-in");
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await heading("Home").waitFor();
   await navigate(profile(samplePatientReference));
   await heading("Access denied").waitFor();
@@ -302,7 +302,7 @@ try {
   await doctorLogin();
   await navigate(profile(samplePatientReference));
   await heading("Ari Sample").waitFor();
-  await button("Reset demo").click();
+  await button("Reset preview").click();
   await page.waitForURL("**/login");
   await navigate(profile(samplePatientReference));
   await heading("Doctor sign-in required").waitFor();

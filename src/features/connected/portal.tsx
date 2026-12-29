@@ -24,7 +24,7 @@ function SignIn({role, busy, login}: {role:Role; busy:boolean; login:(command:Co
   return <Card className="auth-card connected-login">
     <div className="auth-title">
       <ShieldCheck className="portal-icon" aria-hidden="true" />
-      <h2><Text id="connected.portal" /></h2>
+      <h2><Text id="connected.signInHeading" /></h2>
     </div>
     <form onSubmit={event => {
       event.preventDefault();
@@ -38,7 +38,7 @@ function SignIn({role, busy, login}: {role:Role; busy:boolean; login:(command:Co
         <Input label="Password" type="password" name="password" autoComplete="current-password" required maxLength={256} />
         {role === "doctor" && <Input name="code" label="Authenticator code" inputMode="numeric" autoComplete="one-time-code"
           pattern="[0-9]{6}" maxLength={6} required />}
-        <Button type="submit">{busy ? <Spinner /> : copy("Sign in")}</Button>
+        <Button type="submit">{busy ? <Spinner /> : copy("Sign In")}</Button>
       </fieldset>
     </form>
     <Link className="text-action" href={signInPath(role)}><Text id="connected.demo" /></Link>

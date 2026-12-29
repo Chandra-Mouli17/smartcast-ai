@@ -20,7 +20,7 @@ test("connected entry points default to disabled or require an authenticated ses
     assert.equal(page.status,enabled ? 200 : 404);
     if (enabled) {
       const html = await page.text();
-      assert.match(html,/Connected demo/);
+      assert.match(html,/Research prototype · Fictional records/);
       assert.doesNotMatch(html,/sb_publishable_|sb_secret_|Ari Sample|Dr Mira Sample/);
     }
   }

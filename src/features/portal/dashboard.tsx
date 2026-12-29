@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy, useDisplayLocale, Label } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { Activity, CalendarDays, CircleAlert, UsersRound } from "lucide-react";
@@ -136,10 +137,10 @@ export function DoctorDashboard() {
     {state.status === "loading" ? <Card><Spinner label={copy("Loading clinical dashboard")} /></Card> :
       state.status === "ready" ? <><Metrics data={state.data} /><DashboardSections data={state.data} canReadAnalytics={service.canReadAnalytics} /></> :
         <><ErrorState><Text id="doctor.clinical_dashboard_data_is_unavailable" /></ErrorState><Button onClick={service.retry}><Text id="common.retry" /></Button><Metrics /></>}
-    <details className="clinical-demo"><summary><Text id="doctor.dashboard_demo_options" /></summary>
+    {diagnosticsEnabled && <details className="clinical-demo"><summary><Text id="doctor.dashboard_demo_options" /></summary>
       <Select label={copy("Dashboard scenario")} value={state.mode} onChange={event => service.open(event.target.value as DashboardMode)}>
         <option value="sample"><Text id="doctor.sample_dashboard" /></option><option value="empty"><Text id="doctor.empty_dashboard" /></option><option value="error"><Text id="doctor.simulated_error" /></option>
       </Select>
-    </details>
+    </details>}
   </div>;
 }

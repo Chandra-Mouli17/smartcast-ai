@@ -35,7 +35,7 @@ export function createMockAuth(now = Date.now): AuthService {
 
   function check(proof: string, purpose: Purpose) {
     if (!grant || grant.proof !== proof || grant.purpose !== purpose || now() >= grant.expiresAt) {
-      throw new Error("Verify your demo number again to continue.");
+      throw new Error("Verify your sample number again to continue.");
     }
     return grant.phone;
   }
@@ -57,17 +57,17 @@ export function createMockAuth(now = Date.now): AuthService {
     async signIn(phone, pin) {
       validatePin(pin);
       const account = patients.get(phone);
-      if (!account || account.pin !== pin) throw new Error("The mobile number or PIN is incorrect. Try the demo details or reset your PIN.");
+      if (!account || account.pin !== pin) throw new Error("Incorrect mobile number or PIN. Check your details or reset your PIN.");
       const patientId = account.identity.reference;
       return issueSession({ role: "patient", paired: account.paired, identity: Object.freeze({ ...account.identity }) },
         { id: patientId, patientId, role: "patient", status: "active" });
     },
     async requestCode(phone, purpose) {
-      if (!["patient", "doctor", "recovery", "doctor-login"].includes(purpose)) throw new Error("Invalid demo sign-in request.");
+      if (!["patient", "doctor", "recovery", "doctor-login"].includes(purpose)) throw new Error("Invalid sign-in request.");
       const known = purpose === "doctor" || purpose === "doctor-login" ? doctors.has(phone) : patients.has(phone);
       if (purpose === "doctor-login" || purpose === "recovery") {
-        if (!known) throw new Error("No demo account matches this number. Use a listed demo number.");
-      } else if (known) throw new Error("This demo number already has an account. Sign in or choose another sample number.");
+        if (!known) throw new Error("No account found. Use one of the sample numbers.");
+      } else if (known) throw new Error("This number is registered. Sign in or use another sample number.");
       return issue({phone, purpose}, "123456");
     },
     async resend(id) {
@@ -80,7 +80,7 @@ export function createMockAuth(now = Date.now): AuthService {
       if (!challenge || challenge.id !== id || now() >= challenge.expiresAt) {
         throw new Error("This code has expired. Request a new code.");
       }
-      if (code !== challenge.demoCode) throw new Error("Incorrect code. Check the six demo digits and try again.");
+      if (code !== challenge.demoCode) throw new Error("Incorrect code. Check all six digits and try again.");
       grant = { phone: challenge.phone, purpose: challenge.purpose, proof: String(++serial), expiresAt: now() + 15 * 60_000 };
       challenge = undefined;
       return grant.proof;
@@ -110,7 +110,7 @@ export function createMockAuth(now = Date.now): AuthService {
     async requestDoctorAccess(proof, profile) {
       const phone = check(proof, "doctor");
       validateDoctor(profile);
-      if (doctors.has(phone)) throw new Error("This number already has a demo account.");
+      if (doctors.has(phone)) throw new Error("This number already has a preview account.");
       const applicant = { id: "DEMO-APPLICANT-" + ++applicantSerial, verification: "pending" } as const;
       doctors.set(phone, applicant);
       grant = undefined;
@@ -119,7 +119,7 @@ export function createMockAuth(now = Date.now): AuthService {
     async doctorSignIn(proof) {
       const phone = check(proof, "doctor-login");
       const doctor = doctors.get(phone);
-      if (!doctor) throw new Error("No clinical demo account matches this number.");
+      if (!doctor) throw new Error("No doctor account matches this number.");
       grant = undefined;
       return physicianSession(doctor);
     },

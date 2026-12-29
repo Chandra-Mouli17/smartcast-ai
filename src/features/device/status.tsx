@@ -18,20 +18,20 @@ export function DeviceFallback({status}: {status: Exclude<DeviceSnapshot,WithDat
   return <Card className="stack items-start">
     <strong><Text id="patient.simulated_demonstration_data" /></strong>
     {waiting ? <div className="w-full" aria-busy="true">
-      <Spinner label={status === "loading" ? copy("Loading device data…") : copy("Connecting to SmartCast…")} />
+      <Spinner label={status === "loading" ? copy("Loading device data…") : copy("Connecting to sample device…")} />
       <Skeleton /><Skeleton />
     </div> : status === "error" ?
       <ErrorState><Text id="patient.could_not_load_the_simulated_device_readings" /></ErrorState> :
       <EmptyState icon={<Unplug aria-hidden="true" />}
         title={status === "unpaired" ? copy("Device not paired") : copy("Data unavailable")}>
-        <p>{status === "unpaired" ? copy("No SmartCast is linked. Explore a paired sample without changing your account.")
+        <p>{status === "unpaired" ? copy("No device is linked. You can explore a paired sample device.")
           : copy("The sample device has no readings to show.")}</p>
       </EmptyState>}
     <Button variant="outline" className="self-center" onClick={() => {
       if (mode === "connected") router.refresh();
       else select("connected");
     }}>
-      {status === "unpaired" ? copy("Explore paired demo") : status === "error" ? copy("Retry demo") : copy("Show connected demo")}
+      {status === "unpaired" ? copy("Explore paired device") : status === "error" ? copy("Retry readings") : copy("Show sample device")}
     </Button>
   </Card>;
 }

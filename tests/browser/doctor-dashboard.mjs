@@ -36,7 +36,7 @@ async function shot(name, target) {
 async function login() {
   await visible(heading("Doctor Portal"));
   await button("Fill example").click();
-  await button("Get demo code").click();
+  await button("Get sample code").click();
   await page.getByLabel("Six-digit code").fill("123456");
   await button("Verify code").click();
   await visible(heading("Welcome, Dr Mira Sample"));
@@ -65,7 +65,7 @@ async function focus(locator) {
 async function openBell(count) {
   await bell(count).focus();
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Notification previews" });
+  const dialog = page.getByRole("dialog", { name: "Your notifications" });
   await visible(dialog);
   await focus(dialog.getByRole("button", { name: "Close", exact: true }));
   return dialog;
@@ -127,7 +127,7 @@ try {
   }
   await link("Dashboard", nav).click();
   await visible(section("recent-patients"));
-  await link("Open assigned sample").click();
+  await link("Open Patient View").click();
   await visible(heading("Ari Sample"));
   await main.getByText("DEMO-D001", { exact: true }).waitFor();
   await link("Dashboard", nav).click();
@@ -163,7 +163,7 @@ try {
   await link("Choose a portal").click();
   await link("Patient Portal").click();
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await visible(heading("Home"));
   await page.locator(".preview-links summary").click();
   await link("Doctor dashboard").click();

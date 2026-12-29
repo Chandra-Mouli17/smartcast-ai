@@ -334,10 +334,10 @@ try {
   await openRecordsFromWallet();
   await visible(row(publicTitle));
   await link("Profile", nav).click();
-  await button("Demo sign in").click();
+  await button("Sign in").click();
   await visible(heading("Patient Portal"));
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await visible(heading("Home"));
   await link("Smart Wallet", nav).click();
   await openRecordsFromWallet();
@@ -356,7 +356,7 @@ try {
   const resetTitle = "Fictional 07B Browser Reset";
   await addNew(resetTitle);
   await link("Profile", nav).click();
-  await button("Reset demo").click();
+  await button("Reset preview").click();
   await visible(heading("Choose your portal"));
   await page.goBack();
   await visible(heading("Medical records"));

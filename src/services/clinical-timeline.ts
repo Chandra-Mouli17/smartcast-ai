@@ -31,7 +31,7 @@ export function aggregateTimeline(patientId: string, sources: TimelineSources) {
     const { session, ...detail } = event;
     const id = [patientId, detail.source, detail.reference].join(":");
     if (!events.has(id)) events.set(id, { ...detail, id, patientId,
-      scope: session ? "Clinician session" : "Shared fictional baseline" });
+      scope: session ? "Clinician session" : "Initial sample record" });
   }
   for (const note of sources.notes ?? []) {
     if (note.patientId !== patientId || note.status !== "Finalized" || !note.finalizedAt) continue;
@@ -64,19 +64,19 @@ export function aggregateTimeline(patientId: string, sources: TimelineSources) {
   if (baseline) {
     if (baseline.injuryDate) add({ category: "treatment", source: "treatment-baseline", reference: "injury",
       title: "Injury date recorded", summary: "Date from the shared treatment record.",
-      occurrence: date(baseline.injuryDate), recordedAt: null, origin: "Shared fictional baseline" });
+      occurrence: date(baseline.injuryDate), recordedAt: null, origin: "Initial sample record" });
     if (baseline.castType || baseline.castDate) add({ category: "cast", source: "treatment-baseline", reference: "cast-application",
       title: baseline.castDate ? "Cast application recorded" : "Cast documented", summary: baseline.castType ?? "Date from the shared treatment record.",
-      occurrence: date(baseline.castDate ?? ""), recordedAt: null, origin: "Shared fictional baseline" });
+      occurrence: date(baseline.castDate ?? ""), recordedAt: null, origin: "Initial sample record" });
     if (baseline.removal) add({ category: "cast", source: "treatment-baseline", reference: "cast-removal",
       title: "Cast removal recorded", summary: "Date from the shared treatment record.",
-      occurrence: date(baseline.removal), recordedAt: null, origin: "Shared fictional baseline" });
+      occurrence: date(baseline.removal), recordedAt: null, origin: "Initial sample record" });
   }
   for (const alert of sources.alerts ?? []) if (alert.patientId === patientId) {
     add({ category: "alerts", source: "alert", reference: alert.id, alertId: alert.id, title: alert.description,
       summary: "Existing simulated alert.", occurrence: instant(alert.observations[0]?.observedAt ?? alert.createdAt),
       recordedAt: alert.createdAt, origin: alert.source === "device-service" ? "Device-generated" :
-        alert.source === "clinician" ? "Clinician-authored" : "Shared fictional baseline" });
+        alert.source === "clinician" ? "Clinician-authored" : "Initial sample record" });
     for (const action of alert.history ?? []) {
       if (action.patientId !== patientId || action.alertId !== alert.id) continue;
       add({ category: "alerts", source: "alert", reference: action.id, alertId: alert.id, title: actionLabels[action.step],
@@ -100,11 +100,11 @@ export function aggregateTimeline(patientId: string, sources: TimelineSources) {
     if (followUp.patientId !== patientId || !followUp.startsAt || followUp.status === "Cancelled") continue;
     add({ category: "followups", source: "follow-up", reference: followUp.id, appointmentId: followUp.id, title: followUp.type,
       summary: `Scheduled follow-up · ${followUp.status}`, occurrence: instant(followUp.startsAt),
-      recordedAt: null, origin: "Shared fictional baseline" });
+      recordedAt: null, origin: "Initial sample record" });
   }
   if (baseline?.followUp) add({ category: "followups", source: "treatment-baseline", reference: "planned-review",
     title: "Review date in treatment record", summary: "Planned review date recorded with the fictional baseline.",
-    occurrence: date(baseline.followUp), recordedAt: null, origin: "Shared fictional baseline" });
+    occurrence: date(baseline.followUp), recordedAt: null, origin: "Initial sample record" });
   return [...events.values()];
 }
 

@@ -21,7 +21,7 @@ export function AppointmentEditor({ service, action, row, patients, patientId, f
   const zone = appointmentZone();
   const date = row ? new Date(row.startsAt) : new Date(service.now().getTime() + 86400000);
   const end = row ? new Date(row.endsAt) : new Date(date.getTime() + 1800000);
-  return <CareForm label={copy("Review appointment action")} confirmation={copy("{action}? This change applies only to this demo session.", { action: copy(actionLabels[action]) })}
+  return <CareForm label={copy("Review appointment action")} confirmation={copy("{action}? Changes last for this session only.", { action: copy(actionLabels[action]) })}
     cancel={close} onSave={(token, data) => {
       const slot = { startsAt: utcInput(data, "start"), endsAt: utcInput(data, "end"), timezone: zone };
       const booking: Booking = { ...slot, type: field(data, "type") as Booking["type"], purpose: field(data, "purpose"),

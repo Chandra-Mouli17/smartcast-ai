@@ -30,7 +30,7 @@ export function Screen({ title, icon: Icon, children, step, back, subtitle }: {
 
 export function Restart() {
   const copy = useCopy();
-  return <Screen icon={Info} title={copy("Start a new demo")} subtitle={copy("No active setup was found. Refreshing clears this demo’s temporary details.")}>
+  return <Screen icon={Info} title={copy("Start a new session")} subtitle={copy("Your setup has expired. Please start again.")}>
     <Link className="btn primary" href="/register"><Text id="authentication.register_a_patient" /></Link>
     <Link className="btn outline" href="/login"><Text id="landing.choose_your_portal" /></Link>
   </Screen>;
@@ -51,7 +51,7 @@ export function useTask() {
       await new Promise(resolve => setTimeout(resolve, delay));
       if (active.current) await action();
     } catch (reason) {
-      if (active.current) setError(reason instanceof Error ? reason.message : "Try the demo again.");
+      if (active.current) setError(reason instanceof Error ? reason.message : "Please try again.");
     } finally {
       active.current = false;
       setBusy(false);

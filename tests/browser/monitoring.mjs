@@ -193,7 +193,7 @@ try {
     await shot(mode);
   }
   await page.goto("/patient/monitoring?simulation=fixed");
-  await main.getByText(/Synthetic history · Local time/).waitFor();
+  await main.getByText(/Simulated history · Local time/).waitFor();
   assert.equal(await updated(),"2026-12-26T06:15:00.000Z");
   assert.match(await time.innerText(),/11:45/);
   await main.locator(".technical summary").click();

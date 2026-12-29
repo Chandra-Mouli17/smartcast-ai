@@ -22,7 +22,7 @@ test("timeline reads authorized baseline sources, and preserves date precision a
   const workspace = createClinicalDashboard(doctor, { now: () => now });
   const { events } = workspace.timeline(patient)!;
   assert.deepEqual(new Set(events.map(event => event.source)), new Set(["symptom", "medical-record", "treatment-baseline", "alert", "follow-up"]));
-  assert.ok(events.every(event => event.patientId === patient && event.scope === "Shared fictional baseline"));
+  assert.ok(events.every(event => event.patientId === patient && event.scope === "Initial sample record"));
   assert.ok(events.some(event => event.source === "symptom" && event.origin === "Patient-reported" && event.recordedAt === null));
   assert.ok(events.some(event => event.reference === "cast-application" && event.occurrence?.precision === "date" && !event.actorId));
   assert.ok(events.some(event => event.reference === "DEMO-A01" && !event.actorId));
@@ -128,13 +128,13 @@ test("expiry, replacement and disposal prevent session timeline data from leakin
   workspace.care.saveTreatment(patient, "revision", plan, "Fictional reason", null, true);
   assert.ok(workspace.timeline(patient)?.events.some(event => event.source === "treatment-revision"));
   const replacement = createClinicalDashboard({ ...doctor }, { now: () => now });
-  assert.ok(replacement.timeline(patient)?.events.every(event => event.scope === "Shared fictional baseline"));
+  assert.ok(replacement.timeline(patient)?.events.every(event => event.scope === "Initial sample record"));
   current = false;
   assert.equal(workspace.timeline(patient), null);
   assert.equal(workspace.patientView(patient), null);
   workspace.dispose();
   current = true;
-  assert.ok(workspace.timeline(patient)?.events.every(event => event.scope === "Shared fictional baseline"));
+  assert.ok(workspace.timeline(patient)?.events.every(event => event.scope === "Initial sample record"));
   clock = new Date(doctor.expiresAt);
   assert.equal(workspace.timeline(patient), null);
   assert.equal(workspace.patientView(patient), null);

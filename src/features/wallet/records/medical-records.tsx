@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy, Label, useDisplayLocale } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -107,14 +108,14 @@ export function MedicalRecords() {
             }} />)}
           </ul> : <div className="record-empty">
             <h3>{records.length ? copy("No matching records") : copy("No medical records yet")}</h3>
-            <p className="muted">{records.length ? copy("Try a different search or category.") : copy("Add a bundled sample to start this demo list.")}</p>
+            <p className="muted">{records.length ? copy("Try a different search or category.") : copy("Add a sample document to get started.")}</p>
             {records.length > 0 && <Button variant="outline" onClick={() => {
               setQuery(""); setCategory("all"); document.getElementById("records-list-heading")?.focus();
             }}><Text id="common.clear_filters" /></Button>}
           </div>}
         </Card>
       </>}
-      <details className="wallet-demo">
+      {diagnosticsEnabled && <details className="wallet-demo">
         <summary><Text id="medicalRecords.records_demo_options" /></summary>
         <div className="wallet-section">
           <Select label={copy("Simulated records view")} value={snapshot.mode} onChange={event => {
@@ -129,7 +130,7 @@ export function MedicalRecords() {
             setNotice("The next simulated upload will fail once.");
           }}><Text id="medicalRecords.fail_next_simulated_upload" /></Button>}
         </div>
-      </details>
+      </details>}
     </>}
   </div>;
 }

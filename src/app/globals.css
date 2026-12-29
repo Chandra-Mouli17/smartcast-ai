@@ -64,29 +64,14 @@ html:not(:lang(en)) .public-header .landing-width { flex-wrap:wrap; padding-bloc
 html:not(:lang(en)) .clinical-sidebar nav { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)) }
 html:not(:lang(en)) .clinical-sidebar :is(a,button) { overflow-wrap:anywhere }
 @media (max-width:22rem) {
-  .clinical-header .brand svg { display:none }
   .clinical-header .brand { max-width:100%; white-space:normal; overflow-wrap:anywhere; min-width:0 }
   .clinical-header .brand span { min-width:0 }
 }
 @media (max-width:47.999rem) {
   .bar-tools { gap:.4rem }
-  .shell .demo-label { display:none }
   html:not(:lang(en)) .sidebar nav { grid-template-columns:repeat(5,minmax(0,1fr)) }
   html:not(:lang(en)) .sidebar nav a { padding-inline:.15rem; min-width:0; overflow-wrap:anywhere }
   .auth-frame > header > div { flex-wrap:wrap }
-}
-/* Leave the framework's development badge clear of navigation and headings. */
-html[data-development] .skip { left:4.25rem }
-html[data-development] .shell:not(.collapsed) .sidebar .brand { padding-left:2.625rem }
-html[data-development] .collapsed .sidebar .brand { margin-top:3rem }
-html[data-development] :is(.public-header,.auth-frame > header,.standalone .topbar) .brand { margin-left:2.75rem }
-@media (max-width:47.999rem) {
-  html[data-development] .shell .bar-inner { padding-left:4.125rem }
-  html[data-development] .bar-tools { gap:.5rem }
-}
-@media (max-width:24rem) {
-  html[data-development] .demo-label { display:none }
-  html[data-development] :is(.public-header,.auth-frame > header) .brand svg { display:none }
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::after,*::before { transition-duration:0s !important; animation:none !important; scroll-behavior:auto !important }

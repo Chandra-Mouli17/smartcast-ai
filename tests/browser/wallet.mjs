@@ -248,11 +248,11 @@ try {
   await button("Save").click();
   await hasText("Reset Privacy Sample 07A");
   await link("Profile", page.getByRole("navigation", { name: "Patient", exact: true })).click();
-  await button("Reset demo").click();
+  await button("Reset preview").click();
   await visible(heading("Choose your portal"));
   await link("Patient Portal").click();
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await visible(heading("Home"));
   await link("Smart Wallet", page.getByRole("navigation", { name: "Patient", exact: true })).click();
   await hasText("Ari Sample");

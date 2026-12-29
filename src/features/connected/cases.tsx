@@ -40,7 +40,7 @@ export function Cases({patient,doctor,state,save,busy,module}: Context) {
       }}>
         <fieldset className="review-card" disabled={busy}>
           {appointment && <Input name="slot" label="Start (local time)" type="datetime-local" required />}
-          <Textarea name="body" label={appointment ? "Reason" : "Clinical alert fixture"} required maxLength={600} rows={2} />
+          <Textarea name="body" label={appointment ? "Reason" : "Clinical alert entry"} required maxLength={600} rows={2} />
           <Button type="submit">{copy(appointment ? doctor ? "Create appointment" : "Request appointment" : "Save")}</Button>
         </fieldset>
       </form>

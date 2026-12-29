@@ -121,7 +121,7 @@ export function createMedicalRecordService({ includeFixtures = true, patientId =
       for (const percent of [30, 65, 100]) {
         await pause(stepMs, signal);
         signal.throwIfAborted();
-        if (loadVersion !== version) throw new Error("The demo view changed. Try again.");
+        if (loadVersion !== version) throw new Error("The record changed. Please try again.");
         if (fail && percent === 65) throw new Error("The simulated upload was interrupted. Try again.");
         onProgress(percent);
       }

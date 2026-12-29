@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -98,12 +99,11 @@ export function ClinicalWorkspace({ access, title, path, children }: {
           <details className="clinical-account">
             <summary><UserRound size={18} aria-hidden="true" /><span>{clinicianName}</span></summary>
             <div className="card">
-              <p><Text id="doctor.clinician" /> {access.actor.id}</p>
               <StatusBadge tone="info"><Text id="doctor.verified_demo_doctor" /></StatusBadge>
               <Link className="btn outline" href="/doctor/profile"><Text id="common.profile" /></Link>
               <Button variant="outline" onClick={async () => {
                 await auth.signOut(); setSession(null); router.replace("/doctor/sign-in");
-              }}><Text id="doctor.sign_out_of_clinical_demo" /></Button>
+              }}><Text id="common.sign_out" /></Button>
             </div>
           </details>
         </div>
@@ -133,7 +133,7 @@ export function ClinicalWorkspace({ access, title, path, children }: {
         <footer className="clinical-footer">
           <p><Text id="doctor.fictional_clinical_data_access_controls_and_notifications_are_simulated" /></p>
           <Link className="btn outline" href="/login"><Text id="authentication.choose_a_portal" /></Link>
-          <Button variant="outline" onClick={() => { reset(); router.replace("/login"); }}><Text id="common.reset_demo" /></Button>
+          {diagnosticsEnabled && <Button variant="outline" onClick={() => { reset(); router.replace("/login"); }}><Text id="common.reset_demo" /></Button>}
         </footer>
       </main>
     </div>

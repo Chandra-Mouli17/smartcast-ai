@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnosticsEnabled } from "@/lib/diagnostics";
 import { Text, useCopy } from "@/components/ui/language-provider";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -10,6 +11,15 @@ import { applicable, disclaimer, reportSections, reportTypes } from "@/types/cli
 import type { Report, ReportRequest, ReportType, Section } from "@/types/clinical-reports";
 import { useClinicalDashboard } from "./clinical-workspace";
 import { ReportPreview } from "./report-preview";
+
+const reportLabels: Record<ReportType, string> = {
+  recovery: "Recovery report",
+  sensors: "Sensor report",
+  symptoms: "Symptom report",
+  treatment: "Cast & Treatment",
+  alerts: "Alert report",
+  appointments: "Appointment report",
+};
 
 const unavailable = "Report unavailable.";
 const day = 86400000;
@@ -34,12 +44,12 @@ export function ClinicalReports() {
     </Card> : !roster.length ? <Card><EmptyState title={copy("No patients available")}><Text id="reports.choose_a_session_with_an_assigned_patient" /></EmptyState></Card> :
       <Workspace key={patient + type} roster={roster} patient={patient}
         initialType={Object.hasOwn(reportTypes, type) ? type as ReportType : "recovery"} />}
-    <details className="clinical-demo"><summary><Text id="reports.report_demo_options" /></summary>
+    {diagnosticsEnabled && <details className="clinical-demo"><summary><Text id="reports.report_demo_options" /></summary>
       <Select label={copy("Report scenario")} value={state.mode} onChange={event => service.open(event.target.value as typeof state.mode)}>
         <option value="sample"><Text id="common.session_data" /></option><option value="empty"><Text id="reports.empty_roster" /></option>
         <option value="error"><Text id="common.simulated_failure" /></option>
       </Select>
-    </details>
+    </details>}
   </div>;
 }
 
@@ -95,7 +105,7 @@ function Workspace({ roster, patient, initialType }: {
       }));
       const link = document.createElement("a");
       link.href = url;
-      link.download = "SmartCast-" + report.id + "." + format;
+      link.download = "SmartCast-AI-" + report.id + "." + format;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
@@ -139,7 +149,7 @@ function Workspace({ roster, patient, initialType }: {
             {roster.map(row => <option key={row.patientId} value={row.patientId}>{row.name} · {row.patientId}</option>)}
           </Select>
           <Select label={copy("Report type")} value={request.type} onChange={event => configure(request.patientId, event.target.value as ReportType)}>
-            {Object.entries(reportTypes).map(([key, title]) => <option key={key} value={key}>{copy(title)}</option>)}
+            {Object.entries(reportLabels).map(([key, title]) => <option key={key} value={key}>{copy(title)}</option>)}
           </Select>
         </div>
         <div className="review-fields">

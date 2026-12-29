@@ -4,7 +4,7 @@ import { Text, useCopy } from "@/components/ui/language-provider";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Languages, PhoneCall, Stethoscope, UserRound, UsersRound } from "lucide-react";
+import { Languages, Mail, PhoneCall, Stethoscope, UserRound, UsersRound } from "lucide-react";
 import { Button, Input } from "@/components/ui/primitives";
 import { LanguageSelector } from "@/components/ui/language-selector";
 import { PortalLinks } from "@/features/landing/portal-links";
@@ -35,7 +35,7 @@ export function Login({ role, connected = false }: {role: Role | null; connected
   const task = useTask();
   const router = useRouter();
 
-  if (!role) return <Screen icon={UsersRound} title={copy("Choose your portal")} subtitle={copy("Select an account type to try the sign-in demo.")}>
+  if (!role) return <Screen icon={UsersRound} title={copy("Choose your portal")} subtitle={copy("Choose a patient or doctor account.")}>
     <PortalLinks />
     <Link className="text-action" href="/"><Text id="authentication.back_to_smartcast_ai" /></Link>
   </Screen>;
@@ -57,11 +57,11 @@ export function Login({ role, connected = false }: {role: Role | null; connected
     }
   }
   return <Screen icon={doctor ? Stethoscope : UserRound} title={doctor ? copy("Doctor Portal") : copy("Patient Portal")}
-    subtitle={doctor ? copy("Clinical demo sign-in for approved accounts. Use the displayed sample code. Professional verification is simulated.") : copy("Sign in with a sample mobile number and PIN.")}>
-    {connected && <Link className="btn outline" href={`/${role}/records`} prefetch={false}>
-      <Text id="connected.portal" />
+    subtitle={doctor ? copy("Use a sample number and the code shown on screen. Credential checks are simulated.") : copy("Sign in with a sample mobile number and PIN.")}>
+    {connected && <Link className="btn primary" href={`/${role}/records`} prefetch={false}>
+      <Mail aria-hidden="true" /><Text id="landing.sign_in" />
     </Link>}
-    <AuthForm task={task} label={doctor ? copy("Get demo code") : copy("Sign in")} action={login}>
+    <AuthForm task={task} label={doctor ? copy("Get sample code") : copy("Preview sign-in")} action={login}>
       <SampleNumber number={example} pin={doctor ? "" : samples.pin} fill={() => {
         setPhone({prefix:"+91",number:example});
         if (!doctor) setPin(samples.pin);
@@ -102,9 +102,9 @@ function PhoneStep({purpose}: {purpose: Exclude<Purpose, "doctor-login">}) {
     go({ ...flow, purpose, phone, challenge }, "/verify-otp");
   }
   return <Screen icon={PhoneCall} title={recovery ? copy("Forgot PIN?") : copy("Your mobile number")}
-    subtitle={recovery ? copy("Verify the phone number of your demo patient account.") : copy("Use a fictional number to try phone verification.")}
+    subtitle={recovery ? copy("Verify your preview account’s phone number.") : copy("Use a fictional number to try phone verification.")}
     step={recovery ? [1,3] : purpose === "doctor" ? [2,4] : [2,6]} back={() => go(null)}>
-    <AuthForm task={task} action={send} label={copy("Get demo code")}>
+    <AuthForm task={task} action={send} label={copy("Get sample code")}>
       <SampleNumber number={sample} fill={() => setPhone({prefix:"+91",number:sample})} />
       <PhoneFields phone={phone} change={setPhone} />
     </AuthForm>

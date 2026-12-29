@@ -135,7 +135,7 @@ test("account requests remain pending and trusted fixtures control verification"
     const decision = authorize(adapter.resolveSession(loggedIn), { permission: "doctor.enter" });
     assert.equal(decision, verification === "verified" ? "allowed" : "denied");
   }
-  await assert.rejects(clinicalLogin(adapter, samples.patient), /No demo account/);
+  await assert.rejects(clinicalLogin(adapter, samples.patient), /No account found/);
   const request = await adapter.requestCode("+91" + samples.newDoctor, "doctor");
   const proof = await adapter.verify(request.id, "123456");
   const applicant = await adapter.requestDoctorAccess(proof, samples.professional);

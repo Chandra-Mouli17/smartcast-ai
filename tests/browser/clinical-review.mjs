@@ -72,7 +72,7 @@ async function matrix(name, mode) {
 async function login() {
   await heading("Doctor Portal").waitFor();
   await page.getByLabel("Mobile number", { exact: true }).fill(samples.doctor);
-  await button("Get demo code").click();
+  await button("Get sample code").click();
   await page.getByLabel("Six-digit code").fill("123456");
   await button("Verify code").click();
   await heading("Welcome, Dr Mira Sample").waitFor();
@@ -199,11 +199,11 @@ try {
   await open.click();
   await dialog.waitFor();
   await page.clock.fastForward(30 * 60_000 + 1000);
-  await heading("Demo session expired").waitFor();
+  await heading("Session expired").waitFor();
   assert.equal(await dialog.count(), 0);
   await navigate("/patient/sign-in");
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await heading("Home").waitFor();
   await navigate(symptoms(ari));
   await heading("Access denied").waitFor();

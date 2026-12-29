@@ -39,7 +39,7 @@ async function navigate(path) {
 async function login(number = samples.doctor) {
   await heading("Doctor Portal").waitFor();
   await page.getByLabel("Mobile number", { exact: true }).fill(number);
-  await button("Get demo code").click();
+  await button("Get sample code").click();
   await page.getByLabel("Six-digit code").fill("123456");
   await button("Verify code").click();
   await heading(number === samples.doctor ? "Welcome, Dr Mira Sample" : "Access denied").waitFor();
@@ -79,7 +79,7 @@ async function generate(type) {
 }
 async function download(format, target = button("Download " + format.toUpperCase()).first()) {
   const [file] = await Promise.all([page.waitForEvent("download"), target.click()]);
-  assert.match(file.suggestedFilename(), new RegExp("^SmartCast-SC-[0-9a-f-]+\\." + format + "$"));
+  assert.match(file.suggestedFilename(), new RegExp("^SmartCast-AI-SC-[0-9a-f-]+\\." + format + "$"));
   const bytes = await readFile(await file.path());
   if (shots) await file.saveAs(output + "/recovery." + format);
   return bytes;
@@ -174,14 +174,14 @@ try {
   assert.equal(await field("Patient").inputValue(), patient);
   assert.equal(await button("Reopen report").count(), 8);
   await page.clock.fastForward(31 * 60000);
-  await heading("Demo session expired").waitFor();
+  await heading("Session expired").waitFor();
   await navigate("/doctor/sign-in");
   await login(sampleDoctors[1].number);
   await navigate(center);
   await heading("Access denied").waitFor();
   await navigate("/patient/sign-in");
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await heading("Home").waitFor();
   await navigate("/patient/wallet");
   await main.getByRole("link", { name: "View patient details" }).waitFor();

@@ -30,10 +30,10 @@ for (const route of routes) {
     }
     if (route.href === "/register") assert.match(html, /Choose your language/);
     if (["/verify-otp", "/setup-pin", "/onboarding"].includes(route.href)) {
-      assert.match(html, /Start a new demo/);
+      assert.match(html, /Start a new session/);
     }
     if (route.href === "/patient/monitoring") {
-      assert.match(html, /Simulated demonstration data/);
+      assert.match(html, /Simulated device readings/);
       assert.match(html, /fsr-1/);
       assert.doesNotMatch(html, /fsr-[234]/);
       assert.match(html, /ADC counts/);
@@ -52,7 +52,7 @@ for (const [path, heading] of [
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.ok(html.includes(heading));
-    assert.match(html, /Demo mode/);
+    assert.match(html, /Preview/);
   });
 }
 

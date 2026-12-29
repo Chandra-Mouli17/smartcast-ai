@@ -29,7 +29,7 @@ export function phoneNumber(prefix: string, raw: string) {
 }
 
 export function validatePin(pin: string, confirm = pin) {
-  if (!/^\d{4}$/.test(pin)) throw new Error("Enter exactly four digits for your demo PIN.");
+  if (!/^\d{4}$/.test(pin)) throw new Error("Enter a four-digit preview PIN.");
   if (pin !== confirm) throw new Error("The PINs do not match. Enter the same four digits in both fields.");
 }
 

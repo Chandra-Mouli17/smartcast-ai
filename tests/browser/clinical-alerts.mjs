@@ -22,7 +22,7 @@ const link = name => main.getByRole("link", { name, exact: true });
 const select = name => main.getByRole("combobox", { name, exact: true });
 const summary = name => main.locator("summary").filter({ hasText: name });
 const bell = count => page.locator(`button[aria-label="Notifications, ${count} unread"]`);
-const panel = page.getByRole("dialog", { name: "Notification previews" });
+const panel = page.getByRole("dialog", { name: "Your notifications" });
 const center = "/doctor/alerts";
 const critical = center + "/DEMO-A01";
 const timeline = "/doctor/patients/DEMO-P001/timeline";
@@ -36,7 +36,7 @@ async function navigate(path) {
 async function login(number = samples.doctor) {
   await title("Doctor Portal").waitFor();
   await page.getByLabel("Mobile number", { exact: true }).fill(number);
-  await button("Get demo code").click();
+  await button("Get sample code").click();
   await page.getByLabel("Six-digit code").fill("123456");
   await button("Verify code").click();
   await title(number === samples.doctor ? "Welcome, Dr Mira Sample" : "Access denied").waitFor();
@@ -242,7 +242,7 @@ try {
   await navigate(critical);
   await title("DEMO-A01").waitFor();
   await page.clock.fastForward(30 * 60_000 + 1000);
-  await title("Demo session expired").waitFor();
+  await title("Session expired").waitFor();
   for (const doctor of sampleDoctors.slice(1)) {
     await navigate("/doctor/sign-in");
     await login(doctor.number);
@@ -251,12 +251,12 @@ try {
   }
   await navigate("/patient/sign-in");
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await title("Home").waitFor();
   await navigate(critical);
   await title("Access denied").waitFor();
   await navigate("/notifications");
-  await title("Demo notifications").waitFor();
+  await title("Your notifications").waitFor();
   await main.getByText("Care update", { exact: true }).waitFor();
   assert.doesNotMatch(await main.innerText(), /DEMO-A|Fictional review|escalation|Dr Jules/);
   for (const mode of ["Light", "Dark"]) {

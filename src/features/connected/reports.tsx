@@ -26,7 +26,7 @@ export function Reports({patient,allowed,busy,run,state}:Context) {
           // A changed source or revoked section invalidates the pending export.
           const verified = await report(patient,true);
           if (JSON.stringify(verified.blocks) !== JSON.stringify(current.blocks)) throw new Error();
-          download(new Blob([new Uint8Array(pdf)],{type:"application/pdf"}),"SmartCast-" + current.id + ".pdf");
+          download(new Blob([new Uint8Array(pdf)],{type:"application/pdf"}),"SmartCast-AI-" + current.id + ".pdf");
           setPreview({state,report:current});
         })}>Download PDF</Button>}
       </div>

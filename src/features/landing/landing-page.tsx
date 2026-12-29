@@ -15,14 +15,14 @@ import "./landing.css";
 const features = [
   { icon: Activity, title: "Cast monitoring", text: "Explore sample readings for contact force, temperature, humidity and movement." },
   { icon: BatteryCharging, title: "Device status", text: "Check the simulated battery level, charging status and device connection." },
-  { icon: Wallet, title: "Smart Wallet", text: "A planned space for your prescriptions, reports and checkup history." },
-  { icon: UsersRound, title: "Connected care", text: "Share trends with your treating doctor once authorised access is available." },
+  { icon: Wallet, title: "Smart Wallet", text: "Review prescriptions, reports and appointments in your Smart Wallet." },
+  { icon: UsersRound, title: "Connected care", text: "Explore how doctors review patient records and follow up on alerts." },
 ];
 
 const steps = [
   { icon: ScanLine, title: "Collect", text: "Sensors on the cast would measure movement, local contact force and conditions around the cast." },
-  { icon: Cpu, title: "Transmit", text: "An ESP32-C3 chip would send the sensor readings over Wi-Fi." },
-  { icon: ChartNoAxesCombined, title: "Organise", text: "The platform would process readings and arrange them by time to show changes." },
+  { icon: Cpu, title: "Transmit", text: "The device would send readings to the monitoring platform." },
+  { icon: ChartNoAxesCombined, title: "Organise", text: "Charts would show how readings change over time." },
   { icon: UsersRound, title: "Review", text: "Patients and authorised doctors would review the readings and trends in their portals." },
 ];
 
@@ -90,7 +90,7 @@ export function LandingPage() {
             <a href="#features"><Text id="landing.features" /></a>
             <a href="#how-it-works"><Text id="landing.how_it_works" /></a>
             <a href="#portals"><Text id="landing.portals" /></a>
-            <ExploreLink className=""><Text id="common.patient_demo" /></ExploreLink>
+            <ExploreLink className=""><Text id="common.patient_preview" /></ExploreLink>
           </nav>
         </div>
         <p><ShieldPlus aria-hidden="true" /><Text id="landing.smartcast_ai_is_a_monitoring_and_early_warning_research_prototype_it_does_not_provide_a_medical_" /></p>

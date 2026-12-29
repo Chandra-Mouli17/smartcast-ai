@@ -42,7 +42,7 @@ async function navigate(path) {
 async function login(number = samples.doctor) {
   await title("Doctor Portal").waitFor();
   await page.getByLabel("Mobile number", { exact: true }).fill(number);
-  await button("Get demo code").click();
+  await button("Get sample code").click();
   await page.getByLabel("Six-digit code").fill("123456");
   await button("Verify code").click();
   await title(number === samples.doctor ? "Welcome, Dr Mira Sample" : "Access denied").waitFor();
@@ -236,10 +236,10 @@ try {
   await main.getByText("Treatment revision saved.").waitFor();
   await summary("Treatment revision history").click();
   await summary("Revision 1 · Fictional version one").click();
-  await summary("Shared fictional baseline").click();
+  await summary("Initial sample record").click();
   const history = summary("Treatment revision history").locator("..");
   await history.getByText(planMarker, { exact: true }).waitFor();
-  await summary("Shared fictional baseline").locator("..").getByText("Short arm cast", { exact: true }).waitFor();
+  await summary("Initial sample record").locator("..").getByText("Short arm cast", { exact: true }).waitFor();
   assert.match(await history.innerText(), /Dr Mira Sample \(DEMO-D001\)/);
   await shot("revision-history", history);
   await button("Document cast event").click();
@@ -287,7 +287,7 @@ try {
   await navigate(notes);
   await summary("Fictional encounter updated").waitFor();
   await page.clock.fastForward(30 * 60_000 + 1000);
-  await title("Demo session expired").waitFor();
+  await title("Session expired").waitFor();
   assert.equal(await summary("Fictional encounter updated").count(), 0);
   for (const doctor of sampleDoctors.slice(1)) {
     await navigate("/doctor/sign-in");
@@ -297,7 +297,7 @@ try {
   }
   await navigate("/patient/sign-in");
   await button("Fill example").click();
-  await button("Sign in").click();
+  await button("Preview sign-in").click();
   await title("Home").waitFor();
   await navigate(notes);
   await title("Access denied").waitFor();
@@ -310,7 +310,7 @@ try {
   await navigate(treatment);
   await title("Current treatment plan").waitFor();
   assert.equal(await summary(/^Revision \d/).count(), 0);
-  await button("Reset demo").click();
+  await button("Reset preview").click();
   await page.waitForURL("**/login");
   await navigate(notes);
   await title("Doctor sign-in required").waitFor();

@@ -1,3 +1,4 @@
+.reports .review-fields:has(select) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .reports fieldset, .reports .review-card > *, .reports .review-fields > * { min-width: 0; }
 .reports legend, .reports h4, .reports h5, .reports figcaption { font-weight: 650; }
 .report-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .25rem .8rem; }
