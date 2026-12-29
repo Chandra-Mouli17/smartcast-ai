@@ -206,7 +206,7 @@ try {
   await choose("Time range").selectOption("1 hour");
   await shot("stale-telemetry", heading("Ari Sample").locator("../..").locator(".."));
 
-  await summary("Analytics demo options").click();
+  await summary("Analytics test options").click();
   await choose("Analytics scenario").selectOption("missing");
   await main.getByText("Loading analytics", { exact: true }).waitFor();
   await main.getByText(/The latest packet has no valid reading/).waitFor();

@@ -92,7 +92,8 @@ try {
     await heading("Doctor Portal").waitFor();
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), mode);
     await matrix("Doctor Portal", "doctor-sign-in", mode);
-    await link("Explore doctor preview").click();
+    assert.equal(await link("Explore doctor preview").count(), 0);
+    await page.goto("/doctor/dashboard");
     await heading("Doctor sign-in required").waitFor();
     assert.equal(await patientNav.count(), 0);
     await matrix("Doctor sign-in required", "doctor-sign-in-required", mode);
@@ -107,7 +108,9 @@ try {
     await matrix("Ari Sample", "patient-view", mode);
     await link("Choose a portal").click();
     await link("Patient Portal").click();
-    await link("Explore patient preview").click();
+    assert.equal(await link("Explore patient preview").count(), 0);
+    // Keep the clinician session active while testing cross-portal navigation.
+    await page.evaluate(() => window.next.router.push("/patient/dashboard"));
     await heading("Access denied").waitFor();
     await matrix("Access denied", "access-denied", mode);
     assert.equal(await patientNav.count(), 0);
@@ -212,7 +215,7 @@ try {
   await doctorLogin();
   await btn("Sign out").click();
   await page.waitForURL("**/doctor/sign-in");
-  await link("Explore doctor preview").click();
+  await page.goto("/doctor/dashboard");
   await heading("Doctor sign-in required").waitFor();
   await privacy();
   assert.ok(requests.length);

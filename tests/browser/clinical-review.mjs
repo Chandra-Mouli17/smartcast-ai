@@ -180,7 +180,7 @@ try {
   await navigate(symptoms("DEMO-P104"));
   await heading("No symptom observations").waitFor();
   await shot("empty-symptoms");
-  await summary("Review demo options").click();
+  await summary("Review test options").click();
   await choose("Review scenario").selectOption("error");
   await main.getByText("Loading patient review").waitFor();
   await main.getByRole("alert").waitFor();

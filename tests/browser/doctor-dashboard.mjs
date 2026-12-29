@@ -144,7 +144,7 @@ try {
   await configuredTheme("System");
   assert.equal(await page.evaluate(() => localStorage.getItem("smartcast.theme")), "system");
 
-  await main.getByText("Dashboard demo options", { exact: true }).click();
+  await main.getByText("Dashboard test options", { exact: true }).click();
   await scenario.selectOption("empty");
   await visible(main.getByText("Loading clinical dashboard", { exact: true }));
   await main.getByText("No assigned patients in this view.", { exact: true }).waitFor();

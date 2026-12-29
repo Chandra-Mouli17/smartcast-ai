@@ -41,7 +41,7 @@ export const medicalDocuments: readonly MedicalDocument[] = [
   {
     id: "discharge", title: "Discharge summary sample", category: "discharge",
     documentDate: "2026-12-18", addedAt: "2026-12-20T08:00:00Z", provider: "Example Hospital",
-    notes: "Only the record details are available in this demo.", source: "Fictional clinician-issued",
+    notes: "Only the record details are available.", source: "Fictional clinician-issued",
     attachment: null,
   },
   {

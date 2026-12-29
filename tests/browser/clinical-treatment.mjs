@@ -263,7 +263,7 @@ try {
   await navigate(care("DEMO-P106", "treatment"));
   await main.getByText("No treatment plan recorded.").waitFor();
   await shot("empty-treatment");
-  await summary("Clinical workspace demo options").click();
+  await summary("Clinical workspace test options").click();
   await choose("Workspace scenario").selectOption("error");
   await main.getByText("Loading clinical workspace").waitFor();
   await shot("loading");

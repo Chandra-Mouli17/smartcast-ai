@@ -156,11 +156,11 @@ try {
   await shot("history", main.locator(".review-card").filter({ has: heading("Report history") }).first());
   const historyCsv = await download("csv", button("Download CSV").last());
   assert.match(historyCsv.toString(), /Patient-reported observations/);
-  await main.getByText("Report demo options").click();
+  await main.getByText("Report test options").click();
   await field("Report scenario").selectOption("empty");
   await heading("No patients available").waitFor();
   await shot("empty-roster");
-  await main.getByText("Report demo options").click();
+  await main.getByText("Report test options").click();
   await field("Report scenario").selectOption("error");
   await button("Retry").waitFor();
   await shot("error");

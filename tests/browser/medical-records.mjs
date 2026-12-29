@@ -226,7 +226,7 @@ try {
   await back.click();
   console.log("Navigation, five default records, date sorting, all category filters, search, details, preview and byte-for-byte downloads passed");
 
-  const options = main.locator("summary").filter({ hasText: "Records demo options" });
+  const options = main.locator("summary").filter({ hasText: "Records test options" });
   await options.click();
   await mode.selectOption("empty");
   await text("Loading records");

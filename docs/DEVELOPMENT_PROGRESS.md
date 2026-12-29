@@ -1,5 +1,11 @@
 # Development progress
 
+## Public interface cleanup
+
+Explore SmartCast AI opens the public patient dashboard. Both sign-in forms retain account access, registration and role switching. The five catalogs use preview labels and retain the prototype disclosures. Fictional record identifiers and original clinical text remain intact.
+
+TypeScript, ESLint, 127 unit tests, the production build and 62 production smoke checks passed. All 19 Chrome suites passed, including the landing and security reruns after adapting navigation to the removed links. The review covered 136 screenshots across 36 routes, 1,125 multilingual layouts and five PDF exports. The connected records endpoints and development design system returned 404 in production. Qualified medical translation review remains outstanding.
+
 ## Professional polish for the public demonstration
 
 The release applies the interface changes from e7b18ed to the public baseline at 5d20cd2. Both portals retain fictional accounts and simulated readings. The five catalogs each contain 1,553 keys. Scenario selectors and diagnostic navigation require a development server with NEXT_PUBLIC_SMARTCAST_DIAGNOSTICS=true.

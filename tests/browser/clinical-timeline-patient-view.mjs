@@ -288,7 +288,7 @@ try {
   await navigate(emptyTimeline);
   await title("No clinical events").waitFor();
   await shot("empty-timeline");
-  await summary("Timeline demo options").click();
+  await summary("Timeline test options").click();
   await select("Timeline scenario").selectOption("error");
   await main.getByText("Loading clinical timeline").waitFor();
   await main.getByRole("alert").getByText("The clinical timeline is temporarily unavailable.").waitFor();

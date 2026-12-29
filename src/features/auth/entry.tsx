@@ -8,7 +8,6 @@ import { Languages, PhoneCall, Stethoscope, UserRound, UsersRound } from "lucide
 import { Button, Input } from "@/components/ui/primitives";
 import { LanguageSelector } from "@/components/ui/language-selector";
 import { PortalLinks } from "@/features/landing/portal-links";
-import { ExploreLink } from "@/features/device/demo";
 import { samples } from "@/data/mock/accounts";
 import { dashboard, phoneNumber, signInPath, validateDoctor, validatePin } from "@/lib/auth";
 import type { Purpose, Role } from "@/types/auth";
@@ -80,8 +79,6 @@ export function Login({ role }: {role: Role | null}) {
       <Link className="text-action" href={signInPath(doctor ? "patient" : "doctor")} onClick={() => go(null)}>
         {copy(doctor ? "Switch to patient" : "Switch to doctor")}
       </Link>
-      {doctor ? <Link className="text-action" href={dashboard(role)}><Text id="authentication.explore_doctor_demo" /></Link>
-        : <ExploreLink className="text-action"><Text id="authentication.explore_patient_demo" /></ExploreLink>}
     </div>
   </Screen>;
 }

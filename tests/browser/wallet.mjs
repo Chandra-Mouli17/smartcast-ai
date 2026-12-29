@@ -205,7 +205,7 @@ try {
   assert.equal(await main.getByRole("button").count(), 0);
   await shot("cast-and-treatment");
   await link("Back to Smart Wallet").click();
-  await summary("Wallet demo options").click();
+  await summary("Wallet test options").click();
   await main.getByLabel("Simulated medical profile").selectOption("error");
   await hasText("Loading medical profile");
   await visible(main.getByRole("alert"));

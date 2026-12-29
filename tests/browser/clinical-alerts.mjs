@@ -221,7 +221,7 @@ try {
   await title("Patient alert history").waitFor();
   assert.equal(await cards.count(), 1);
   await navigate(center);
-  await summary("Alert demo options").click();
+  await summary("Alert test options").click();
   await select("Alert scenario").selectOption("empty");
   await main.getByText("Loading alerts").waitFor();
   await title("No alerts").waitFor();

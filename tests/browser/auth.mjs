@@ -168,7 +168,7 @@ try {
       await heading("Device not paired");
       await page.setViewportSize({width:1366,height:900});
       await link("SmartCast AI");
-      await link("Explore Demo");
+      await link("Explore SmartCast AI");
       await heading("My SmartCast AI");
       await click("Exit preview");
       await heading("Device not paired");

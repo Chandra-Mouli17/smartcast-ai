@@ -127,7 +127,8 @@ try {
     await link(name).click();
     await page.waitForURL("**/" + role + "/sign-in");
     await page.getByRole("heading", {name}).waitFor();
-    await link("Explore " + role + " preview").click();
+    assert.equal(await link("Explore " + role + " preview").count(), 0);
+    await page.goto("/" + role + "/dashboard");
     await page.waitForURL("**/" + role + "/dashboard");
     assert.equal(await patientNav.count(), role === "patient" ? 1 : 0);
     if (role === "doctor") await page.getByRole("heading", { name: "Doctor sign-in required" }).waitFor();
@@ -138,7 +139,7 @@ try {
   for (const width of [360,390]) {
     await page.setViewportSize({width, height: 740});
     await page.goto("/");
-    await link("Explore Demo").click();
+    await link("Explore SmartCast AI").click();
     await page.waitForURL("**/patient/dashboard");
     await patientNav.waitFor();
     assert.deepEqual(await patientNav.getByRole("link").allTextContents(),

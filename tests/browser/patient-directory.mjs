@@ -252,7 +252,7 @@ try {
   await shot("unauthorized");
   await link("Back to patient directory").click();
   await expectDirectory();
-  await main.getByText("Directory demo options", { exact: true }).click();
+  await main.getByText("Directory test options", { exact: true }).click();
   await filter("Directory scenario").selectOption("empty");
   await main.getByText("Loading patient directory", { exact: true }).waitFor();
   await heading("No assigned patients").waitFor();

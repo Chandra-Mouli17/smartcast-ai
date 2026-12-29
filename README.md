@@ -49,7 +49,7 @@ With Chrome installed, run `npm run test:browser` against the development server
 | Shared | `/notifications`, `/settings` |
 | Development only | `/design-system` |
 
-At `/`, Get Started jumps to the portal choices. Sign In opens `/login`. Choosing a portal opens its dedicated sign-in page. The original role-query links remain available. Explore Demo opens the simulated patient dashboard directly.
+At `/`, Get Started jumps to the portal choices. Sign In opens `/login`. Choosing a portal opens its dedicated sign-in page. The original role-query links remain available. Explore SmartCast AI opens the simulated patient dashboard directly.
 
 Patient navigation follows Home → Monitoring → Battery → Smart Wallet → Profile. Open the header bell for notifications or Profile for account, language and appearance. Light, Dark and System preferences persist locally. See the [design system](docs/DESIGN_SYSTEM.md) for tokens, breakpoints, components and accessibility guidance.
 
@@ -59,7 +59,7 @@ The patient preview is public. Doctor pages use fictional accounts and simulated
 
 Open [Home](http://127.0.0.1:3000/patient/dashboard) to see the sample device, latest update and sensor summary. [Battery](http://127.0.0.1:3000/patient/battery) shows charge history and [Monitoring](http://127.0.0.1:3000/patient/monitoring) shows sample sensor readings. Each chart has a keyboard-accessible **View data table** disclosure.
 
-In diagnostic mode, open **Demo pages** in the patient footer and change **Simulated device state**. The choice follows client navigation. Refreshing restores the public paired demo. Try **Disconnected**, **Stale telemetry** and **Missing charge** to see how previous and unavailable values are labelled. An account that skipped pairing can explore a sample device without changing its pairing status.
+In diagnostic mode, open **Test pages** in the patient footer and change **Simulated device state**. The choice follows client navigation. Refreshing restores the public paired demo. Try **Disconnected**, **Stale telemetry** and **Missing charge** to see how previous and unavailable values are labelled. An account that skipped pairing can explore a sample device without changing its pairing status.
 
 The live demonstration updates every five seconds while a device view is open. Choose a sensor card and one of the four time ranges. Monitoring shows the single uncalibrated FSR, MPU6050 acceleration and angular velocity, and BME280 environmental temperature and humidity. Expand **Technical sensor details** for environmental air pressure and precise timestamps. Orientation estimates and movement and pressure classifications await the hardware and algorithm team's validated algorithms. The single-FSR ESP32-C3 Mini setup is the current assumption pending final hardware confirmation.
 
@@ -67,11 +67,11 @@ The live demonstration updates every five seconds while a device view is open. C
 
 ## Explore Smart Wallet
 
-[Open Smart Wallet](http://127.0.0.1:3000/patient/wallet) to view the fictional patient details, medical history, vital signs and cast treatment. Open **Wallet demo options** for missing information or a simulated failure and retry. Patient-entered data stays in memory until the demo resets, the account changes or signs out, or the page reloads. The vital signs use their own manual-entry service.
+[Open Smart Wallet](http://127.0.0.1:3000/patient/wallet) to view the fictional patient details, medical history, vital signs and cast treatment. Open **Wallet test options** for missing information or a simulated failure and retry. Patient-entered data stays in memory until the demo resets, the account changes or signs out, or the page reloads. The vital signs use their own manual-entry service.
 
-[Open Medical records](http://127.0.0.1:3000/patient/wallet/medical-records) to search, filter and preview fictional documents. **Add Document** accepts only the bundled PDF, JPG and PNG samples. The records view includes demo options for an empty list, a simulated service failure and a one-time upload failure. Clinician-issued examples are read-only. Downloading a sample explicitly saves a fictional file to your device.
+[Open Medical records](http://127.0.0.1:3000/patient/wallet/medical-records) to search, filter and preview fictional documents. **Add Document** accepts only the bundled PDF, JPG and PNG samples. The records view includes test options for an empty list, a simulated service failure and a one-time upload failure. Clinician-issued examples are read-only. Downloading a sample explicitly saves a fictional file to your device.
 
-[Open Symptom diary](http://127.0.0.1:3000/patient/wallet/symptom-diary) to try a fictional observation. Record pain, symptoms or a brief note, then review or update the entry. Use **History period** to choose 7 days, 30 days or all entries. **View data table** lists the observations in the pain history. **Diary demo options** demonstrates an empty diary and a recoverable error. A clinician does not monitor the diary.
+[Open Symptom diary](http://127.0.0.1:3000/patient/wallet/symptom-diary) to try a fictional observation. Record pain, symptoms or a brief note, then review or update the entry. Use **History period** to choose 7 days, 30 days or all entries. **View data table** lists the observations in the pain history. **Diary test options** demonstrates an empty diary and a recoverable error. A clinician does not monitor the diary.
 
 See [Smart Wallet architecture](docs/SMART_WALLET_ARCHITECTURE.md) for the date, source, document, diary and permission models.
 

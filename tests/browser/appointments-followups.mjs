@@ -238,7 +238,7 @@ try {
   assert.doesNotMatch(await main.innerText(), /Fictional appointment purpose|Fictional cancellation reason/);
   assert.equal(await button("Request appointment").count(), 0);
   await navigate(center);
-  await summary("Appointment demo options").click();
+  await summary("Appointment test options").click();
   await select("Appointment scenario").selectOption("empty");
   await main.getByText("Loading appointments").waitFor();
   await title("No appointments").waitFor();

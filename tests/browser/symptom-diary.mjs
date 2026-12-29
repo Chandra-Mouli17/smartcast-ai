@@ -31,7 +31,7 @@ const date = main.getByLabel("Observation date and time (local)");
 const notes = main.getByRole("textbox", { name: "Notes (optional)" });
 const row = value => rows.filter({ hasText: value });
 const visible = locator => locator.waitFor({ state: "visible" });
-const openOptions = () => main.locator("summary").filter({ hasText: "Diary demo options" }).click();
+const openOptions = () => main.locator("summary").filter({ hasText: "Diary test options" }).click();
 
 async function focus(locator) {
   await page.waitForFunction(element => document.activeElement === element, await locator.elementHandle());

@@ -39,6 +39,7 @@ test("translation catalogs have matching keys, unique entries, placeholders and 
         const args = Object.fromEntries([...source.matchAll(/\{(\w+)(?:, plural,|\})/g)]
           .map(match => [match[1], match[1] === "count" ? 2 : "sample"]));
         assert.ok(t(keyFor(source)!, args).trim(), key);
+        assert.doesNotMatch(value, /\b(?:demo|mock|sample login)\b|ഡെമോ|டெமோ|डेमो|డెమో/iu, key);
         if (code !== "en") {
           assert.notEqual(value, source, key);
           assert.match(value, scripts[code], key);
